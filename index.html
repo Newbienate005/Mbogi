@@ -62,6 +62,9 @@ label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:
 .hand .cap{cursor:default;background:var(--chip)}
 .hand button:hover{background:var(--chip)}
 .wincap{font:400 clamp(24px,5.5vw,36px)/1.15 Bungee,Impact,sans-serif;margin:4px 0 6px;overflow-wrap:anywhere}
+.autobar{height:10px;background:var(--chip);border-radius:8px;overflow:hidden;margin-top:18px}
+.autobar i{display:block;height:100%;width:100%;background:var(--pink);transform-origin:left;animation:autobar 3s linear forwards}
+@keyframes autobar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .rate button{min-height:64px;border:3px solid var(--line);border-radius:12px;background:var(--chip);font:400 26px Bungee,sans-serif;cursor:pointer}
 .rate button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
@@ -362,7 +365,7 @@ function awards(){
   return{mode:mname,label:'Has done it all',sub:list[0]?'Guilty of '+list[0].h+' out of '+Q:'',
     list:list.map((x,i)=>({n:x.n,line:x.h+'/'+Q+' guilty',detail:i===0&&(!list[1]||x.h>list[1].h)?'Has done it all':i===list.length-1&&list.length>1&&x.h<list[0].h?'Certified innocent (allegedly)':''}))};
 }
-const HAND=7;
+const HAND=7,AUTO_MS=3000;
 const isMeme=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='meme';
 function capPool(){const h=heat();return h===2?CAPS.wild.concat(CAPS.spicy,CAPS.qs):h===1?CAPS.spicy.concat(CAPS.qs):CAPS.qs}
 function draw(n){
@@ -383,7 +386,12 @@ function hostPick(m){
   if(!isMeme()||H.phase!=='judging'||m.qi!==H.qi)return;
   if(m.id!==H.judges[H.qi]&&m.id!==H.hostId)return;
   const ord=H.order[H.qi]||[],w=ord[m.idx];if(!w)return;
-  H.picks[H.qi]=w;H.scores[w]=(H.scores[w]||0)+1;H.phase='results';hostPublish();
+  H.picks[H.qi]=w;H.scores[w]=(H.scores[w]||0)+1;H.phase='results';hostPublish();autoNext();
+}
+let autoTimer=0;
+function autoNext(){
+  clearTimeout(autoTimer);const qi=H.qi;
+  autoTimer=setTimeout(()=>{if(H&&isMeme()&&H.phase==='results'&&H.qi===qi)hostNext()},AUTO_MS);
 }
 function memeTally(i){
   const v=H.votes[i]||{},w=H.picks[i];
@@ -406,6 +414,7 @@ function hostStart(){
   hostPublish();
 }
 function hostNext(){
+  clearTimeout(autoTimer);
   if(H.qi+1<H.qs.length){
     H.qi++;H.phase='question';
     if(isMeme()){setJudge();H.players.forEach(p=>{if(p.id===H.sessionJudge)return;const h=H.hands[p.id]||(H.hands[p.id]=[]);if(h.length<HAND)h.push(...draw(HAND-h.length))})}
@@ -532,7 +541,9 @@ function memeResults(){
   ${(r.subs||[]).length?`<p style="font-weight:700;margin-bottom:6px">Other captions</p>${r.subs.map(x=>`<div class="award"><b>${esc(x.cap)}</b><small>${esc(x.n)}</small></div>`).join('')}`:''}
   <p style="font-weight:700;margin:16px 0 6px">Scores</p>
   <div class="chips">${(r.scores||[]).map(x=>`<span class="chip">${esc(x.n)} · ${Number(x.s)||0}</span>`).join('')}</div>
-  ${isHost()?`<button class="btn" id="next">${ST.qi+1<ST.total?'Next round':'See the awards'}</button>`:'<div class="status">Waiting for the host…</div>'}`;
+  <div class="autobar" aria-hidden="true"><i></i></div>
+  <p class="muted" style="margin:6px 0 0">${ST.qi+1<ST.total?'Next round':'Awards'} in 3 seconds…</p>
+  ${isHost()?`<div class="row" style="margin-top:10px"><button class="btn alt" id="next">${ST.qi+1<ST.total?'Skip to next round':'See the awards'}</button></div>`:''}`;
 }
 function question(){
   if(mode().kind==='meme')return memeQuestion();
@@ -650,7 +661,7 @@ const startCode=hashCode();
 if(SHARED)render();
 else if(startCode){
   const saved=load('mbogi-host-'+startCode);
-  if(saved&&saved.hostId===ME.id){H=saved;if(!H.mode)H.mode='likely';connect(startCode)}
+  if(saved&&saved.hostId===ME.id){H=saved;if(!H.mode)H.mode='likely';connect(startCode);if(isMeme()&&H.phase==='results')autoNext()}
   else if(ME.name)connect(startCode);
   else render();
 }else render();
