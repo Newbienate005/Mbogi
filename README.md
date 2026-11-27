@@ -13,7 +13,7 @@ Party games for the mbogi: Kenyan campus edition.
 | **Never Have I Ever** | Answer "I have" or "Never". Names are revealed | *Has done it all* and *Certified innocent (allegedly)* |
 | **Hot Takes** | Agree or disagree with Kenyan hot takes | *Mbogi mind* and *Lone wolf* |
 | **Rate It** | Score things from 1 to 5 | *Hardest to impress* and *Easiest to please* |
-| **Cap It!** | Kenyan *What Do You Meme*. A random player becomes the judge for the whole session. Every round, the judge reveals a situation, everyone else plays their funniest caption from a hand of 7, and the judge picks the winner. The next round starts automatically 3 seconds later. 3+ players | *Cap Lord* and *Needs more data bundles* |
+| **Cap It!** | Kenyan *What Do You Meme*. A random player becomes the judge for the whole session. Every round, the judge reveals a situation, everyone else gets a fresh random hand of 7 captions and plays their funniest, and the judge picks the winner. The next round starts automatically 3 seconds later. 3+ players | *Cap Lord* and *Needs more data bundles* |
 
 **Heat level**: the host picks **Clean**, **Spicy 18+** (flirty questions about dating, exes and hookups) or **Wild 18+** (frank questions about sex). Spicy and Wild are only for groups where everyone is 18 or older. Sharing the awards is switched off for Wild games.
 

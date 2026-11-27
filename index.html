@@ -369,13 +369,13 @@ const HAND=7,AUTO_MS=3000;
 const isMeme=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='meme';
 function capPool(){const h=heat();return h===2?CAPS.wild.concat(CAPS.spicy,CAPS.qs):h===1?CAPS.spicy.concat(CAPS.qs):CAPS.qs}
 function draw(n){
-  const out=[];
-  for(let i=0;i<n;i++){
-    if(!H.deck||!H.deck.length){const held=new Set([].concat(...Object.values(H.hands||{}),out));H.deck=shuffle(capPool().filter(c=>!held.has(c)));if(!H.deck.length)H.deck=shuffle(capPool())}
-    out.push(H.deck.pop());
-  }
-  return out;
+  /* a fresh random hand: no repeats inside one hand, and none shared with other hands this round when the pool allows */
+  const held=new Set([].concat(...Object.values(H.hands||{})));
+  let pool=shuffle(capPool().filter(c=>!held.has(c)));
+  if(pool.length<n)pool=shuffle(capPool());
+  return pool.slice(0,n);
 }
+function dealRound(){H.hands={};H.players.forEach(p=>{if(p.id!==H.sessionJudge)H.hands[p.id]=draw(HAND)})}
 function setJudge(){
   const P=H.players;if(!P.length){H.judges[H.qi]=null;return}
   if(!H.sessionJudge||!P.some(p=>p.id===H.sessionJudge)){H.sessionJudge=P[Math.floor(Math.random()*P.length)].id;if(H.hands)delete H.hands[H.sessionJudge]}
@@ -409,15 +409,15 @@ function hostStart(){
   else{const rest=shuffle(pool.filter(q=>seen.has(qkey(q)))).slice(0,n-fresh.length);H.qs=shuffle(fresh.concat(rest));seen=new Set()}
   H.qs.forEach(q=>seen.add(qkey(q)));used[pk]=[...seen];store('mbogi-used',used);
   H.votes=H.qs.map(()=>({}));H.qi=0;H.phase='question';
-  if(isMeme()){H.deck=[];H.hands={};H.scores={};H.judges=[];H.order=[];H.picks=[];
-    H.sessionJudge=null;setJudge();H.players.forEach(p=>{if(p.id!==H.sessionJudge)H.hands[p.id]=draw(HAND);H.scores[p.id]=0})}
+  if(isMeme()){H.hands={};H.scores={};H.judges=[];H.order=[];H.picks=[];
+    H.sessionJudge=null;setJudge();dealRound();H.players.forEach(p=>{H.scores[p.id]=0})}
   hostPublish();
 }
 function hostNext(){
   clearTimeout(autoTimer);
   if(H.qi+1<H.qs.length){
     H.qi++;H.phase='question';
-    if(isMeme()){setJudge();H.players.forEach(p=>{if(p.id===H.sessionJudge)return;const h=H.hands[p.id]||(H.hands[p.id]=[]);if(h.length<HAND)h.push(...draw(HAND-h.length))})}
+    if(isMeme()){setJudge();dealRound()}
   }else H.phase='awards';
   hostPublish();
 }
