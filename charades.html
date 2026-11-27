@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mbogi Charades</title>
+<meta name="description" content="Kenyan charades for the mbogi. Phone on your forehead, tilt down for correct, tilt up to pass.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud party energy, same matatu signboard world as the main game
+   IDEA: the card you hold to your forehead — a giant route board facing your friends
+   PICTURE: the word itself, huge, edge to edge, flashing green or orange on each flip
+   COLOUR and TYPE: matatu yellow, near-black ink, hot pink; Bungee for the word, Rubik for the rest
+   LAYOUT: setup column; play screen is full-bleed with the word centred and timer/score in the corners */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd21f,#16130a);--card:light-dark(#fffdf3,#221d0e);--ink:light-dark(#15120a,#fff6d6);
+--soft:light-dark(#5a4f2a,#cbbf94);--pink:light-dark(#e0156b,#ff4f9a);--line:light-dark(#15120a,#ffd21f);--chip:light-dark(#fff1a8,#3a3110)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-user-select:none;user-select:none}
+.wrap{max-width:720px;margin:0 auto;padding:max(env(safe-area-inset-top),clamp(18px,4vw,40px)) max(4vw,14px) 48px}
+.board{background:var(--ink);color:var(--bg);border-radius:14px 14px 0 0;padding:14px 18px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.board h1{font:400 clamp(26px,6vw,44px)/1.05 Bungee,Impact,sans-serif;margin:0}
+.board a{font:400 13px Bungee,sans-serif;color:var(--pink);text-decoration:none}
+.stripes{height:14px;background:repeating-linear-gradient(-45deg,var(--ink) 0 12px,var(--pink) 12px 24px)}
+.card{background:var(--card);border:3px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:clamp(18px,4vw,32px);box-shadow:0 10px 0 var(--ink)}
+h2{font:400 clamp(22px,5vw,30px)/1.1 Bungee,Impact,sans-serif;margin:0 0 12px}
+p{margin:0 0 14px}.muted{color:var(--soft);font-size:15px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.cats button{text-align:left;border:3px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:12px;cursor:pointer;min-height:84px;font:inherit}
+.cats button b{display:block;font:400 15px/1.15 Bungee,sans-serif;margin-bottom:4px}
+.cats button span{font-size:13px;color:var(--soft)}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.cats button[aria-pressed=true] span{color:var(--bg);opacity:.8}
+.cats button.hot{border-color:var(--pink)}
+.seg{display:flex;border:3px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.seg button{flex:1;min-height:46px;border:0;background:transparent;color:var(--ink);cursor:pointer;font:700 16px Rubik,sans-serif}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{min-height:52px;padding:10px 22px;border-radius:10px;border:3px solid var(--line);background:var(--ink);color:var(--bg);font:400 18px Bungee,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--pink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.how div{background:var(--chip);border-radius:12px;padding:12px;font-size:14px}
+.how b{display:block;font:400 14px Bungee,sans-serif;margin-bottom:2px}
+.warn{background:var(--pink);color:#fff;padding:10px 14px;border-radius:10px;margin-bottom:14px}
+.foot{margin-top:22px;font-size:13px;color:var(--soft);text-align:center}.foot a{color:inherit}
+/* play screen */
+#play{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:var(--ink);color:var(--bg);padding:max(env(safe-area-inset-top),16px) max(env(safe-area-inset-right),20px) max(env(safe-area-inset-bottom),16px) max(env(safe-area-inset-left),20px);transition:background .15s;touch-action:none}
+#play.on{display:flex}
+#play.good{background:#1f9d55;color:#fff}
+#play.pass{background:#f07c12;color:#fff}
+#word{font:400 clamp(40px,11vw,120px)/1.02 Bungee,Impact,sans-serif;text-align:center;text-wrap:balance;max-width:95vw;overflow-wrap:anywhere}
+#sub{font:500 clamp(16px,3vw,22px) Rubik,sans-serif;opacity:.8;margin-top:12px;text-align:center}
+.hud{position:absolute;top:max(env(safe-area-inset-top),12px);left:0;right:0;display:flex;justify-content:space-between;padding:0 max(env(safe-area-inset-left),20px);font:400 clamp(20px,4vw,34px) Bungee,sans-serif}
+.taps{position:absolute;bottom:max(env(safe-area-inset-bottom),12px);left:0;right:0;display:flex;justify-content:space-between;padding:0 20px;font-size:14px;opacity:.7}
+#quit{position:absolute;top:max(env(safe-area-inset-top),12px);left:50%;transform:translateX(-50%);background:none;border:2px solid currentColor;color:inherit;border-radius:20px;padding:4px 14px;font:500 14px Rubik,sans-serif;cursor:pointer}
+.res{display:grid;gap:6px;margin:12px 0 18px}
+.res div{display:flex;justify-content:space-between;gap:10px;border-bottom:2px dashed var(--soft);padding:6px 0;font-weight:500}
+.res .ok{color:#1f9d55}.res .no{color:var(--soft);text-decoration:line-through}
+.score{font:400 clamp(56px,16vw,96px)/1 Bungee,Impact,sans-serif;color:var(--pink);margin:6px 0 4px}
+@media(max-width:560px){.how{grid-template-columns:1fr}.cats{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){#play{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="board"><h1>Mbogi Charades</h1><a href="./">← Party games</a></div>
+  <div class="stripes" aria-hidden="true"></div>
+  <main class="card" id="app"></main>
+  <p class="foot">Works on one phone, no internet needed once loaded · <a href="./">Back to Mbogi party games</a></p>
+</div>
+<section id="play" aria-live="assertive">
+  <div class="hud"><span id="time">60</span><span id="pts">0</span></div>
+  <button id="quit" type="button">End</button>
+  <div id="word"></div><div id="sub"></div>
+  <div class="taps"><span>Tap left: pass</span><span>Tap right: correct</span></div>
+</section>
+<script>
+{
+const W=s=>[...new Set(s.trim().split('|').map(x=>x.trim()).filter(Boolean))];
+const CATS={
+food:{name:'Kenyan Food',blurb:'Eat it, act it.',words:W(`Ugali|Sukuma wiki|Chapati|Mandazi|Nyama choma|Pilau|Githeri|Mutura|Smocha|Chips mayai|Samosa|Mukimo|Matoke|Omena|Tilapia|Mursik|Uji|Chai ya maziwa|Kachumbari|Viazi karai|Mahamri|Bhajia|Biryani|Kuku kienyeji|Mshikaki|Maharagwe|Ndengu|Managu|Terere|Kunde|Nduma|Arrowroots|Sweet potatoes|Mabuyu|Madafu|Sugarcane|Roasted maize|Boiled maize|Kaimati|Viazi tamu|Soda baridi|Tusker|Dawa cocktail|Fish fingers|Samaki wa kupaka|Coconut rice|Pweza|Sausage na ketchup|Mayai pasua|Chicken wings|Mango with chilli|Avocado|Pineapple slice|Watermelon|Ugali wa mtama|Mchele na maharagwe|Supu ya kongoro|Matumbo|Maini|Omelette|Bread na Blue Band|Mkate wa sinia|Bean stew|Fried liver|Chips funga|Kebab|Pizza Friday|Burger ya Kenchic|Ice cream cone|Popcorn|Groundnuts|Cassava crisps|Githeri special|Wali wa nazi|Mbaazi za nazi|Mkate wa ufuta|Viazi mbatata|Chapati rolex|Samosa ya nyama|Kuku choma|Mbuzi choma|Kondoo|Fish head soup|Kienyeji eggs|Sour milk|Lala|Maziwa mala|Sukari guru|Honey|Mango juice|Passion juice|Ginger tea|Black coffee|Tangawizi|Ndizi ya kupika|Plantain chips|Muthokoi|Kimiti|Isombe|Ugali na samaki|Ugali na mayai|Sima na nyama|Sausage roll|Doughnut|Queen cakes|Birthday cake|Fried rice|Spaghetti|Peas stew|Cabbage|Spinach`)},
+sheng:{name:'Sheng & Slang',blurb:'Explain it without saying it.',words:W(`Niaje|Sasa|Manze|Mbogi|Msee|Chali|Manzi|Dem|Mathe|Fathe|Doh|Mullah|Ashuu|Ngiri|Mbao|Kusota|Kuhepa|Kudunda|Kubonga|Kupiga luku|Luku|Kuchapa lap|Mzinga|Kudandia|Kukatia|Kunyita|Fiti|Ngori|Noma|Poa|Si poa|Rada|Rada safi|Form ni gani|Kuna mse|Mse|Tuko site|Imekam|Sherehe|Kuchill|Kubleki|Kuteleza|Mtoi|Mrenga|Mnoma|Kazi kazi|Shagz|Ocha|Mat|Nganya|Makanga|Kanjo|Karao|Fala|Gotea|Odi|Kwekwe|Hepi|Delulu|No cap|Rizz|Situationship|Main character|Minus aura|Touch grass|Red flag|Slay|It's giving|NPC|Lowkey|Brainrot|Hatupangwingwi|Niko njiani|Wueh|Mabeshte|Msupa|Mchizi|Jamaa|Buda|Mzae|Mtu wangu|Bro|Bae|Kuchoma picha|Kuweka chini|Kuchapa kazi|Kujiweka|Kuruka|Mbuyu|Bonga points|Fuliza|Kupiga sherehe|Kuchoma mbao|Gari ya kanjo|Ganji|Kuoga na mtu|Chuom|Lecturer|Supp|Ndai|Kiwaru|Machuom|Diss|Vibe|Tenje|Kuhanda|Nduthi|Ngoma|Ngware|Kupiga stori|Story za jaba|Mapepe|Matha|Kupigwa na butwaa|Kunoki`)},
+places:{name:'Places in Kenya',blurb:'Towns, sights and spots.',words:W(`Nairobi CBD|Mombasa|Kisumu|Nakuru|Eldoret|Thika|Naivasha|Nanyuki|Diani|Watamu|Malindi|Lamu|Kilifi|Kitui|Machakos|Meru|Embu|Nyeri|Kakamega|Kisii|Kericho|Garissa|Lodwar|Marsabit|Narok|Masai Mara|Amboseli|Tsavo|Mount Kenya|Mount Longonot|Hell's Gate|Lake Victoria|Lake Turkana|Lake Nakuru|Lake Naivasha|Karura Forest|Uhuru Park|KICC|Kenyatta Avenue|Westlands|Kilimani|Kibera|Eastleigh|Gikomba|Ngong Road|Thika Road|Mombasa Road|Jomo Kenyatta Airport|SGR Terminus|Fort Jesus|Haller Park|Nyali|Likoni Ferry|Kenyatta Market|Toi Market|Two Rivers Mall|The Hub Karen|Sarit Centre|Carnivore|Bomas of Kenya|Giraffe Centre|Nairobi National Park|Kasarani Stadium|Nyayo Stadium|Ngong Hills|Rift Valley|Chalbi Desert|Mida Creek|Shimba Hills|Thomson's Falls|Ruiru|Rongai|Kitengela|Kenyatta University|University of Nairobi|JKUAT|SEKU Kitui|Strathmore|Moi University|Maseno|Kibra|Pipeline|Umoja|Buruburu|Donholm|Kahawa West|Githurai|Kasarani|Karen|Runda|Lavington|Parklands|South B|South C|Langata|Ngara|River Road|Tom Mboya Street|Moi Avenue|Archives|Odeon|Kencom|Railways|Bus station|Machakos Country Bus|Mlolongo|Syokimau|Juja|Kikuyu|Limuru|Kiambu|Ol Pejeta`)},
+act:{name:'Kenyan Life: Act It',blurb:'No talking. Pure acting.',words:W(`Matatu tout calling passengers|Hanging on a matatu door|Paying the conductor coins|Boda boda in traffic|Bargaining at Gikomba|Sending M-Pesa|Fuliza declined|Cooking ugali|Turning ugali with a mwiko|Washing clothes by hand|Fetching water|Power blackout|Buying KPLC tokens|Watching football in a pub|Goal celebration|Running a marathon like Kipchoge|Church choir singing|Pastor preaching|Harambee fundraiser|Wedding dance line|Mugithi train dance|Funeral eulogy|Traffic police stopping a car|Hawker selling in traffic|Mama mboga arranging tomatoes|Selling smocha|Waiting for a matatu in rain|Umbrella flipping in the wind|Getting rained on in Nairobi|Squeezing into a full matatu|Sleeping on a bus|Missing your stage|Village goat running away|Chasing a chicken|Milking a cow|Planting maize|Riding a bicycle with a load|Kids playing kati|Playing bano|Skipping rope|Taking a selfie with a giraffe|Safari game drive|Seeing a lion|Swimming at Diani|Building a sandcastle|Dancing gengetone|Rhumba dance|Bongo dance challenge|TikTok dance|Doing a voice note|Ignoring a call from mum|Shouting "Odi!" at a gate|Greeting a cucu|Eating with your hands|Hot chai burning your tongue|Spicy pilipili|Sneezing in a lecture|Snoring in church|Dog chasing you|Landlord knocking for rent|Queuing at a bank|Huduma Centre queue|Exam stress|Graduation photo|Wedding photographer|Hiking Mount Kenya|Jumping into a pool|Cheering at a rugby match|Lighting a jiko|Blowing on a jiko|Charcoal smoke in your eyes|Ironing with a charcoal iron|Plaiting hair|Shaving at a kinyozi|Polishing shoes|Hanging clothes on a line|Rain taking your clothes|Mosquito buzzing at night|Swatting a mosquito|Fixing a mosquito net|Jogging at Karura|Gym selfie|Lifting heavy weights|Yoga pose|Phone falling in water|Phone screen cracking|Running for a matatu|Matatu speed bump|Conductor hitting the roof|Pushing a stuck car|Changing a flat tyre|Fueling at a petrol station|Paying parking in town|Taking an Uber|Uber driver lost|Delivery guy calling|Ordering on Glovo|Unboxing a parcel|Kenyan wedding dance-in|Cutting a wedding cake|Bridesmaid crying|Baby shower game`)},
+campus:{name:'Campus Life',blurb:'Comrades only.',words:W(`HELB day|CAT|Supp|Group assignment|Class rep|Lecturer is late|Attendance list|Sleeping in a lecture|Library cram session|Hostel queue for the shower|Cooking in the hostel|Indomie and egg|Mess food|Freshers' week|Campus party|Comrade power|Student strike|Graduation gown|Results on the portal|Night before the exam|Copying an assignment|Printing at the cyber|WiFi is down|Phone charging spot|Borrowing notes|Sports day|Inter-campus games|Campus elections|Chapel service|Club meeting|Internship hunt|CV writing|Attachment|Campus couple|Situationship in campus|Late-night chips|Walking to class in rain|Laptop dying mid-assignment|Presentation day|PowerPoint slides|Lecturer's WhatsApp group|Deadline at midnight|Cramming formulas|Pulling an all-nighter|Missing the bus home|Weekend in shags|Fuliza for lunch|Selling notes|Side hustle|Running for MCA|Comrade leaving the group chat|Matatu to campus|Boda to class|Library fine|Losing your student ID|Exam card|Fees balance|Bursary|Lecturer marking scripts|Scholarship|Study group|Lab coat|Lecturer cancelling class|Surprise CAT|Open-book exam|Viva voce|Final year project|Supervisor meeting|Research proposal|Plagiarism check|Thesis defence|Defending a project|Group member disappearing|Free WiFi hunt|Chapati in the mess|Comrades marathon|Hostel inspection|Curfew|Sneaking food into the library|Borrowing a calculator|Lab practical|Field trip|Bus to the field trip|Cheering at sports|Campus radio|Campus fashion show|Mr and Miss Campus|Talent show|Karaoke night|Movie night|Bonfire|Dance practice|Graduation party|Parents at graduation|Throwing the cap|Clearance form|Final exam timetable|Exam room silence|Invigilator walking around|Running out of ink`)},
+stars:{name:'Kenyan Stars',blurb:'Musicians, athletes, legends.',words:W(`Eliud Kipchoge|Faith Kipyegon|David Rudisha|Ferdinand Omanyala|Kelvin Kiptum|Catherine Ndereba|Paul Tergat|Lupita Nyong'o|Wangari Maathai|Jomo Kenyatta|Dedan Kimathi|Mekatilili wa Menza|Sauti Sol|Bien|Nameless|Wahu|Akothee|Nyashinski|Khaligraph Jones|Otile Brown|Willy Paul|Bahati|Diana Marua|Jua Cali|Nonini|Wakadinali|Ethic Entertainment|Mejja|Femi One|Nadia Mukami|Bensoul|Charisma|Eric Omondi|Churchill|Jalang'o|Terence Creative|Victor Wanyama|Dennis Oliech|McDonald Mariga|Julius Yego|Conseslus Kipruto|Vivian Cheruiyot|Brigid Kosgei|Hellen Obiri|Tecla Lorupe|Kenya Sevens|Harambee Stars|Gor Mahia|AFC Leopards|Daddy Owen|Size 8|Mercy Masika|Ngugi wa Thiong'o|Edward Kwach|Juliani|Avril|Fena Gitu|Savara|Bensoul|Ezekiel Mutua|King Kaka|Octopizzo|Sanaipei Tande|Amos and Josh|Kenzo|Suzanna Owiyo|Achieng Abura|Ayub Ogada|Fadhili William|Daudi Kabaka|Them Mushrooms|Wangechi|Elani|H_art the Band|Bensoul|Kagwe Mungai|Trio Mio|Exray Taniua|Breeder LW|Iyanii|Kipchoge's sub-2 run|Kip Keino|Henry Wanyoike|Moses Kiptanui|Asbel Kiprop|Ezekiel Kemboi|Beatrice Chepkoech|Mary Keitany|Peres Jepchirchir|Collins Injera|Humphrey Kayange|Michael Olunga|Mwalimu Rachel|Jeff Koinange|Kwame Rigii|Lillian Muli|Wanuri Kahiu|Larry Madowo|Sarah Hassan|Catherine Kamau|Abel Mutua|Njugush`)},
+safari:{name:'Animals & Safari',blurb:'Big Five and friends.',words:W(`Lion|Elephant|Leopard|Buffalo|Rhino|Cheetah|Giraffe|Zebra|Hippo|Crocodile|Hyena|Warthog|Wildebeest|Great migration|Ostrich|Flamingo|Baboon|Monkey stealing food|Gazelle|Impala|Eland|Antelope|Jackal|Wild dog|Vulture|Eagle|Weaver bird|Chameleon|Python|Black mamba|Tortoise|Sea turtle|Dolphin|Whale shark|Mosquito|Safari ant|Bees|Goat|Cow|Donkey|Chicken|Rooster at 4 a.m.|Camel|Sheep|Cat|Dog|Rabbit|Duck|Turkey|Peacock|Bush baby|Mongoose|Porcupine|Bat|Owl|Frog|Fish|Kenyan lion roaring|Elephant spraying water|Giraffe drinking|Secretary bird|Marabou stork|Pelican|Kingfisher|Hornbill|Parrot|Crow|Pigeon|Guinea fowl|Duma kwa mbio|Elephant herd|Pride of lions|Lion cub|Baby elephant|Hippo yawning|Crocodile snapping|Snake in the grass|Scorpion|Spider web|Butterfly|Dragonfly|Grasshopper|Termite hill|Ant colony|Shark|Octopus|Crab on the beach|Jellyfish|Starfish|Seagull|Puppy|Kitten|Pig|Horse|Mouse|Rat in the hostel|Lizard on the wall|Gecko|Squirrel|Hedgehog`)},
+spicy:{name:'Spicy 18+',blurb:'Flirty, dating, exes.',hot:1,words:W(`First date|Awkward first kiss|Sliding into DMs|Getting friendzoned|Ghosting someone|Blue ticks, no reply|Situationship|Meeting the parents|Proposal on one knee|Dowry negotiations|Wedding committee|Jealous partner|Checking a partner's phone|Love letter|Serenading a crush|Valentine's Day|Couple selfie|Holding hands in public|Slow dance|Winking at someone|Blowing a kiss|Flirting at the bar|Pickup line|Dating app swipe|Catfish|Running into your ex|Ex texting "hey stranger"|Breakup over text|Crying over an ex|Rebound|Double date|Blind date|Third wheel|Love triangle|Matching outfits|Surprise date|Candlelight dinner|Paying the bill|Splitting the bill|Bae calling at midnight|Long-distance call|Good morning text|Pet names|Hugging too long|Forehead kiss|Butterflies in the stomach|Crush walking by|Stalking a crush online|Shooting your shot|Getting rejected|Simp behaviour|Red flag|Green flag|Wedding proposal fail|Meeting on a matatu|Sharing earphones|Love bite|Romantic movie night|Make-up hug|Bae's hoodie|Love song dedication|Dedicating a song on radio|Couple TikTok|Jealous stare|Crush texting back|Typing... then nothing|Voice note to bae|Romantic walk on the beach|Sunset kiss|Kiss on the cheek|Holding the door|Carrying bae's bag|Buying flowers|Chocolate gift|Teddy bear gift|Surprise visit|Introducing bae to the mbogi|Meeting bae's friends|Bae's mum cooking for you|Fake phone call to escape a date|Bad date|Date at Java|Date at nyama choma|Date at the movies|Popcorn hand touch|Head on shoulder|Cuddle|Love at first sight|Heart eyes|Blushing|Writing bae's name|Couple goals|Breakup song|Deleting photos of the ex|Blocking an ex|Unblocking an ex|Back together again|Engagement ring|Wedding vows|First dance at a wedding`)},
+wild:{name:'Wild 18+',blurb:'Raunchy. Adults only.',hot:2,words:W(`Walk of shame|Lap dance|Strip tease|Hickey|Booty call|Sneaking someone into the hostel|Roommate walking in|Squeaky bed|Thin walls|Morning after|Handcuffs|Blindfold|Pole dance|Sexy text|Spicy voice note|Skinny dipping|One-night stand|Friends with benefits|Makeout session|Car steaming up|Lipstick on the collar|Bedroom eyes|Seductive dance|Twerking|Body shots|Spin the bottle|Seven minutes in heaven|Massage that gets spicy|Strip poker|Bubble bath for two|Kissing the neck|Biting the lip|Pulling someone close|Unbuttoning a shirt|Buying condoms|Pregnancy scare|Getting caught in the act|Hiding under the bed|Climbing out a window|Hotel do-not-disturb sign|Room service after|Booty shake|Grinding on the dance floor|Sexy photoshoot|Flirty bartender|Hookup app|Moaning loudly|Shushing your partner|Pillow fight|Breakfast in bed|Shower for two|Mirror selfie|Bedsheet toga|Tantric yoga|Kama Sutra book|Dry spell|Cold shower|Sex playlist|Wild night out|Hangover kiss|Lingerie shopping|Sexy dance for bae|Sensual massage|Whipped cream|Ice cube game|Feather tickle|Dirty dancing|Body paint|Sexy nurse costume|Fireman costume|Role play|Love bites everywhere|Broken bed|Neighbours knocking|Moaning neighbours|Morning-after pill|Plan B|Hotel in Naivasha|Glass bathroom wall|Waterbed|Hammock fail|Car sex|Back seat|Beach at night|Mile-high club|Tent at a festival|Sneaking out at dawn|Socks still on|Wrong name moan|Quickie|Marathon night|Second round|Shy in bed|Wild in bed|Dirty talk|Sexting under the table|Hidden toy drawer|Vibrating phone in pocket|Blushing after a wild night|Tie me up`)}
+};
+const app=document.getElementById('app'),play=document.getElementById('play'),wordEl=document.getElementById('word'),subEl=document.getElementById('sub'),timeEl=document.getElementById('time'),ptsEl=document.getElementById('pts');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const S={cat:load('chr-cat')||'food',secs:load('chr-secs')||60,screen:'setup',adult:false,sensor:null,log:[],deck:[],cur:'',left:0,t0:0,timer:0,ready:true,lockUntil:0,err:''};
+if(!CATS[S.cat])S.cat='food';
+
+/* ---------- tilt sensing ---------- */
+function tiltState(e){
+  if(e.beta==null||e.gamma==null)return 'none';
+  const ang=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0);
+  const landscape=Math.abs(ang)%180===90;
+  if(landscape){
+    const g=Math.abs(e.gamma),b=Math.abs(e.beta);
+    if(g>65)return 'neutral';                 /* phone upright on the forehead */
+    if(g<45)return b>90?'down':'up';          /* screen to the floor = correct, to the sky = pass */
+    return 'between';
+  }
+  const b=e.beta;                             /* portrait fallback */
+  if(b>65&&b<115)return 'neutral';
+  if(b>=135||b<-90)return 'down';
+  if(b<=45&&b>-90)return 'up';
+  return 'between';
+}
+function onTilt(e){
+  S.sensor=true;
+  if(S.screen!=='play')return;
+  const st=tiltState(e);
+  if(st==='neutral'){S.ready=true;return}
+  if(!S.ready||Date.now()<S.lockUntil)return;
+  if(st==='down')answer(true);else if(st==='up')answer(false);
+}
+async function askSensor(){
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){S.err='Motion access was blocked. You can still play by tapping the screen.';return}
+    }
+    window.addEventListener('deviceorientation',onTilt);
+  }catch(err){S.err='This phone did not allow motion sensing. Tap the screen to play instead.'}
+}
+
+/* ---------- sound + buzz ---------- */
+let AC=null;
+function beep(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='square';g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+/* ---------- game ---------- */
+function nextWord(){
+  if(!S.deck.length)S.deck=freshDeck();
+  S.cur=S.deck.pop();wordEl.textContent=S.cur;subEl.textContent='';play.className='on';
+}
+function freshDeck(){
+  const words=CATS[S.cat].words,used=load('chr-used')||{},seen=new Set(used[S.cat]||[]);
+  let fresh=words.filter(w=>!seen.has(w));if(fresh.length<15){fresh=words.slice();used[S.cat]=[];store('chr-used',used)}
+  return shuffle(fresh);
+}
+function markUsed(w){const used=load('chr-used')||{};(used[S.cat]=used[S.cat]||[]).push(w);store('chr-used',used)}
+function answer(ok){
+  if(S.screen!=='play'||!S.cur)return;
+  S.ready=false;S.lockUntil=Date.now()+900;
+  S.log.push({w:S.cur,ok});markUsed(S.cur);
+  ptsEl.textContent=S.log.filter(x=>x.ok).length;
+  play.className='on '+(ok?'good':'pass');wordEl.textContent=ok?'Correct!':'Pass';subEl.textContent='';
+  ok?(beep(880,.12),buzz(80)):(beep(220,.18),buzz([40,40,40]));
+  S.cur='';
+  setTimeout(()=>{if(S.screen==='play')nextWord()},800);
+}
+async function goFull(){try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen()}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
+async function start(){
+  await askSensor();await goFull();
+  S.screen='count';S.log=[];S.deck=freshDeck();ptsEl.textContent='0';timeEl.textContent=S.secs;play.className='on';
+  subEl.textContent='Hold the phone on your forehead, screen facing your friends';
+  let n=3;const tick=()=>{if(S.screen!=='count')return;if(n===0){begin();return}wordEl.textContent=n;beep(500,.08);n--;setTimeout(tick,1000)};
+  wordEl.textContent='Get ready';setTimeout(tick,1200);
+}
+function begin(){
+  S.screen='play';S.ready=false;S.lockUntil=Date.now()+600;S.t0=Date.now();nextWord();beep(990,.15);
+  clearInterval(S.timer);S.timer=setInterval(()=>{
+    const left=Math.max(0,S.secs-Math.floor((Date.now()-S.t0)/1000));timeEl.textContent=left;
+    if(left<=5&&left>0)beep(660,.05);
+    if(left===0)finish();
+  },250);
+}
+function finish(){
+  clearInterval(S.timer);S.screen='done';play.className='';beep(300,.4);buzz(300);
+  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
+  render();
+}
+play.addEventListener('pointerdown',e=>{
+  if(e.target.id==='quit')return;
+  if(S.screen!=='play')return;
+  answer(e.clientX>window.innerWidth/2);
+});
+document.getElementById('quit').addEventListener('click',()=>{if(S.screen==='play'||S.screen==='count')finish()});
+document.addEventListener('keydown',e=>{if(S.screen!=='play')return;if(e.key==='ArrowRight'||e.key==='ArrowDown')answer(true);if(e.key==='ArrowLeft'||e.key==='ArrowUp')answer(false);if(e.key==='Escape')finish()});
+
+/* ---------- screens ---------- */
+function render(){
+  if(S.screen==='done'){
+    const got=S.log.filter(x=>x.ok).length;
+    app.innerHTML=`<h2>Time's up!</h2><span class="muted">${esc(CATS[S.cat].name)}</span>
+    <div class="score">${got}</div><p>${got===1?'correct answer':'correct answers'} · ${S.log.length-got} passed</p>
+    <div class="res">${S.log.map(x=>`<div><span class="${x.ok?'ok':'no'}">${esc(x.w)}</span><span>${x.ok?'Got it':'Passed'}</span></div>`).join('')||'<p class="muted">No words played.</p>'}</div>
+    <div class="row"><button class="btn" id="again">Next player</button><button class="btn alt" id="setup">Change category</button></div>`;
+    return;
+  }
+  const c=CATS[S.cat],needsAdult=!!c.hot;
+  app.innerHTML=`<h2>Phone on your forehead</h2>
+  <p class="muted">Your friends act out or describe the word on your screen. Guess it before the timer runs out.</p>
+  <div class="how"><div><b>Tilt down</b>Got it. Screen faces the floor.</div><div><b>Tilt up</b>Pass. Screen faces the sky.</div><div><b>No tilt?</b>Tap right for correct, left to pass.</div></div>
+  <p style="font-weight:700;margin-bottom:6px">Category</p>
+  <div class="cats" role="group" aria-label="Category">${Object.entries(CATS).map(([k,x])=>`<button type="button" class="${x.hot?'hot':''}" data-cat="${k}" aria-pressed="${S.cat===k}"><b>${esc(x.name)}</b><span>${esc(x.blurb)} · ${x.words.length} words</span></button>`).join('')}</div>
+  <p style="font-weight:700;margin-bottom:6px">Round length</p>
+  <div class="seg" role="group" aria-label="Round length">${[45,60,90,120].map(n=>`<button type="button" data-secs="${n}" aria-pressed="${S.secs===n}">${n}s</button>`).join('')}</div>
+  ${needsAdult?`<label class="warn" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="adult" ${S.adult?'checked':''} style="width:22px;height:22px;margin-top:2px;flex:none"><span><b>${c.hot===2?'Wild':'Spicy'} 18+.</b> Tick to confirm everyone playing is 18 or older and up for it.</span></label>`:''}
+  ${S.err?`<p class="warn">${esc(S.err)}</p>`:''}
+  <div class="row"><button class="btn" id="go" ${needsAdult&&!S.adult?'disabled':''}>Start round</button></div>
+  <p class="muted" style="margin-top:12px">Turn the phone sideways before you start. On iPhone, allow "Motion & Orientation" when asked.</p>`;
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cat){S.cat=b.dataset.cat;S.adult=false;store('chr-cat',S.cat);render();return}
+  if(b.dataset.secs){S.secs=+b.dataset.secs;store('chr-secs',S.secs);render();return}
+  if(b.id==='go'){S.err='';start()}
+  if(b.id==='again'){start()}
+  if(b.id==='setup'){S.screen='setup';render()}
+});
+app.addEventListener('change',e=>{if(e.target.id==='adult'){S.adult=e.target.checked;render()}});
+render();
+}
+</script>
+</body>
+</html>

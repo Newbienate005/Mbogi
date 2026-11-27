@@ -33,11 +33,17 @@ How it works: the host's phone runs the game. Messages pass through the free pub
 
 **Questions:** there are 1,534 in `questions.js`, with at least 100 for every mode at every heat level. Each round picks new ones at random. The host's phone remembers which questions have been played and avoids them until the list runs out. To add your own, add lines to the matching list in `questions.js` (`qs` = Clean, `spicy` = Spicy 18+, `wild` = Wild 18+).
 
-## 2. Who's Most Likely To…? (one phone)
+## 2. Charades (one phone)
+
+`charades.html`: Heads Up-style charades. Hold the phone on your forehead while friends act out or describe the word. **Tilt down** (screen to the floor) for correct, **tilt up** (screen to the sky) to pass. If tilting doesn't work, tap the right side for correct and the left side to pass.
+
+There are 9 categories with 938 words: Kenyan Food, Sheng & Slang, Places in Kenya, Kenyan Life: Act It, Campus Life, Kenyan Stars, Animals & Safari, Spicy 18+ and Wild 18+. Rounds last 45, 60, 90 or 120 seconds. Words don't repeat until a category runs low. On iPhone, allow "Motion & Orientation" when asked.
+
+## 3. Who's Most Likely To…? (one phone)
 
 `local.html`: a pass-the-phone version for when you're all in one room. It works offline, and votes never leave the device.
 
-## 3. Google Forms games (`google-forms/`)
+## 4. Google Forms games (`google-forms/`)
 
 These are Apps Script files. Each one builds a Google Form for you automatically.
 
