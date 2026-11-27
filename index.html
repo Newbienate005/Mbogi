@@ -8,10 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: loud, playful, Nairobi party-night banter
-   IDEA: a matatu's painted signboard and side panel — the route board becomes the game board
-   PICTURE: the game card itself, framed in matatu hazard stripes, with a route-board header
-   COLOUR and TYPE: matatu yellow dominant, near-black ink, hot pink accent; Bungee signage + Rubik
-   LAYOUT: one centred column; title board, then the live game card; stacks naturally on phones */
+   IDEA: a matatu signboard — the route board is the game board, everyone rides together
+   PICTURE: the live game card, framed in matatu hazard stripes
+   COLOUR and TYPE: matatu yellow, near-black ink, hot pink accent; Bungee signage + Rubik
+   LAYOUT: one centred column; board header, live card, small footer */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffd21f,#16130a);--card:light-dark(#fffdf3,#221d0e);--ink:light-dark(#15120a,#fff6d6);
 --soft:light-dark(#5a4f2a,#cbbf94);--pink:light-dark(#e0156b,#ff4f9a);--line:light-dark(#15120a,#ffd21f);
@@ -31,27 +31,31 @@ h2{font:400 clamp(24px,5vw,34px)/1.1 Bungee,Impact,sans-serif;margin:0 0 14px;te
 .prog{height:8px;background:var(--chip);border-radius:8px;overflow:hidden;margin:8px 0 6px}.prog i{display:block;height:100%;background:var(--pink);transition:width .25s}
 p{margin:0 0 14px}.muted{color:var(--soft);font-size:15px}
 button,input{font:inherit;color:inherit}
-.btn{min-height:48px;padding:10px 20px;border-radius:10px;border:3px solid var(--line);background:var(--ink);color:var(--bg);font:400 17px Bungee,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--pink)}
+.btn{min-height:48px;padding:10px 20px;border-radius:10px;border:3px solid var(--line);background:var(--ink);color:var(--bg);font:400 17px Bungee,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--pink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.alt{background:transparent;color:var(--ink);box-shadow:none}
 .link{background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px;font-size:15px}
 :focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.add{display:flex;gap:8px;margin-bottom:12px}
-.add input{flex:1;min-height:48px;font-size:16px;padding:10px 14px;border-radius:10px;border:3px solid var(--line);background:var(--bg)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;min-height:44px}
-.chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border:2px solid var(--line);border-radius:30px;padding:4px 4px 4px 14px;font-weight:500}
-.chip button{width:36px;height:36px;border-radius:50%;border:0;background:transparent;cursor:pointer;font-size:20px;line-height:1}
-.seg{display:flex;border:3px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.field{display:block;font-weight:700;margin-bottom:6px}
+.inp{width:100%;min-height:50px;font-size:17px;padding:10px 14px;border-radius:10px;border:3px solid var(--line);background:var(--bg);margin-bottom:16px}
+.inp.code{text-transform:uppercase;letter-spacing:.2em;font:400 22px Bungee,sans-serif}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.box{border:3px dashed var(--soft);border-radius:12px;padding:16px}
+.box h3{font:400 18px Bungee,sans-serif;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border:2px solid var(--line);border-radius:30px;padding:6px 14px;font-weight:500}
+.chip button{width:32px;height:32px;margin:-4px -8px -4px 0;border-radius:50%;border:0;background:transparent;cursor:pointer;font-size:20px;line-height:1}
+.chip.me{background:var(--pink);color:#fff;border-color:var(--pink)}
+.seg{display:flex;border:3px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
 .seg button{flex:1;min-height:46px;border:0;background:transparent;cursor:pointer;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-label.tog{display:flex;gap:10px;align-items:flex-start;margin-bottom:20px;cursor:pointer}
-label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:none}
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .names button{min-height:58px;border:3px solid var(--line);border-radius:12px;background:var(--chip);font:700 18px Rubik,sans-serif;cursor:pointer;padding:8px;overflow-wrap:anywhere}
-.names button:hover{background:var(--pink);color:#fff}
+.names button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
 .big{font:400 clamp(34px,9vw,60px)/1.05 Bungee,Impact,sans-serif;color:var(--pink);margin:8px 0 18px;overflow-wrap:anywhere}
+.roomcode{font:400 clamp(44px,12vw,72px)/1 Bungee,Impact,sans-serif;letter-spacing:.12em;margin:4px 0 14px}
 .res{display:grid;gap:10px;margin-bottom:22px}
 .res .r{display:grid;grid-template-columns:minmax(0,9em) 1fr 2.5em;gap:10px;align-items:center}
 .res .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -62,8 +66,11 @@ label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:
 .crown{display:inline-block;background:var(--pink);color:#fff;font:400 13px Bungee,sans-serif;padding:3px 10px;border-radius:20px;margin-bottom:8px}
 .award{border-top:2px dashed var(--soft);padding:12px 0}
 .award b{font-size:18px}.award small{display:block;color:var(--soft);font-size:14px}
+.status{margin-top:16px;padding:10px 14px;border-radius:10px;background:var(--chip);font-weight:500}
+.warn{background:var(--pink);color:#fff;padding:8px 14px;border-radius:10px;margin-bottom:14px;font-weight:500}
 .foot{margin-top:22px;font-size:13px;color:var(--soft);text-align:center}
-@media(max-width:520px){.res .r{grid-template-columns:minmax(0,6.5em) 1fr 2em}.names{grid-template-columns:1fr 1fr}}
+.foot a{color:inherit}
+@media(max-width:560px){.split{grid-template-columns:1fr}.res .r{grid-template-columns:minmax(0,6.5em) 1fr 2em}.names{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -72,10 +79,13 @@ label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:
   <div class="board"><h1>Who's most likely?</h1><span>Route: Mbogi → Chaos</span></div>
   <div class="stripes" aria-hidden="true"></div>
   <main class="card" id="app" aria-live="polite"></main>
-  <p class="foot">Pass-the-phone game · votes stay on this device and are never sent anywhere</p>
+  <p class="foot">Everyone plays on their own phone · Only first names and votes pass through a public game relay · <a href="local.html">One-phone version</a></p>
 </div>
+<script src="mqtt.min.js"></script>
 <script>
 {
+const BROKER='wss://broker.emqx.io:8084/mqtt';
+const PRE='mbogi-ke-v1/';
 const ALL=[
 'Who is most likely to get a supp and still act like nothing happened?',
 'Who is most likely to finish their whole HELB in one week?',
@@ -107,119 +117,190 @@ const ALL=[
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let saved=[];try{saved=JSON.parse(localStorage.getItem('mbogi-friends')||'[]')}catch(e){}
-const S={screen:'setup',friends:Array.isArray(saved)?saved.filter(x=>typeof x==='string'):[],count:12,group:false,qs:[],voters:[],v:0,q:0,votes:[],r:0};
-const save=()=>{try{localStorage.setItem('mbogi-friends',JSON.stringify(S.friends))}catch(e){}};
+const rid=n=>{const c='abcdefghijkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
+const genCode=()=>{const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const hashCode=()=>{const h=location.hash.replace('#','').toUpperCase();return /^[A-Z0-9]{4}$/.test(h)?h:''};
 
-function start(){
-  S.qs=shuffle(ALL).slice(0,S.count==='all'?ALL.length:S.count);
-  S.votes=S.qs.map(()=>({}));
-  S.voters=S.group?['The mbogi']:shuffle(S.friends);
-  S.v=0;S.q=0;S.r=0;
-  S.screen=S.group?'vote':'pass';render();
+let ME=load('mbogi-me');if(!ME||typeof ME.id!=='string')ME={id:rid(12),name:''};
+let client=null,ROOM='',ST=null,H=null,lastJoin=0,myVotes={},slowTimer=0;
+const ui={screen:'home',err:'',slow:false,joinCode:hashCode(),copied:false};
+
+/* ---------- networking ---------- */
+function pub(k,m,opt){if(client&&client.connected)client.publish(PRE+ROOM+'/'+k,JSON.stringify(m),opt||{qos:1})}
+function sendJoin(){lastJoin=Date.now();pub('join',{id:ME.id,name:ME.name})}
+function sendVote(target){if(!ST)return;myVotes[ST.qi]=target;pub('vote',{id:ME.id,qi:ST.qi,target});render()}
+function connect(code){
+  ROOM=code;ST=null;myVotes={};ui.screen='connecting';ui.err='';ui.slow=false;render();
+  if(client){try{client.end(true)}catch(e){}}
+  if(typeof mqtt==='undefined'){ui.err='The game engine did not load. Refresh the page.';render();return}
+  try{history.replaceState(null,'','#'+code)}catch(e){location.hash=code}
+  client=mqtt.connect(BROKER,{clientId:'mb_'+ME.id+'_'+rid(4),clean:true,connectTimeout:10000,reconnectPeriod:3000,keepalive:30});
+  client.on('connect',()=>{ui.err='';client.subscribe(PRE+code+'/#',{qos:1},()=>{if(H)hostPublish();sendJoin()});render()});
+  client.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}onMsg(t.slice((PRE+code+'/').length),m)});
+  client.on('offline',()=>{ui.err='Connection lost. Reconnecting…';render()});
+  client.on('error',()=>{ui.err='Cannot reach the game server. Check your data or WiFi.';render()});
+  clearTimeout(slowTimer);slowTimer=setTimeout(()=>{if(!ST){ui.slow=true;render()}},8000);
 }
-function vote(name){
-  const t=S.votes[S.q];t[name]=(t[name]||0)+1;
-  S.q++;
-  if(S.q>=S.qs.length){S.q=0;S.v++;S.screen=S.v>=S.voters.length?'ready':'pass'}
-  render();
+function leave(){
+  if(client){try{client.end(true)}catch(e){}}client=null;ST=null;H=null;ROOM='';
+  try{history.replaceState(null,'',location.pathname)}catch(e){location.hash=''}
+  ui.screen='home';ui.joinCode='';render();
+}
+function onMsg(k,m){
+  if(!m||typeof m!=='object')return;
+  if(k==='state'){
+    ST=m;ui.screen='game';ui.slow=false;
+    if(!Array.isArray(ST.players))ST.players=[];
+    if(!ST.players.some(p=>p.id===ME.id)&&Date.now()-lastJoin>3000)sendJoin();
+    render();return;
+  }
+  if(H&&k==='join')hostJoin(m);
+  if(H&&k==='vote')hostVote(m);
+}
+
+/* ---------- host (game master) ---------- */
+function saveH(){store('mbogi-host-'+H.code,H)}
+function hostPublish(){saveH();pub('state',publicState(),{qos:1,retain:true})}
+function publicState(){
+  const s={hostId:H.hostId,code:H.code,phase:H.phase,players:H.players,qi:H.qi,total:H.qs.length,count:H.count};
+  if(H.phase==='question'||H.phase==='results'){s.q=H.qs[H.qi];s.voted=Object.keys(H.votes[H.qi]||{})}
+  if(H.phase==='results')s.res=tally(H.qi);
+  if(H.phase==='awards')s.awards=awards();
+  return s;
+}
+function hostJoin(m){
+  if(typeof m.id!=='string'||m.id.length>40)return;
+  const name=String(m.name||'').trim().slice(0,24)||'Player';
+  const p=H.players.find(x=>x.id===m.id);
+  if(p)p.name=name;else{if(H.players.length>=30)return;H.players.push({id:m.id,name})}
+  hostPublish();
+}
+function hostVote(m){
+  if(H.phase!=='question'||m.qi!==H.qi)return;
+  if(!H.players.some(p=>p.id===m.id)||!H.players.some(p=>p.id===m.target))return;
+  H.votes[H.qi][m.id]=m.target;
+  if(H.players.every(p=>H.votes[H.qi][p.id]))H.phase='results';
+  hostPublish();
 }
 function tally(i){
-  const t=S.votes[i];const rows=S.friends.map(n=>({n,c:t[n]||0})).sort((a,b)=>b.c-a.c);
-  const top=rows[0]?rows[0].c:0;const winners=rows.filter(x=>x.c===top&&top>0).map(x=>x.n);
-  return{rows,top,winners};
+  const t={};Object.values(H.votes[i]||{}).forEach(id=>t[id]=(t[id]||0)+1);
+  const rows=H.players.map(p=>({n:p.name,c:t[p.id]||0})).sort((a,b)=>b.c-a.c);
+  const top=rows[0]?rows[0].c:0;
+  return{rows,winners:top>0?rows.filter(x=>x.c===top).map(x=>x.n):[],top};
 }
+function awards(){
+  const won={},tot={};H.players.forEach(p=>{won[p.id]=[];tot[p.id]=0});
+  H.qs.forEach((q,i)=>{const t={};Object.values(H.votes[i]||{}).forEach(id=>{t[id]=(t[id]||0)+1;if(id in tot)tot[id]++});
+    const top=Math.max(0,...Object.values(t));if(top>0)Object.keys(t).forEach(id=>{if(t[id]===top&&won[id])won[id].push(q.replace(/^Who is most likely to /,'').replace(/\?$/,''))})});
+  return H.players.map(p=>({n:p.name,titles:won[p.id],votes:tot[p.id]})).sort((a,b)=>b.titles.length-a.titles.length||b.votes-a.votes);
+}
+function hostStart(){H.qs=shuffle(ALL).slice(0,H.count==='all'?ALL.length:H.count);H.votes=H.qs.map(()=>({}));H.qi=0;H.phase='question';hostPublish()}
+function hostNext(){if(H.qi+1<H.qs.length){H.qi++;H.phase='question'}else H.phase='awards';hostPublish()}
 
-const views={
-setup(){
+/* ---------- views ---------- */
+const isHost=()=>H&&ST&&ST.hostId===ME.id;
+function lobby(){
+  const link=location.origin+location.pathname+'#'+ST.code;
+  const wa='https://wa.me/?text='+encodeURIComponent('Join my Mbogi game 👉 '+link+'  (room code '+ST.code+')');
   const counts=[8,12,16,'all'];
-  return `<h2>Load the matatu</h2>
-  <p class="muted">Add everyone playing (3 or more). Names are remembered on this device for next time.</p>
-  <form class="add" id="addf"><label for="nm" class="sr" hidden>Friend's name</label>
-    <input id="nm" placeholder="Friend's name" maxlength="24" autocomplete="off" aria-label="Friend's name">
-    <button class="btn" type="submit">Add</button></form>
-  <div class="chips">${S.friends.length?S.friends.map((f,i)=>`<span class="chip">${esc(f)}<button type="button" data-del="${i}" aria-label="Remove ${esc(f)}">×</button></span>`).join(''):'<span class="muted">No one on board yet.</span>'}</div>
-  <p style="margin-bottom:6px;font-weight:700">How many questions?</p>
-  <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${S.count===c}">${c==='all'?'All '+ALL.length:c}</button>`).join('')}</div>
-  <label class="tog"><input type="checkbox" id="grp" ${S.group?'checked':''}><span><b>Group mode</b><br><span class="muted">Everyone shouts it out and one person taps the answer. Off = each person votes secretly, passing the phone.</span></span></label>
-  <button class="btn" id="go" ${S.friends.length<3?'disabled':''}>Start the game</button>`;
-},
-pass(){
-  const who=S.voters[S.v];
-  return `<p class="muted">Voter ${S.v+1} of ${S.voters.length}</p>
-  <h2>Pass the phone to</h2><div class="big">${esc(who)}</div>
-  <p>Everyone else, eyes off the screen. Votes are secret.</p>
-  <div class="row"><button class="btn" id="begin">I'm ${esc(who)}, let's go</button><button class="link" id="quit">Quit game</button></div>`;
-},
-vote(){
-  const who=S.voters[S.v],n=S.qs.length;
-  return `<div class="meta"><span>${esc(who)} voting</span><span>${S.q+1} / ${n}</span></div>
-  <div class="prog"><i style="width:${(S.q/n)*100}%"></i></div>
-  <div class="q">${esc(S.qs[S.q])}</div>
-  <div class="names">${S.friends.map(f=>`<button type="button" data-vote="${esc(f)}">${esc(f)}</button>`).join('')}</div>
-  <div class="row" style="margin-top:14px"><button class="link" id="quit">Quit game</button></div>`;
-},
-ready(){
-  return `<h2>All votes are in</h2>
-  <p>Gather the whole mbogi around the screen. Results come out one question at a time.</p>
-  <button class="btn" id="rev">Start the reveal</button>`;
-},
-reveal(){
-  const {rows,top,winners}=tally(S.r),n=S.qs.length;
-  const max=Math.max(top,1);
-  return `<div class="meta"><span>Reveal</span><span>${S.r+1} / ${n}</span></div>
-  <div class="prog"><i style="width:${((S.r+1)/n)*100}%"></i></div>
-  <div class="q">${esc(S.qs[S.r])}</div>
-  ${winners.length?`<span class="crown">${winners.length>1?'Tie':'Winner'}</span><div class="big" style="font-size:clamp(28px,7vw,46px)">${winners.map(esc).join(' &amp; ')}</div>`:'<p class="muted">No votes for this one.</p>'}
-  <div class="res">${rows.map(x=>`<div class="r ${winners.includes(x.n)?'win':''}"><span class="n">${esc(x.n)}</span><span class="t"><i style="width:0" data-w="${(x.c/max)*100}"></i></span><span class="c">${x.c}</span></div>`).join('')}</div>
-  <div class="row"><button class="btn" id="next">${S.r+1<n?'Next question':'See the awards'}</button>${S.r>0?'<button class="btn alt" id="prev">Back</button>':''}</div>`;
-},
-awards(){
-  const won={},tot={};S.friends.forEach(f=>{won[f]=[];tot[f]=0});
-  S.qs.forEach((q,i)=>{const {winners}=tally(i);winners.forEach(w=>won[w].push(q.replace(/^Who is most likely to /,'').replace(/\?$/,'')));
-    Object.entries(S.votes[i]).forEach(([k,c])=>{if(k in tot)tot[k]+=c})});
-  const order=S.friends.slice().sort((a,b)=>won[b].length-won[a].length||tot[b]-tot[a]);
-  const mvp=order[0];
-  return `<h2>Mbogi awards</h2>
-  <span class="crown">Most likely to do everything</span>
-  <div class="big">${esc(mvp)}</div>
-  <p class="muted">${won[mvp].length} title${won[mvp].length===1?'':'s'} · ${tot[mvp]} votes in total</p>
-  ${order.map(f=>`<div class="award"><b>${esc(f)}</b> <span class="muted">· ${tot[f]} votes</span><small>${won[f].length?won[f].map(esc).join(' · '):'Somehow innocent. Suspicious.'}</small></div>`).join('')}
-  <div class="row" style="margin-top:18px"><button class="btn" id="again">Play again</button><button class="btn alt" id="edit">Change players</button></div>`;
+  return `<p class="muted" style="margin:0">Room code</p><div class="roomcode">${esc(ST.code)}</div>
+  <div class="row" style="margin-bottom:20px"><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn alt" id="copy">${ui.copied?'Link copied':'Copy link'}</button></div>
+  <p style="font-weight:700;margin-bottom:8px">On board (${ST.players.length})</p>
+  <div class="chips">${ST.players.map(p=>`<span class="chip ${p.id===ME.id?'me':''}">${esc(p.name)}${isHost()&&p.id!==ME.id?`<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>`:''}</span>`).join('')||'<span class="muted">Waiting for players…</span>'}</div>
+  ${isHost()?`<p style="font-weight:700;margin-bottom:6px">How many questions?</p>
+  <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${H.count===c}">${c==='all'?'All '+ALL.length:c}</button>`).join('')}</div>
+  <button class="btn" id="start" ${ST.players.length<2?'disabled':''}>Start the game</button>
+  <p class="muted" style="margin-top:10px">Start when everyone is on board. Anyone who joins late votes from the next question.</p>`
+  :`<div class="status">Waiting for the host to start…</div>`}`;
 }
-};
-
+function question(){
+  const voted=(ST.voted||[]).length,n=ST.players.length,mine=myVotes[ST.qi];
+  return `<div class="meta"><span>Question ${ST.qi+1} of ${ST.total}</span><span>${voted}/${n} voted</span></div>
+  <div class="prog"><i style="width:${(ST.qi/ST.total)*100}%"></i></div>
+  <div class="q">${esc(ST.q)}</div>
+  <div class="names">${ST.players.map(p=>`<button type="button" data-vote="${esc(p.id)}" aria-pressed="${mine===p.id}">${esc(p.name)}</button>`).join('')}</div>
+  <div class="status">${mine?'Vote locked in. You can still change it until the reveal.':'Tap a name to vote. Votes are secret.'}</div>
+  ${isHost()?`<div class="row" style="margin-top:14px"><button class="btn alt" id="reveal">Reveal now</button><span class="muted">Results show on their own once everyone votes.</span></div>`:''}`;
+}
+function results(){
+  const r=ST.res||{rows:[],winners:[],top:0},max=Math.max(r.top||0,1);
+  return `<div class="meta"><span>Question ${ST.qi+1} of ${ST.total}</span><span>Results</span></div>
+  <div class="prog"><i style="width:${((ST.qi+1)/ST.total)*100}%"></i></div>
+  <div class="q">${esc(ST.q)}</div>
+  ${r.winners.length?`<span class="crown">${r.winners.length>1?'Tie':'Winner'}</span><div class="big" style="font-size:clamp(28px,7vw,46px)">${r.winners.map(esc).join(' &amp; ')}</div>`:'<p class="muted">No votes for this one.</p>'}
+  <div class="res">${r.rows.map(x=>`<div class="r ${r.winners.includes(x.n)?'win':''}"><span class="n">${esc(x.n)}</span><span class="t"><i style="width:0" data-w="${(x.c/max)*100}"></i></span><span class="c">${Number(x.c)||0}</span></div>`).join('')}</div>
+  ${isHost()?`<button class="btn" id="next">${ST.qi+1<ST.total?'Next question':'See the awards'}</button>`:'<div class="status">Waiting for the host…</div>'}`;
+}
+function awardsView(){
+  const a=ST.awards||[];const top=a[0];
+  return `<h2>Mbogi awards</h2>
+  ${top?`<span class="crown">Most likely to do everything</span><div class="big">${esc(top.n)}</div>
+  <p class="muted">${top.titles.length} title${top.titles.length===1?'':'s'} · ${Number(top.votes)||0} votes in total</p>`:''}
+  ${a.map(x=>`<div class="award"><b>${esc(x.n)}</b> <span class="muted">· ${Number(x.votes)||0} votes</span><small>${x.titles.length?x.titles.map(esc).join(' · '):'Somehow innocent. Suspicious.'}</small></div>`).join('')}
+  ${isHost()?`<div class="row" style="margin-top:18px"><button class="btn" id="again">Play again</button></div>`:'<div class="status">The host can start another round.</div>'}`;
+}
+function home(){
+  return `<h2>Play together, each on your own phone</h2>
+  <label class="field" for="nm">Your name</label>
+  <input class="inp" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Nate" value="${esc(ME.name)}">
+  <div class="split">
+    <div class="box"><h3>Host a game</h3><p class="muted">Get a room code and send it to the group.</p><button class="btn" id="host">Create room</button></div>
+    <div class="box"><h3>Join a game</h3><label class="field" for="jc">Room code</label>
+      <input class="inp code" id="jc" maxlength="4" autocomplete="off" value="${esc(ui.joinCode)}" placeholder="ABCD"><button class="btn" id="join">Join</button></div>
+  </div>
+  ${ui.err?`<div class="warn" style="margin-top:14px">${esc(ui.err)}</div>`:''}`;
+}
 function render(){
-  app.innerHTML=views[S.screen]();
+  let h='';
+  if(ui.screen==='home')h=home();
+  else if(ui.screen==='connecting'||!ST)h=`<h2>Joining room ${esc(ROOM)}…</h2>${ui.err?`<div class="warn">${esc(ui.err)}</div>`:'<p class="muted">Connecting to the game.</p>'}${ui.slow?'<p>Still nothing? Check the room code, or ask the host to keep their game open.</p>':''}<button class="link" id="leave">Back</button>`;
+  else{
+    h=(ui.err?`<div class="warn">${esc(ui.err)}</div>`:'')+({lobby,question,results,awards:awardsView}[ST.phase]||lobby)();
+    h+=`<div class="row" style="margin-top:10px"><button class="link" id="leave">Leave room</button></div>`;
+  }
+  const keepName=document.getElementById('nm'),keepCode=document.getElementById('jc');
+  if(keepName)ME.name=keepName.value;if(keepCode)ui.joinCode=keepCode.value;
+  app.innerHTML=h;
   const bars=app.querySelectorAll('[data-w]');
   if(bars.length)requestAnimationFrame(()=>requestAnimationFrame(()=>bars.forEach(b=>b.style.width=b.dataset.w+'%')));
-  const nm=document.getElementById('nm');if(nm)nm.focus({preventScroll:true});
+}
+function needName(){
+  const v=(document.getElementById('nm')||{}).value||'';ME.name=v.trim().slice(0,24);
+  if(!ME.name){ui.err='Add your name first.';render();const n=document.getElementById('nm');if(n)n.focus();return false}
+  store('mbogi-me',ME);ui.err='';return true;
 }
 
-app.addEventListener('submit',e=>{
-  if(e.target.id!=='addf')return;e.preventDefault();
-  const inp=document.getElementById('nm');const v=inp.value.trim();
-  if(v&&!S.friends.some(f=>f.toLowerCase()===v.toLowerCase())&&S.friends.length<30){S.friends.push(v);save()}
-  render();
-});
-app.addEventListener('change',e=>{if(e.target.id==='grp'){S.group=e.target.checked}});
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.del!==undefined){S.friends.splice(+b.dataset.del,1);save();render();return}
-  if(b.dataset.count){S.count=b.dataset.count==='all'?'all':+b.dataset.count;render();return}
-  if(b.dataset.vote!==undefined){vote(b.dataset.vote);return}
+  if(b.dataset.vote!==undefined){sendVote(b.dataset.vote);return}
+  if(b.dataset.count&&isHost()){H.count=b.dataset.count==='all'?'all':+b.dataset.count;saveH();render();return}
+  if(b.dataset.kick!==undefined&&isHost()){H.players=H.players.filter(p=>p.id!==b.dataset.kick);hostPublish();return}
   switch(b.id){
-    case'go':if(S.friends.length>=3)start();break;
-    case'begin':S.screen='vote';render();break;
-    case'quit':S.screen='setup';render();break;
-    case'rev':S.r=0;S.screen='reveal';render();break;
-    case'next':if(S.r+1<S.qs.length){S.r++;S.screen='reveal'}else S.screen='awards';render();window.scrollTo(0,0);break;
-    case'prev':S.r=Math.max(0,S.r-1);render();break;
-    case'again':start();break;
-    case'edit':S.screen='setup';render();break;
+    case'host':if(!needName())return;{const code=genCode();H={code,hostId:ME.id,players:[{id:ME.id,name:ME.name}],qs:[],qi:-1,phase:'lobby',votes:[],count:12};saveH();connect(code)}break;
+    case'join':{if(!needName())return;const c=((document.getElementById('jc')||{}).value||'').trim().toUpperCase();
+      if(!/^[A-Z0-9]{4}$/.test(c)){ui.err='Room codes are 4 letters or numbers.';render();return}
+      const saved=load('mbogi-host-'+c);H=saved&&saved.hostId===ME.id?saved:null;connect(c)}break;
+    case'copy':{const link=location.origin+location.pathname+'#'+ST.code;
+      try{navigator.clipboard.writeText(link).then(()=>{ui.copied=true;render();setTimeout(()=>{ui.copied=false;render()},2000)}).catch(()=>{})}catch(err){}}break;
+    case'start':if(isHost()&&H.players.length>=2)hostStart();break;
+    case'reveal':if(isHost()){H.phase='results';hostPublish()}break;
+    case'next':if(isHost())hostNext();break;
+    case'again':if(isHost()){H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];hostPublish()}break;
+    case'leave':leave();break;
   }
 });
-render();
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jc'){e.preventDefault();document.getElementById('join').click()}});
+
+/* resume: a saved host game, or a returning player with a name */
+const startCode=hashCode();
+if(startCode){
+  const saved=load('mbogi-host-'+startCode);
+  if(saved&&saved.hostId===ME.id){H=saved;connect(startCode)}
+  else if(ME.name)connect(startCode);
+  else render();
+}else render();
 }
 </script>
 </body>

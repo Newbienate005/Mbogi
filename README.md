@@ -2,20 +2,25 @@
 
 Party games for the mbogi: Kenyan campus edition.
 
-## 1. Who's Most Likely To…? (web game)
+## 1. Who's Most Likely To…? (online multiplayer)
 
-`index.html` is a pass-the-phone voting game. It's a single file with no install.
+`index.html`: everyone plays at the same time, each on their own phone.
 
-- Add your friends' names (3 or more).
-- Pick 8, 12, 16 or all 26 questions.
-- Each person votes in secret, then you reveal the results one question at a time and finish with the **Mbogi awards**.
-- **Group mode:** everyone shouts the answer and one person taps it.
+1. The host enters their name, taps **Create room**, and shares the 4-letter code or the WhatsApp link.
+2. Friends open the link, or enter the code, and join.
+3. The host picks 8, 12, 16 or all 26 questions and starts.
+4. Everyone votes in secret. Results appear on every phone once all votes are in, or when the host taps **Reveal now**.
+5. The game ends with the **Mbogi awards**.
 
-Votes stay on the device and are never sent anywhere.
+Live at **https://newbienate005.github.io/Mbogi/** once GitHub Pages is on (Settings → Pages → Deploy from branch → `main` / root).
 
-To play, open `index.html` in any browser, or turn on GitHub Pages (Settings → Pages → Deploy from branch → `main` / root) and use the link it gives you.
+How it works: the host's phone runs the game. Messages pass through the free public MQTT relay `broker.emqx.io`, using the bundled `mqtt.min.js` (mqtt.js 5.10.1). Only first names and votes are sent, and the relay is public, so don't type anything private. The host should keep the page open. If the host refreshes, the game picks up where it left off.
 
-## 2. Google Forms games (`google-forms/`)
+## 2. Who's Most Likely To…? (one phone)
+
+`local.html`: a pass-the-phone version for when you're all in one room. It works offline, and votes never leave the device.
+
+## 3. Google Forms games (`google-forms/`)
 
 These are Apps Script files. Each one builds a Google Form for you automatically.
 
