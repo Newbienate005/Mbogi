@@ -4,13 +4,17 @@ Party games for the mbogi: Kenyan campus edition.
 
 ## 1. Mbogi party games (online multiplayer)
 
-`index.html`: everyone plays at the same time, each on their own phone. There are three modes:
+`index.html`: everyone plays at the same time, each on their own phone. There are five modes:
 
 | Mode | How it plays | Awards |
 |---|---|---|
 | **Most Likely To** | Vote which friend fits each line | Titles won by each person, ranked |
 | **Would You Rather** | Pick one of two Kenyan dilemmas | *Mbogi mind* (always with the crowd) and *Lone wolf* |
 | **Never Have I Ever** | Answer "I have" or "Never". Names are revealed | *Has done it all* and *Certified innocent (allegedly)* |
+| **Hot Takes** | Agree or disagree with Kenyan hot takes | *Mbogi mind* and *Lone wolf* |
+| **Rate It** | Score things from 1 to 5 | *Hardest to impress* and *Easiest to please* |
+
+**Spicy 18+**: the host can switch on a flirty, raunchy question set for any mode (dating, hookups, exes, situationships). Only use it when everyone playing is 18 or older.
 
 1. The host taps **Create room** and shares the 4-letter code or the WhatsApp link.
 2. The host picks a mode and a number of questions, then starts.
