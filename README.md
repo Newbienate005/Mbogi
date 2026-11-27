@@ -14,7 +14,7 @@ Party games for the mbogi: Kenyan campus edition.
 | **Hot Takes** | Agree or disagree with Kenyan hot takes | *Mbogi mind* and *Lone wolf* |
 | **Rate It** | Score things from 1 to 5 | *Hardest to impress* and *Easiest to please* |
 
-**Spicy 18+**: the host can switch on a flirty, raunchy question set for any mode (dating, hookups, exes, situationships). Only use it when everyone playing is 18 or older.
+**Heat level**: the host picks **Clean**, **Spicy 18+** (flirty questions about dating, exes and hookups) or **Wild 18+** (frank questions about sex). Spicy and Wild are only for groups where everyone is 18 or older. Sharing the awards is switched off for Wild games.
 
 1. The host taps **Create room** and shares the 4-letter code or the WhatsApp link.
 2. The host picks a mode and a number of questions, then starts.
