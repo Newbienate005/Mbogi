@@ -28,7 +28,7 @@ Live at **https://newbienate005.github.io/Mbogi/**
 
 How it works: the host's phone runs the game. Messages pass through the free public MQTT relay `broker.emqx.io`, using the bundled `mqtt.min.js` (mqtt.js 5.10.1). Only first names and answers are sent, and the relay is public. The host should keep the page open. If the host refreshes, the game picks up where it left off.
 
-To add questions, edit the `MODES` object near the top of the script in `index.html`.
+**Questions:** there are 1,534 in `questions.js`, with at least 100 for every mode at every heat level. Each round picks new ones at random. The host's phone remembers which questions have been played and avoids them until the list runs out. To add your own, add lines to the matching list in `questions.js` (`qs` = Clean, `spicy` = Spicy 18+, `wild` = Wild 18+).
 
 ## 2. Who's Most Likely To…? (one phone)
 

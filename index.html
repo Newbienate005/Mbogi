@@ -109,6 +109,7 @@ label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:
   <p class="foot">Everyone plays on their own phone · Only first names and votes pass through a public game relay · <a href="local.html">One-phone version</a></p>
 </div>
 <script src="mqtt.min.js"></script>
+<script src="questions.js"></script>
 <script>
 {
 const BROKER='wss://broker.emqx.io:8084/mqtt';
@@ -199,6 +200,7 @@ wild:['Your skills in bed (be honest)','Morning sex','Quickies','Sexting','Showe
 'One-night stands','Friends with benefits','Make-up sex','Car hookups','Being on top','Hostel single beds for two','Your last hookup']}
 };
 
+if(window.MBOGI_Q)for(const k in MODES){const q=window.MBOGI_Q[k];if(q)for(const p of ['qs','spicy','wild'])if(Array.isArray(q[p])&&q[p].length)MODES[k][p]=q[p]}
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -331,8 +333,16 @@ function awards(){
   return{mode:mname,label:'Has done it all',sub:list[0]?'Guilty of '+list[0].h+' out of '+Q:'',
     list:list.map((x,i)=>({n:x.n,line:x.h+'/'+Q+' guilty',detail:i===0&&(!list[1]||x.h>list[1].h)?'Has done it all':i===list.length-1&&list.length>1&&x.h<list[0].h?'Certified innocent (allegedly)':''}))};
 }
+const qkey=q=>Array.isArray(q)?q.join('|'):String(q);
+function poolNow(){const md=MODES[H.mode];return (heat()===2&&md.wild)||(heat()===1&&md.spicy)||md.qs}
+function freshLeft(){const used=load('mbogi-used')||{},seen=new Set(used[H.mode+':'+heat()]||[]);return poolNow().filter(q=>!seen.has(qkey(q))).length}
 function hostStart(){
-  const md=MODES[H.mode],pool=(heat()===2&&md.wild)||(heat()===1&&md.spicy)||md.qs;H.qs=shuffle(pool).slice(0,H.count==='all'?pool.length:Math.min(H.count,pool.length));
+  const pool=poolNow(),n=H.count==='all'?pool.length:Math.min(H.count,pool.length);
+  const used=load('mbogi-used')||{},pk=H.mode+':'+heat();let seen=new Set(Array.isArray(used[pk])?used[pk]:[]);
+  let fresh=pool.filter(q=>!seen.has(qkey(q)));
+  if(fresh.length>=n)H.qs=shuffle(fresh).slice(0,n);
+  else{const rest=shuffle(pool.filter(q=>seen.has(qkey(q)))).slice(0,n-fresh.length);H.qs=shuffle(fresh.concat(rest));seen=new Set()}
+  H.qs.forEach(q=>seen.add(qkey(q)));used[pk]=[...seen];store('mbogi-used',used);
   H.votes=H.qs.map(()=>({}));H.qi=0;H.phase='question';hostPublish();
 }
 function hostNext(){if(H.qi+1<H.qs.length){H.qi++;H.phase='question'}else H.phase='awards';hostPublish()}
@@ -407,7 +417,7 @@ const mode=()=>MODES[(ST&&ST.mode)||'likely'];
 function lobby(){
   const link=base()+'#'+ST.code;
   const wa='https://wa.me/?text='+encodeURIComponent('Join my Mbogi game 👉 '+link+'  (room code '+ST.code+')');
-  const counts=[8,12,16,'all'];
+  const counts=[10,15,20,30,'all'];
   return `<p class="muted" style="margin:0">Room code</p><div class="roomcode">${esc(ST.code)}</div>
   <div class="row" style="margin-bottom:20px"><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn alt" id="copy">${ui.copied==='room'?'Link copied':'Copy link'}</button></div>
   <p style="font-weight:700;margin-bottom:8px">On board (${ST.players.length})</p>
@@ -418,7 +428,8 @@ function lobby(){
   <div class="seg heat" role="group" aria-label="Heat level">${['Clean','Spicy 18+','Wild 18+'].map((l,i)=>`<button type="button" data-heat="${i}" aria-pressed="${heat()===i}">${l}</button>`).join('')}</div>
   ${heat()?`<p class="warn" style="font-weight:400">${heat()===2?'<b>Wild</b>: frank questions about sex. Sharing the awards is switched off for Wild games.':'<b>Spicy</b>: flirty questions about dating, exes and hookups.'} Only play this if everyone in the room is 18 or older and up for it.</p>`:''}
   <p style="font-weight:700;margin-bottom:6px">How many questions?</p>
-  <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${H.count===c}">${c==='all'?'All '+(((heat()===2&&MODES[H.mode].wild)||(heat()===1&&MODES[H.mode].spicy))||MODES[H.mode].qs).length:c}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${H.count===c}">${c==='all'?'All '+poolNow().length:c}</button>`).join('')}</div>
+  <p class="muted" style="margin-top:-8px">${freshLeft()} of ${poolNow().length} questions not played yet on this phone. Every round picks new ones at random until you run out.</p>
   <button class="btn" id="start" ${ST.players.length<2?'disabled':''}>Start ${esc(MODES[H.mode].name)}${heat()?' ('+HEAT[heat()].replace(' 18+','')+')':''}</button>
   <p class="muted" style="margin-top:10px">Start when everyone is on board. Anyone who joins late plays from the next question.</p>`
   :`<span class="modetag">${esc(mode().name)}</span>${spicyTag()}<div class="status">Waiting for the host to start…</div>`}`;
@@ -516,7 +527,7 @@ app.addEventListener('click',e=>{
   if(b.dataset.count&&isHost()){H.count=b.dataset.count==='all'?'all':+b.dataset.count;saveH();render();return}
   if(b.dataset.kick!==undefined&&isHost()){H.players=H.players.filter(p=>p.id!==b.dataset.kick);hostPublish();return}
   switch(b.id){
-    case'host':if(!needName())return;{const code=genCode();H={code,hostId:ME.id,mode:'likely',players:[{id:ME.id,name:ME.name}],qs:[],qi:-1,phase:'lobby',votes:[],count:12};saveH();connect(code)}break;
+    case'host':if(!needName())return;{const code=genCode();H={code,hostId:ME.id,mode:'likely',players:[{id:ME.id,name:ME.name}],qs:[],qi:-1,phase:'lobby',votes:[],count:15};saveH();connect(code)}break;
     case'join':{if(!needName())return;const c=((document.getElementById('jc')||{}).value||'').trim().toUpperCase();
       if(!/^[A-Z0-9]{4}$/.test(c)){ui.err='Room codes are 4 letters or numbers.';render();return}
       const saved=load('mbogi-host-'+c);H=saved&&saved.hostId===ME.id?saved:null;if(H&&!H.mode)H.mode='likely';connect(c)}break;
