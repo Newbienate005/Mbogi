@@ -2,19 +2,29 @@
 
 Party games for the mbogi: Kenyan campus edition.
 
-## 1. Who's Most Likely To…? (online multiplayer)
+## 1. Mbogi party games (online multiplayer)
 
-`index.html`: everyone plays at the same time, each on their own phone.
+`index.html`: everyone plays at the same time, each on their own phone. There are three modes:
 
-1. The host enters their name, taps **Create room**, and shares the 4-letter code or the WhatsApp link.
-2. Friends open the link, or enter the code, and join.
-3. The host picks 8, 12, 16 or all 26 questions and starts.
-4. Everyone votes in secret. Results appear on every phone once all votes are in, or when the host taps **Reveal now**.
-5. The game ends with the **Mbogi awards**.
+| Mode | How it plays | Awards |
+|---|---|---|
+| **Most Likely To** | Vote which friend fits each line | Titles won by each person, ranked |
+| **Would You Rather** | Pick one of two Kenyan dilemmas | *Mbogi mind* (always with the crowd) and *Lone wolf* |
+| **Never Have I Ever** | Answer "I have" or "Never". Names are revealed | *Has done it all* and *Certified innocent (allegedly)* |
 
-Live at **https://newbienate005.github.io/Mbogi/** once GitHub Pages is on (Settings → Pages → Deploy from branch → `main` / root).
+1. The host taps **Create room** and shares the 4-letter code or the WhatsApp link.
+2. The host picks a mode and a number of questions, then starts.
+3. Everyone answers in secret. Results appear on every phone once all answers are in, or when the host taps **Reveal now**.
+4. At the end you get the **Mbogi awards**, which you can share:
+   - **Share as image**: a 1080×1350 card for WhatsApp status or Instagram stories (it downloads instead on browsers that can't share files)
+   - **WhatsApp**: a text summary with a link
+   - **Copy link**: opens a read-only awards page for anyone, no game needed
 
-How it works: the host's phone runs the game. Messages pass through the free public MQTT relay `broker.emqx.io`, using the bundled `mqtt.min.js` (mqtt.js 5.10.1). Only first names and votes are sent, and the relay is public, so don't type anything private. The host should keep the page open. If the host refreshes, the game picks up where it left off.
+Live at **https://newbienate005.github.io/Mbogi/**
+
+How it works: the host's phone runs the game. Messages pass through the free public MQTT relay `broker.emqx.io`, using the bundled `mqtt.min.js` (mqtt.js 5.10.1). Only first names and answers are sent, and the relay is public. The host should keep the page open. If the host refreshes, the game picks up where it left off.
+
+To add questions, edit the `MODES` object near the top of the script in `index.html`.
 
 ## 2. Who's Most Likely To…? (one phone)
 
