@@ -4,7 +4,7 @@ Party games for the mbogi: Kenyan campus edition.
 
 ## 1. Mbogi party games (online multiplayer)
 
-`index.html`: everyone plays at the same time, each on their own phone. There are seven modes:
+`index.html`: everyone plays at the same time, each on their own phone. There are eight modes:
 
 | Mode | How it plays | Awards |
 |---|---|---|
@@ -13,6 +13,7 @@ Party games for the mbogi: Kenyan campus edition.
 | **Never Have I Ever** | Answer "I have" or "Never". Names are revealed | *Has done it all* and *Certified innocent (allegedly)* |
 | **Hot Takes** | Agree or disagree with Kenyan hot takes | *Mbogi mind* and *Lone wolf* |
 | **Rate It** | Score things from 1 to 5 | *Hardest to impress* and *Easiest to please* |
+| **Kenya Trivia Rush** | Kahoot-style. Everyone answers the same multiple-choice question against a 10–30 s timer. Right answers score 500–1,000 points, faster scores more. Live leaderboard, and it moves on automatically. 117 questions | *Trivia champion* |
 | **Mbogi Mole** | Everyone sees the secret word except one random Mole. Each player types a clue (1–3 clue rounds), then everyone votes on who the Mole is. If the Mole is caught, they get one guess at the word to steal the win. 3+ players, 623 words | *Top detective* and *Got away as the Mole* |
 | **Cap It!** | Kenyan *What Do You Meme*. A random player becomes the judge for the whole session. Every round, the judge reveals a situation, everyone else gets a fresh random hand of 7 captions and plays their funniest, and the judge picks the winner. The next round starts automatically 3 seconds later. 3+ players | *Cap Lord* and *Needs more data bundles* |
 

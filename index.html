@@ -67,6 +67,11 @@ label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:
 .autobar i{display:block;height:100%;width:100%;background:var(--pink);transform-origin:left;animation:autobar 3s linear forwards}
 @keyframes autobar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .lbl{font-weight:700;margin:0 0 6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{min-height:78px;border:0;border-radius:12px;color:#fff;font:700 18px/1.25 Rubik,sans-serif;padding:12px;cursor:pointer;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.opts .o0{background:#c2185b}.opts .o1{background:#1565c0}.opts .o2{background:#2e7d32}.opts .o3{background:#e65100}
+.opts button:disabled{opacity:.45;cursor:default}.opts button[aria-pressed=true]{opacity:1;outline:4px solid var(--ink);outline-offset:2px}
+.tleft{font:400 clamp(30px,7vw,44px) Bungee,sans-serif;color:var(--pink);min-width:2ch;text-align:right}
 .rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .rate button{min-height:64px;border:3px solid var(--line);border-radius:12px;background:var(--chip);font:400 26px Bungee,sans-serif;cursor:pointer}
 .rate button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
@@ -214,6 +219,7 @@ wild:['Your skills in bed (be honest)','Morning sex','Quickies','Sexting','Showe
 };
 
 MODES.meme={name:'Cap It!',kind:'meme',blurb:'Kenyan What Do You Meme. One judge, best caption wins.',lead:'Cap it:',qs:['When the matatu plays gospel at 7 a.m.'],spicy:['When your ex texts "hey stranger"'],wild:['When the hostel walls are too thin']};
+MODES.trivia={name:'Kenya Trivia Rush',kind:'trivia',blurb:'Fastest right answer scores most.',lead:'',qs:[['In which year did Kenya gain independence?','1963','1960','1965','1957']]};
 MODES.mole={name:'Mbogi Mole',kind:'mole',blurb:'Everyone knows the word except the Mole. Find them.',lead:'',qs:[['Kenyan food','Chapati']],spicy:[['Dating and romance','First date']],wild:[['After dark','Walk of shame']]};
 const CAPS={qs:['Wueh.','Niko njiani.','Hii ni Kenya.','Ata mimi sijui.','Pole kwa hiyo.','Sawa basi.','Haiya!','Tulia.'],spicy:[],wild:[]};
 if(window.MBOGI_MEME){const M=window.MBOGI_MEME;for(const p of ['qs','spicy','wild']){if(M.sit&&Array.isArray(M.sit[p])&&M.sit[p].length)MODES.meme[p]=M.sit[p];if(M.cap&&Array.isArray(M.cap[p]))CAPS[p]=M.cap[p]}}
@@ -282,7 +288,8 @@ function publicState(){
   if(isMeme()&&H.phase!=='lobby'){s.judge=H.judges&&H.judges[H.qi];s.hands=H.hands||{};
     if(H.phase==='judging')s.subs=(H.order[H.qi]||[]).map(id=>H.votes[H.qi][id]);}
   if(isMole()&&H.phase!=='lobby'&&H.phase!=='awards')molePublic(s);
-  if(H.phase==='results'&&!isMole())s.res=isMeme()?memeTally(H.qi):tally(H.qi);
+  if(isTrivia()&&(H.phase==='question'||H.phase==='results'))triviaPublic(s);
+  if(H.phase==='results'&&!isMole()&&!isTrivia())s.res=isMeme()?memeTally(H.qi):tally(H.qi);
   if(H.phase==='awards')s.awards=awards();
   return s;
 }
@@ -304,6 +311,7 @@ function validTarget(t){
 }
 function hostVote(m){
   if(isMole()){moleVote(m);return}
+  if(isTrivia()){triviaAnswer(m);return}
   if(H.phase!=='question'||m.qi!==H.qi)return;
   if(isMeme()){
     const hand=H.hands[m.id];if(!hand||m.id===H.judges[H.qi]||H.votes[H.qi][m.id])return;
@@ -337,6 +345,11 @@ function tally(i){
 }
 function awards(){
   const m=MODES[H.mode],P=H.players,Q=H.qs.length,mname=m.name+(heat()?' ('+HEAT[heat()]+')':'');
+  if(m.kind==='trivia'){
+    const list=P.map(p=>({n:p.name,s:(H.scores||{})[p.id]||0,r:(H.right||{})[p.id]||0})).sort((a,b)=>b.s-a.s);
+    return{mode:mname.replace(/ \(.*\)$/,''),label:'Trivia champion',sub:list[0]?list[0].s+' points · '+list[0].r+' of '+Q+' right':'',
+      list:list.map((x,i)=>({n:x.n,line:x.s+' pts',detail:x.r+' of '+Q+' right'+(i===list.length-1&&list.length>1&&x.s<list[0].s?' · Needs to read more Taifa Leo':'')}))};
+  }
   if(m.kind==='mole'){
     const list=P.map(p=>({n:p.name,s:(H.scores||{})[p.id]||0,w:(H.moleWins||{})[p.id]||0})).sort((a,b)=>b.s-a.s);
     const liar=P.slice().sort((a,b)=>((H.moleWins||{})[b.id]||0)-((H.moleWins||{})[a.id]||0))[0];
@@ -411,6 +424,35 @@ function memeTally(i){
   const scores=H.players.filter(p=>p.id!==H.sessionJudge).map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s);
   return{win:w?{n:pname(w)||'Someone',cap:v[w]}:null,judge:pname(H.judges[i])||'',subs:(H.order[i]||[]).filter(id=>id!==w).map(id=>({n:pname(id)||'Someone',cap:v[id]})),scores};
 }
+const isTrivia=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='trivia';
+let qTimer=0,trivAuto=0;
+function triviaArm(){
+  clearTimeout(qTimer);const qi=H.qi,left=Math.max(0,H.qStart+H.dur*1000+1200-Date.now());
+  qTimer=setTimeout(()=>{if(H&&isTrivia()&&H.phase==='question'&&H.qi===qi){triviaReveal();hostPublish()}},left);
+}
+function triviaQuestion(){
+  const q=H.qs[H.qi],opts=shuffle(q.slice(1));H.T={opts,ans:opts.indexOf(q[1]),got:{}};H.qStart=Date.now();H.phase='question';triviaArm();
+}
+function triviaAnswer(m){
+  const T=H.T;if(!T||H.phase!=='question'||m.qi!==H.qi||!H.players.some(p=>p.id===m.id)||T.got[m.id])return;
+  const a=+m.target;if(!(a>=0&&a<4))return;
+  const t=Date.now()-H.qStart;if(t>H.dur*1000+1500)return;
+  T.got[m.id]={a,t};
+  if(H.players.every(p=>T.got[p.id]))triviaReveal();
+  hostPublish();
+}
+function triviaReveal(){
+  const T=H.T;clearTimeout(qTimer);H.scores=H.scores||{};T.pts={};
+  Object.entries(T.got).forEach(([id,g])=>{if(g.a===T.ans){const p=Math.round(1000-500*Math.min(1,g.t/(H.dur*1000)));T.pts[id]=p;H.scores[id]=(H.scores[id]||0)+p;H.right[id]=(H.right[id]||0)+1}});
+  H.phase='results';clearTimeout(trivAuto);const qi=H.qi;
+  trivAuto=setTimeout(()=>{if(H&&isTrivia()&&H.phase==='results'&&H.qi===qi)hostNext()},6000);
+}
+function triviaPublic(s){
+  const T=H.T;if(!T)return;s.q=H.qs[H.qi][0];s.opts=T.opts;s.dur=H.dur;s.answered=Object.keys(T.got);
+  if(H.phase==='results'){const c=[0,0,0,0];Object.values(T.got).forEach(g=>c[g.a]++);s.ans=T.ans;s.counts=c;
+    s.roundPts=H.players.filter(p=>T.pts[p.id]).map(p=>({n:p.name,p:T.pts[p.id]})).sort((a,b)=>b.p-a.p);
+    s.board=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s)}
+}
 const isMole=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='mole';
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function lev(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return d[a.length][b.length]}
@@ -477,17 +519,19 @@ function hostStart(){
   else{const rest=shuffle(pool.filter(q=>seen.has(qkey(q)))).slice(0,n-fresh.length);H.qs=shuffle(fresh.concat(rest));seen=new Set()}
   H.qs.forEach(q=>seen.add(qkey(q)));used[pk]=[...seen];store('mbogi-used',used);
   H.votes=H.qs.map(()=>({}));H.qi=0;H.phase='question';
+  if(isTrivia()){H.scores={};H.right={};H.dur=H.dur||15;H.players.forEach(p=>H.scores[p.id]=0);triviaQuestion()}
   if(isMole()){H.scores={};H.moleWins={};H.players.forEach(p=>H.scores[p.id]=0);moleRound()}
   if(isMeme()){H.hands={};H.scores={};H.judges=[];H.order=[];H.picks=[];
     H.sessionJudge=null;setJudge();dealRound();H.players.forEach(p=>{H.scores[p.id]=0})}
   hostPublish();
 }
 function hostNext(){
-  clearTimeout(autoTimer);
+  clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer);
   if(H.qi+1<H.qs.length){
     H.qi++;H.phase='question';
     if(isMeme()){setJudge();dealRound()}
     if(isMole())moleRound();
+    if(isTrivia())triviaQuestion();
   }else H.phase='awards';
   hostPublish();
 }
@@ -576,6 +620,8 @@ function lobby(){
   <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${H.count===c}">${c==='all'?'All '+poolNow().length:c}</button>`).join('')}</div>
   <p class="muted" style="margin-top:-8px">${freshLeft()} of ${poolNow().length} questions not played yet on this phone. Every round picks new ones at random until you run out.</p>
   <button class="btn" id="start" ${ST.players.length<(isMeme()||isMole()?3:2)?'disabled':''}>Start ${esc(MODES[H.mode].name)}${heat()?' ('+HEAT[heat()].replace(' 18+','')+')':''}</button>
+  ${isTrivia()?`<p class="lbl" style="margin:4px 0 6px">Seconds per question</p><div class="seg" role="group" aria-label="Seconds per question">${[10,15,20,30].map(n=>`<button type="button" data-dur="${n}" aria-pressed="${(H.dur||15)===n}">${n}s</button>`).join('')}</div>
+  <p class="muted" style="margin-top:-6px">${MODES.trivia.qs.length} questions on Kenyan history, places, sport, food, Kiswahili and Sheng. Trivia is the same at every heat level.</p>`:''}
   ${isMole()?`<p class="lbl" style="margin:4px 0 6px">Clue rounds before voting</p><div class="seg" role="group" aria-label="Clue rounds">${[1,2,3].map(n=>`<button type="button" data-cr="${n}" aria-pressed="${(H.clueRounds||2)===n}">${n}</button>`).join('')}</div>
   <label class="tog" style="border-color:var(--line)"><input type="checkbox" id="hint" ${H.hint!==false?'checked':''}><span><b>Show the Mole the category</b><br><span class="muted">Easier for the Mole. Off = they know nothing at all.</span></span></label>
   <p class="muted" style="margin-top:10px">Mbogi Mole needs 3 or more (4+ is best). Clues are typed, so it works in the same room or apart.</p>`:''}
@@ -677,7 +723,35 @@ function moleResults(){
   <p class="muted">Mbogi win: +1 each, +2 if you voted for the Mole. Mole escapes: +3. Mole steals with a guess: +2.</p>
   ${isHost()?`<button class="btn" id="next">${ST.qi+1<ST.total?'Next round':'See the awards'}</button>`:'<div class="status">Waiting for the host…</div>'}`;
 }
+let trivLocal={qi:-1,t0:0};
+function triviaQuestionView(){
+  if(trivLocal.qi!==ST.qi){trivLocal={qi:ST.qi,t0:Date.now()}}
+  const mine=myVotes['t'+ST.qi],got=(ST.answered||[]).length,left=Math.max(0,Math.ceil(ST.dur-(Date.now()-trivLocal.t0)/1000));
+  return `<div class="meta"><span>Trivia Rush · ${ST.qi+1} of ${ST.total}</span><span>${got}/${ST.players.length} answered</span></div>
+  <div class="prog"><i style="width:${(ST.qi/ST.total)*100}%"></i></div>
+  <div class="row" style="justify-content:space-between;margin:10px 0 2px"><span class="crown" style="margin:0">Kenya Trivia</span><span class="tleft" id="tleft">${left}</span></div>
+  <div class="q">${esc(ST.q)}</div>
+  <div class="opts">${(ST.opts||[]).map((o,i)=>`<button type="button" data-ans="${i}" class="o${i}" aria-pressed="${mine===i}" ${mine!=null||left===0?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+  <div class="status">${mine!=null?'Locked in. Faster right answers score more.':left===0?"Time's up!":'Right answers score 500 to 1,000 points. The faster, the more.'}</div>
+  ${isHost()?`<div class="row" style="margin-top:14px"><button class="btn alt" id="reveal">Reveal now</button></div>`:''}`;
+}
+function triviaResults(){
+  const c=ST.counts||[0,0,0,0],mx=Math.max(1,...c),mine=myVotes['t'+ST.qi],right=mine===ST.ans;
+  return `<div class="meta"><span>Trivia Rush · ${ST.qi+1} of ${ST.total}</span><span>Results</span></div>
+  <div class="q">${esc(ST.q)}</div>
+  ${mine!=null?`<span class="crown" style="background:${right?'#1f9d55':'var(--pink)'}">${right?'You got it!':'Not this time'}</span>`:''}
+  <div class="split2">${(ST.opts||[]).map((o,i)=>`<div class="side ${i===ST.ans?'win':''}"><div class="top"><span>${i===ST.ans?'✓ ':''}${esc(o)}</span><span>${c[i]}</span></div><div class="t"><i style="width:0" data-w="${c[i]/mx*100}"></i></div></div>`).join('')}</div>
+  ${(ST.roundPts||[]).length?`<p class="lbl">Fastest right answers</p><div class="chips">${ST.roundPts.map(x=>`<span class="chip">${esc(x.n)} +${Number(x.p)||0}</span>`).join('')}</div>`:'<p class="muted">Nobody got this one.</p>'}
+  <p class="lbl">Leaderboard</p>
+  <div class="res">${(ST.board||[]).slice(0,8).map((x,i)=>`<div class="r ${i===0?'win':''}"><span class="n">${i+1}. ${esc(x.n)}</span><span class="t"><i style="width:0" data-w="${(ST.board[0].s?x.s/ST.board[0].s:0)*100}"></i></span><span class="c">${Number(x.s)||0}</span></div>`).join('')}</div>
+  <div class="autobar" aria-hidden="true"><i style="animation-duration:6s"></i></div>
+  <p class="muted" style="margin:6px 0 0">${ST.qi+1<ST.total?'Next question':'Awards'} in 6 seconds…</p>
+  ${isHost()?`<div class="row" style="margin-top:10px"><button class="btn alt" id="next">Skip ahead</button></div>`:''}`;
+}
+setInterval(()=>{const el=document.getElementById('tleft');if(!el||!ST||ST.phase!=='question')return;
+  const left=Math.max(0,Math.ceil(ST.dur-(Date.now()-trivLocal.t0)/1000));if(String(left)!==el.textContent){el.textContent=left;if(left===0)render()}},250);
 function question(){
+  if(mode().kind==='trivia')return triviaQuestionView();
   if(mode().kind==='mole')return moleQuestion();
   if(mode().kind==='meme')return memeQuestion();
   const m=mode(),voted=(ST.voted||[]).length,n=ST.players.length,mine=myVotes[ST.qi];
@@ -695,6 +769,7 @@ function question(){
   ${isHost()?`<div class="row" style="margin-top:14px"><button class="btn alt" id="reveal">Reveal now</button><span class="muted">Results show on their own once everyone answers.</span></div>`:''}`;
 }
 function results(){
+  if(mode().kind==='trivia')return triviaResults();
   if(mode().kind==='mole')return moleResults();
   if(mode().kind==='meme')return memeResults();
   const m=mode(),r=ST.res||{};let body;
@@ -731,7 +806,7 @@ function awardsBlock(a,live){
 }
 function home(){
   return `<h2>Play together, each on your own phone</h2>
-  <p class="muted">Seven modes: Most Likely To, Would You Rather, Never Have I Ever, Hot Takes, Rate It, Cap It! and Mbogi Mole, each with Spicy and Wild 18+ versions.</p>
+  <p class="muted">Eight modes: Most Likely To, Would You Rather, Never Have I Ever, Hot Takes, Rate It, Cap It!, Mbogi Mole and Kenya Trivia Rush, each with Spicy and Wild 18+ versions.</p>
   <label class="field" for="nm">Your name</label>
   <input class="inp" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Nate" value="${esc(ME.name)}">
   <div class="split">
@@ -771,6 +846,8 @@ app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.vote!==undefined){sendVote(b.dataset.vote);return}
   if(b.dataset.pick!==undefined){sendPick(+b.dataset.pick);return}
+  if(b.dataset.ans!==undefined){if(myVotes['t'+ST.qi]!=null)return;myVotes['t'+ST.qi]=+b.dataset.ans;pub('vote',{id:ME.id,qi:ST.qi,target:+b.dataset.ans});render();return}
+  if(b.dataset.dur&&isHost()){H.dur=+b.dataset.dur;hostPublish();return}
   if(b.dataset.molevote!==undefined){myVotes['m'+ST.qi]=b.dataset.molevote;pub('vote',{id:ME.id,qi:ST.qi,target:b.dataset.molevote});render();return}
   if(b.dataset.cr&&isHost()){H.clueRounds=+b.dataset.cr;hostPublish();return}
   if(b.dataset.mode&&isHost()&&MODES[b.dataset.mode]){H.mode=b.dataset.mode;if(isMole()&&![3,5,8,10].includes(H.count))H.count=5;if(!isMole()&&[3,5,8].includes(H.count))H.count=15;hostPublish();return}
@@ -788,7 +865,7 @@ app.addEventListener('click',e=>{
     case'start':if(isHost()&&H.players.length>=(isMeme()||isMole()?3:2)){if(isMole()&&![3,5,8,10].includes(H.count))H.count=5;hostStart()}break;
     case'override':if(isHost()&&isMole())moleOverride();break;
     case'closevote':if(isHost()&&isMole()&&H.phase==='vote'){moleTally();hostPublish()}break;
-    case'reveal':if(isHost()){if(isMole()){if(H.phase==='question')moleAfterClues()}else if(isMeme())toJudging();else H.phase='results';hostPublish()}break;
+    case'reveal':if(isHost()){if(isTrivia()){if(H.phase==='question')triviaReveal()}else if(isMole()){if(H.phase==='question')moleAfterClues()}else if(isMeme())toJudging();else H.phase='results';hostPublish()}break;
     case'next':if(isHost())hostNext();break;
     case'again':if(isHost()){H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];hostPublish()}break;
     case'leave':leave();break;
@@ -808,7 +885,7 @@ const startCode=hashCode();
 if(SHARED)render();
 else if(startCode){
   const saved=load('mbogi-host-'+startCode);
-  if(saved&&saved.hostId===ME.id){H=saved;if(!H.mode)H.mode='likely';connect(startCode);if(isMeme()&&H.phase==='results')autoNext()}
+  if(saved&&saved.hostId===ME.id){H=saved;if(!H.mode)H.mode='likely';connect(startCode);if(isMeme()&&H.phase==='results')autoNext();if(isTrivia()&&H.phase==='question')triviaArm();if(isTrivia()&&H.phase==='results'){const qi=H.qi;trivAuto=setTimeout(()=>{if(H.phase==='results'&&H.qi===qi)hostNext()},6000)}}
   else if(ME.name)connect(startCode);
   else render();
 }else render();
