@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mbogi Charades</title>
 <meta name="description" content="Kenyan charades for the mbogi. Phone on your forehead, tilt down for correct, tilt up to pass.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#15120a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mbogi">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -77,6 +83,7 @@ p{margin:0 0 14px}.muted{color:var(--soft);font-size:15px}
   <div id="word"></div><div id="sub"></div>
   <div class="taps"><span>Tap left: pass</span><span>Tap right: correct</span></div>
 </section>
+<script src="pwa.js"></script>
 <script>
 {
 const W=s=>[...new Set(s.trim().split('|').map(x=>x.trim()).filter(Boolean))];
@@ -162,7 +169,7 @@ function answer(ok){
 async function goFull(){try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen()}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
 async function start(){
   await askSensor();await goFull();
-  S.screen='count';S.log=[];S.deck=freshDeck();ptsEl.textContent='0';timeEl.textContent=S.secs;play.className='on';
+  if(window.mbogiAwake)mbogiAwake(true);S.screen='count';S.log=[];S.deck=freshDeck();ptsEl.textContent='0';timeEl.textContent=S.secs;play.className='on';
   subEl.textContent='Hold the phone on your forehead, screen facing your friends';
   let n=3;const tick=()=>{if(S.screen!=='count')return;if(n===0){begin();return}wordEl.textContent=n;beep(500,.08);n--;setTimeout(tick,1000)};
   wordEl.textContent='Get ready';setTimeout(tick,1200);
@@ -176,7 +183,7 @@ function begin(){
   },250);
 }
 function finish(){
-  clearInterval(S.timer);S.screen='done';play.className='';beep(300,.4);buzz(300);
+  if(window.mbogiAwake)mbogiAwake(false);clearInterval(S.timer);S.screen='done';play.className='';beep(300,.4);buzz(300);
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
   try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
   render();

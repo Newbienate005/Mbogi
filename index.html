@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mbogi Party Games</title>
 <meta name="description" content="Kenyan party games for the mbogi: Most Likely To, Would You Rather, Never Have I Ever, Hot Takes, Rate It. Everyone plays on their own phone.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#15120a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mbogi">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -67,6 +74,45 @@ label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:
 .autobar i{display:block;height:100%;width:100%;background:var(--pink);transform-origin:left;animation:autobar 3s linear forwards}
 @keyframes autobar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .lbl{font-weight:700;margin:0 0 6px}
+.small{font-size:14px}
+.board .net{display:inline-flex;align-items:center;gap:6px;font:500 13px Rubik,sans-serif;color:var(--bg);white-space:nowrap}
+.board .net[hidden]{display:none}
+.board .net i{width:10px;height:10px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.25)}
+.board .net.off i{background:#e74c3c;box-shadow:0 0 0 3px rgba(231,76,60,.3)}
+.room{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.qr{background:#fff;border-radius:12px;padding:8px;width:clamp(116px,30vw,160px);text-align:center;color:#15120a;font:500 12px Rubik,sans-serif}
+.qr svg{display:block;width:100%;height:auto}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;flex:none}
+.chip small{font-size:11px;opacity:.75;margin-left:4px}
+.chip.pick{cursor:pointer;font:inherit;color:inherit;min-height:44px}
+details.picker{border:3px solid var(--line);border-radius:12px;margin:14px 0 10px;background:var(--card)}
+details.picker.sub{margin-top:16px;border-style:dashed;border-color:var(--soft)}
+details.picker>summary,.picker.static{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;min-height:56px}
+.picker.static{border:3px solid var(--line);border-radius:12px;margin:14px 0 10px;cursor:default;flex-wrap:wrap}
+details.picker>summary::-webkit-details-marker{display:none}
+.picker small{display:block;font-size:12px;color:var(--soft)}
+.picker b{font:400 18px Bungee,sans-serif}
+.picker em{font-style:normal;font-weight:700;color:var(--pink);white-space:nowrap}
+details.picker[open]>summary em{visibility:hidden}
+details.picker .modes{padding:0 12px 12px;margin:0}
+details.picker.sub>*:not(summary){padding:0 14px}
+details.picker.sub .chips{padding-bottom:12px}
+.rule{background:var(--chip);border-left:5px solid var(--pink);border-radius:8px;padding:10px 12px;margin:0 0 14px;font-weight:500}
+label.tog.plain{border-color:var(--line)}
+.dock{position:sticky;bottom:max(env(safe-area-inset-bottom),10px);margin:18px -6px 0;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:5}
+.dock span{font-weight:700;white-space:nowrap}
+.dock b{font-weight:500;text-align:right}
+.dock .btn{background:var(--pink);color:#fff;border-color:var(--pink);box-shadow:none}
+.dock .btn:disabled{background:transparent;color:var(--bg);border-color:var(--bg);opacity:.6}
+.pending{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:12px;font-size:14px}
+.pend{display:inline-flex;align-items:center;background:var(--chip);border-radius:20px;padding:3px 10px;font-weight:500}
+.tile{display:block;border:3px solid var(--line);border-radius:14px;padding:16px;background:var(--card);color:inherit;text-decoration:none}
+.tile.main{border:0;padding:0;background:none}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.tiles .tile b{display:block;font:400 20px Bungee,sans-serif;margin-bottom:4px}
+.tiles .tile span{display:block;color:var(--soft);font-size:15px}
+.tiles .tile em{display:inline-block;margin-top:10px;font-style:normal;font-size:12px;font-weight:700;color:var(--pink)}
+.tiles .tile:active{transform:translateY(2px)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opts button{min-height:78px;border:0;border-radius:12px;color:#fff;font:700 18px/1.25 Rubik,sans-serif;padding:12px;cursor:pointer;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.3)}
 .opts .o0{background:#c2185b}.opts .o1{background:#1565c0}.opts .o2{background:#2e7d32}.opts .o3{background:#e65100}
@@ -114,18 +160,20 @@ label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:
 .warn{background:var(--pink);color:#fff;padding:8px 14px;border-radius:10px;margin-bottom:14px;font-weight:500}
 .foot{margin-top:22px;font-size:13px;color:var(--soft);text-align:center}
 .foot a{color:inherit}
-@media(max-width:560px){.split{grid-template-columns:1fr}.modes{grid-template-columns:1fr 1fr}.modes button{min-height:0}.res .r{grid-template-columns:minmax(0,6.5em) 1fr 2em}.names{grid-template-columns:1fr 1fr}.duo{grid-template-columns:1fr}.duo .or{text-align:center}}
+@media(max-width:560px){.tiles{grid-template-columns:1fr}.room{gap:10px}.split{grid-template-columns:1fr}.modes{grid-template-columns:1fr 1fr}.modes button{min-height:0}.res .r{grid-template-columns:minmax(0,6.5em) 1fr 2em}.names{grid-template-columns:1fr 1fr}.duo{grid-template-columns:1fr}.duo .or{text-align:center}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="board"><h1>Mbogi party games</h1><span class="row" style="gap:8px"><a href="charades.html" class="chlink">Charades</a><a href="bomb.html" class="chlink">Pass the Bomb</a></span></div>
+  <div class="board"><h1>Mbogi party games</h1><span class="net" id="net" hidden><i></i><b id="nettxt">Online</b></span></div>
   <div class="stripes" aria-hidden="true"></div>
   <main class="card" id="app" aria-live="polite"></main>
   <p class="foot">Everyone plays on their own phone · Only first names and votes pass through a public game relay · <a href="charades.html">Charades</a> · <a href="bomb.html">Pass the Bomb</a> · <a href="local.html">One-phone version</a></p>
 </div>
+<script src="pwa.js"></script>
 <script src="mqtt.min.js"></script>
+<script src="qrcode.js"></script>
 <script src="questions.js"></script>
 <script src="meme.js"></script>
 <script>
@@ -223,6 +271,14 @@ MODES.trivia={name:'Kenya Trivia Rush',kind:'trivia',blurb:'Fastest right answer
 MODES.mole={name:'Mbogi Mole',kind:'mole',blurb:'Everyone knows the word except the Mole. Find them.',lead:'',qs:[['Kenyan food','Chapati']],spicy:[['Dating and romance','First date']],wild:[['After dark','Walk of shame']]};
 const CAPS={qs:['Wueh.','Niko njiani.','Hii ni Kenya.','Ata mimi sijui.','Pole kwa hiyo.','Sawa basi.','Haiya!','Tulia.'],spicy:[],wild:[]};
 if(window.MBOGI_MEME){const M=window.MBOGI_MEME;for(const p of ['qs','spicy','wild']){if(M.sit&&Array.isArray(M.sit[p])&&M.sit[p].length)MODES.meme[p]=M.sit[p];if(M.cap&&Array.isArray(M.cap[p]))CAPS[p]=M.cap[p]}}
+const RULES={likely:'Read the line and vote for the friend it fits best. Votes stay secret until the reveal.',
+wyr:'Pick one of two options. The reveal shows who picked what.',
+nhie:'Tap "I have" or "Never". Names are shown at the reveal, so be honest.',
+takes:'Agree or disagree with each hot take. The reveal shows who the rebels are.',
+rate:'Score each thing from 1 to 5. The reveal shows the group average.',
+meme:'A random judge reads each situation. Everyone else plays their funniest caption, and the judge picks the winner.',
+mole:'Everyone gets the secret word except the Mole. Give a clue, then vote out whoever you think is faking.',
+trivia:'Answer before the timer runs out. Right answers score more the faster you tap.'};
 if(window.MBOGI_Q)for(const k in MODES){const q=window.MBOGI_Q[k];if(q)for(const p of ['qs','spicy','wild'])if(Array.isArray(q[p])&&q[p].length)MODES[k][p]=q[p]}
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -236,8 +292,8 @@ const base=()=>location.origin+location.pathname;
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 let ME=load('mbogi-me');if(!ME||typeof ME.id!=='string')ME={id:rid(12),name:''};
-let client=null,ROOM='',ST=null,H=null,lastJoin=0,myVotes={},slowTimer=0,SHARED=null;
-const ui={screen:'home',err:'',slow:false,joinCode:hashCode(),copied:'',sharing:false};
+let client=null,ROOM='',ST=null,H=null,lastJoin=0,myVotes={},slowTimer=0,SHARED=null,HS=null,lastPing=0,pingT=0,prevKey='';
+const ui={screen:'home',err:'',slow:false,joinCode:hashCode(),copied:'',sharing:false,picker:false,leaveArm:0,kickArm:'',online:false,qr:true};
 
 /* ---------- networking ---------- */
 function pub(k,m,opt){if(client&&client.connected)client.publish(PRE+ROOM+'/'+k,JSON.stringify(m),opt||{qos:1})}
@@ -251,21 +307,37 @@ function connect(code){
   if(typeof mqtt==='undefined'){ui.err='The game engine did not load. Refresh the page.';render();return}
   try{history.replaceState(null,'',location.pathname+'#'+code)}catch(e){location.hash=code}
   client=mqtt.connect(BROKER,{clientId:'mb_'+ME.id+'_'+rid(4),clean:true,connectTimeout:10000,reconnectPeriod:3000,keepalive:30});
-  client.on('connect',()=>{ui.err='';client.subscribe(PRE+code+'/#',{qos:1},()=>{if(H)hostPublish();sendJoin()});render()});
+  client.on('connect',()=>{ui.err='';setNet(true);client.subscribe(PRE+code+'/#',{qos:1},()=>{setTimeout(()=>{if(H&&(!ST||ST.hostId===ME.id))hostPublish()},1500);sendJoin()});render()});
+  client.on('close',()=>setNet(false));
   client.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}onMsg(t.slice((PRE+code+'/').length),m)});
-  client.on('offline',()=>{ui.err='Connection lost. Reconnecting…';render()});
+  client.on('offline',()=>{setNet(false);ui.err='Connection lost. Reconnecting…';render()});
   client.on('error',()=>{ui.err='Cannot reach the game server. Check your data or WiFi.';render()});
   clearTimeout(slowTimer);slowTimer=setTimeout(()=>{if(!ST){ui.slow=true;render()}},8000);
 }
+function setNet(on){ui.online=on;const n=document.getElementById('net');if(!n)return;n.hidden=!ROOM;n.classList.toggle('off',!on);document.getElementById('nettxt').textContent=on?'Online':'Offline'}
+function adoptHost(m){
+  H=JSON.parse(JSON.stringify(m));H.hostId=ME.id;if(!H.players.some(p=>p.id===ME.id))H.players.push({id:ME.id,name:ME.name});
+  hostPublish();
+  if(isMeme()&&H.phase==='results')autoNext();
+  if(isTrivia()&&H.phase==='question')triviaArm();
+  if(isTrivia()&&H.phase==='results'){const qi=H.qi;trivAuto=setTimeout(()=>{if(H&&H.phase==='results'&&H.qi===qi)hostNext()},6000)}
+}
+function handOver(to){if(!H||!H.players.some(p=>p.id===to))return;H.hostId=to;hostPublish();try{localStorage.removeItem('mbogi-host-'+H.code)}catch(e){}H=null;clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer);render()}
+setInterval(()=>{if(H&&client&&client.connected)pub('ping',{t:Date.now()},{qos:0});
+  const el=document.getElementById('hostgone');const gone=ST&&!H&&lastPing&&Date.now()-lastPing>35000;if(el)el.hidden=!gone;else if(gone)render()},10000);
 function leave(){
-  if(client){try{client.end(true)}catch(e){}}client=null;ST=null;H=null;ROOM='';SHARED=null;
+  if(client){try{client.end(true)}catch(e){}}client=null;ST=null;H=null;ROOM='';SHARED=null;HS=null;lastPing=0;setNet(false);if(window.mbogiAwake)mbogiAwake(false);
   try{history.replaceState(null,'',location.pathname)}catch(e){location.hash=''}
   ui.screen='home';ui.joinCode='';render();
 }
 function onMsg(k,m){
   if(!m||typeof m!=='object')return;
+  if(k==='ping'){lastPing=Date.now();return}
+  if(k==='hoststate'){HS=m;if(!H&&m.hostId===ME.id)adoptHost(m);return}
   if(k==='state'){
-    ST=m;ui.screen='game';ui.slow=false;
+    lastPing=Date.now();
+    if(H&&m.hostId&&m.hostId!==ME.id){H=null;clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer)}
+    ST=m;ui.screen='game';ui.slow=false;if(window.mbogiAwake)mbogiAwake(true);cue();
     if(!Array.isArray(ST.players))ST.players=[];
     if(!MODES[ST.mode])ST.mode='likely';
     if(!ST.players.some(p=>p.id===ME.id)&&Date.now()-lastJoin>3000)sendJoin();
@@ -277,11 +349,23 @@ function onMsg(k,m){
   if(H&&k==='guess')moleGuess(m);
 }
 
+/* ---------- sound + buzz ---------- */
+let AC=null;
+function tone(f,d,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v||.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function cue(){
+  const key=ST.phase+':'+ST.qi;if(key===prevKey)return;const was=prevKey;prevKey=key;if(!was)return;
+  if(ST.phase==='question'){tone(660,.08);setTimeout(()=>tone(880,.1),90);buzz(30)}
+  else if(ST.phase==='results'||ST.phase==='judging'||ST.phase==='vote'){tone(523,.12);setTimeout(()=>tone(784,.16),120);buzz([40,40,60])}
+  else if(ST.phase==='awards'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18,.07),i*130));buzz([60,60,60,60,120])}
+}
+document.addEventListener('pointerdown',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}},{once:true});
+
 /* ---------- host (game master) ---------- */
 const HEAT=['','Spicy 18+','Wild 18+'];
 function heat(){return H?(H.heat!=null?H.heat:(H.spicy?1:0)):0}
 function saveH(){store('mbogi-host-'+H.code,H)}
-function hostPublish(){saveH();pub('state',publicState(),{qos:1,retain:true})}
+function hostPublish(){saveH();pub('state',publicState(),{qos:1,retain:true});pub('hoststate',H,{qos:1,retain:true})}
 function publicState(){
   const s={hostId:H.hostId,code:H.code,mode:H.mode,heat:heat(),spicy:heat()>0,phase:H.phase,players:H.players,qi:H.qi,total:H.qs.length,count:H.count};
   if(H.phase==='question'||H.phase==='results'||H.phase==='judging'){s.q=H.qs[H.qi];s.voted=Object.keys(H.votes[H.qi]||{})}
@@ -601,35 +685,66 @@ async function shareImage(a){
 function copy(text,tag){try{navigator.clipboard.writeText(text).then(()=>{ui.copied=tag;render();setTimeout(()=>{ui.copied='';render()},2000)}).catch(()=>{})}catch(e){}}
 
 /* ---------- views ---------- */
+const hue=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;return h};
+const dot=id=>`<i class="dot" style="background:hsl(${hue(id)} 75% 52%)"></i>`;
+function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return''}}
+function pendingIds(){
+  if(!ST||!ST.players)return[];const all=ST.players.map(p=>p.id);
+  if(ST.phase==='question'){
+    if(ST.mode==='mole'){const row=(ST.clues||[])[ST.cr]||{};return all.filter(id=>!row[id])}
+    if(ST.mode==='trivia')return all.filter(id=>!(ST.answered||[]).includes(id));
+    if(ST.mode==='meme')return all.filter(id=>id!==ST.judge&&!(ST.voted||[]).includes(id));
+    return all.filter(id=>!(ST.voted||[]).includes(id));
+  }
+  if(ST.phase==='vote')return all.filter(id=>!(ST.votedIds||[]).includes(id));
+  if(ST.phase==='judging'&&ST.judge)return[ST.judge];
+  if(ST.phase==='guess'&&ST.mole)return[ST.mole];
+  return[];
+}
+function pendingBar(){
+  const ids=pendingIds();if(!ids.length)return'';
+  const names=ids.map(id=>{const p=ST.players.find(x=>x.id===id);return p?`<span class="pend">${dot(id)}${esc(p.id===ME.id?'You':p.name)}</span>`:''}).join('');
+  return `<div class="pending"><span class="muted">Waiting for</span>${names}</div>`;
+}
 const isHost=()=>H&&ST&&ST.hostId===ME.id;
 const mode=()=>MODES[(ST&&ST.mode)||'likely'];
 function lobby(){
   const link=base()+'#'+ST.code;
   const wa='https://wa.me/?text='+encodeURIComponent('Join my Mbogi game 👉 '+link+'  (room code '+ST.code+')');
-  const counts=isMole()?[3,5,8,10]:[10,15,20,30,'all'];
-  return `<p class="muted" style="margin:0">Room code</p><div class="roomcode">${esc(ST.code)}</div>
-  <div class="row" style="margin-bottom:20px"><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn alt" id="copy">${ui.copied==='room'?'Link copied':'Copy link'}</button></div>
-  <p style="font-weight:700;margin-bottom:8px">On board (${ST.players.length})</p>
-  <div class="chips">${ST.players.map(p=>`<span class="chip ${p.id===ME.id?'me':''}">${esc(p.name)}${isHost()&&p.id!==ME.id?`<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>`:''}</span>`).join('')||'<span class="muted">Waiting for players…</span>'}</div>
-  ${isHost()?`<p style="font-weight:700;margin-bottom:6px">Game mode</p>
-  <div class="modes" role="group" aria-label="Game mode">${Object.entries(MODES).map(([k,m])=>`<button type="button" data-mode="${k}" aria-pressed="${H.mode===k}"><b>${esc(m.name)}</b><span>${esc(m.blurb)}</span></button>`).join('')}</div>
-  <p style="font-weight:700;margin-bottom:6px">Heat level</p>
-  <div class="seg heat" role="group" aria-label="Heat level">${['Clean','Spicy 18+','Wild 18+'].map((l,i)=>`<button type="button" data-heat="${i}" aria-pressed="${heat()===i}">${l}</button>`).join('')}</div>
-  ${heat()?`<p class="warn" style="font-weight:400">${heat()===2?'<b>Wild</b>: frank questions about sex. Sharing the awards is switched off for Wild games.':'<b>Spicy</b>: flirty questions about dating, exes and hookups.'} Only play this if everyone in the room is 18 or older and up for it.</p>`:''}
-  <p style="font-weight:700;margin-bottom:6px">${isMole()?'How many rounds?':'How many questions?'}</p>
-  <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${H.count===c}">${c==='all'?'All '+poolNow().length:c}</button>`).join('')}</div>
-  <p class="muted" style="margin-top:-8px">${freshLeft()} of ${poolNow().length} questions not played yet on this phone. Every round picks new ones at random until you run out.</p>
-  <button class="btn" id="start" ${ST.players.length<(isMeme()||isMole()?3:2)?'disabled':''}>Start ${esc(MODES[H.mode].name)}${heat()?' ('+HEAT[heat()].replace(' 18+','')+')':''}</button>
-  ${isTrivia()?`<p class="lbl" style="margin:4px 0 6px">Seconds per question</p><div class="seg" role="group" aria-label="Seconds per question">${[10,15,20,30].map(n=>`<button type="button" data-dur="${n}" aria-pressed="${(H.dur||15)===n}">${n}s</button>`).join('')}</div>
-  <p class="muted" style="margin-top:-6px">${MODES.trivia.qs.length} questions on Kenyan history, places, sport, food, Kiswahili and Sheng. Trivia is the same at every heat level.</p>`:''}
-  ${isMole()?`<p class="lbl" style="margin:4px 0 6px">Clue rounds before voting</p><div class="seg" role="group" aria-label="Clue rounds">${[1,2,3].map(n=>`<button type="button" data-cr="${n}" aria-pressed="${(H.clueRounds||2)===n}">${n}</button>`).join('')}</div>
-  <label class="tog" style="border-color:var(--line)"><input type="checkbox" id="hint" ${H.hint!==false?'checked':''}><span><b>Show the Mole the category</b><br><span class="muted">Easier for the Mole. Off = they know nothing at all.</span></span></label>
-  <p class="muted" style="margin-top:10px">Mbogi Mole needs 3 or more (4+ is best). Clues are typed, so it works in the same room or apart.</p>`:''}
-  ${isMeme()?'<p class="muted" style="margin-top:10px">Cap It! needs 3 or more. A random player becomes the judge for the whole session and does not play captions.</p>':''}
-  <p class="muted" style="margin-top:10px">Start when everyone is on board. Anyone who joins late plays from the next question.</p>`
-  :`<span class="modetag">${esc(mode().name)}</span>${spicyTag()}<div class="status">Waiting for the host to start…</div>`}
-  <a class="box" href="charades.html" style="display:block;margin-top:18px;color:inherit;text-decoration:none"><h3>Charades</h3><p class="muted" style="margin:0">All in one room? Phone on your forehead, tilt to play. Opens on this phone only.</p></a>
-  <a class="box" href="bomb.html" style="display:block;margin-top:12px;color:inherit;text-decoration:none"><h3>Pass the Bomb</h3><p class="muted" style="margin:0">Hot potato with a ticking fuse. One phone, passed around.</p></a>`;
+  const host=isHost(),need=(ST.mode==='meme'||ST.mode==='mole')?3:2,n=ST.players.length,m=mode();
+  const counts=host&&isMole()?[3,5,8,10]:[10,15,20,30,'all'];
+  const chips=ST.players.map(p=>`<span class="chip ${p.id===ME.id?'me':''}">${dot(p.id)}${esc(p.name)}${p.id===ST.hostId?' <small>host</small>':''}${host&&p.id!==ME.id?`<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ui.kickArm===p.id?'Remove?':'×'}</button>`:''}</span>`).join('');
+  const roomCard=`<div class="room">
+    <div><p class="muted" style="margin:0">Room code</p><div class="roomcode">${esc(ST.code)}</div>
+      <div class="row"><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn alt" id="copy">${ui.copied==='room'?'Copied':'Copy link'}</button></div></div>
+    <div class="qr" aria-label="QR code to join this room">${qrSvg(link)}<span>Scan to join</span></div>
+  </div>`;
+  let settings='';
+  if(host){
+    settings=`<details class="picker" id="picker" ${ui.picker?'open':''}><summary><span><small>Game mode</small><b>${esc(m.name)}</b></span><em>Change</em></summary>
+      <div class="modes" role="group" aria-label="Game mode">${Object.entries(MODES).map(([k,x])=>`<button type="button" data-mode="${k}" aria-pressed="${H.mode===k}"><b>${esc(x.name)}</b><span>${esc(x.blurb)}</span></button>`).join('')}</div></details>
+    <p class="rule">${esc(RULES[H.mode]||'')}</p>
+    ${isTrivia()?'':`<p class="lbl">Heat level</p>
+    <div class="seg heat" role="group" aria-label="Heat level">${['Clean','Spicy 18+','Wild 18+'].map((l,i)=>`<button type="button" data-heat="${i}" aria-pressed="${heat()===i}">${l}</button>`).join('')}</div>
+    ${heat()?`<p class="warn" style="font-weight:400">${heat()===2?'<b>Wild</b>: frank questions about sex. Sharing the awards is off for Wild games.':'<b>Spicy</b>: flirty questions about dating, exes and hookups.'} Only if everyone is 18+ and up for it.</p>`:''}`}
+    <p class="lbl">${isMole()?'Rounds':'Questions'}</p>
+    <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${H.count===c}">${c==='all'?'All '+poolNow().length:c}</button>`).join('')}</div>
+    ${isTrivia()?`<p class="lbl">Seconds per question</p><div class="seg" role="group" aria-label="Seconds per question">${[10,15,20,30].map(n=>`<button type="button" data-dur="${n}" aria-pressed="${(H.dur||15)===n}">${n}s</button>`).join('')}</div>`:''}
+    ${isMole()?`<p class="lbl">Clue rounds before voting</p><div class="seg" role="group" aria-label="Clue rounds">${[1,2,3].map(n=>`<button type="button" data-cr="${n}" aria-pressed="${(H.clueRounds||2)===n}">${n}</button>`).join('')}</div>
+      <label class="tog plain"><input type="checkbox" id="hint" ${H.hint!==false?'checked':''}><span><b>Show the Mole the category</b><br><span class="muted">Off = they know nothing at all.</span></span></label>`:''}
+    <p class="muted small">${freshLeft()} of ${poolNow().length} not played yet on this phone.</p>
+    ${n>1?`<details class="picker sub"><summary><span><small>Leaving early?</small><b>Hand over hosting</b></span><em>Open</em></summary>
+      <p class="muted small">The new host's phone runs the game from here.</p><div class="chips">${ST.players.filter(p=>p.id!==ME.id).map(p=>`<button type="button" class="chip pick" data-handover="${esc(p.id)}">${dot(p.id)}${esc(p.name)}</button>`).join('')}</div></details>`:''}`;
+  }else{
+    settings=`<div class="picker static"><span><small>Game mode</small><b>${esc(m.name)}</b></span>${spicyTag()}</div><p class="rule">${esc(RULES[ST.mode]||'')}</p>`;
+  }
+  const dock=host?`<div class="dock"><span>${n} on board</span><button class="btn" id="start" ${n<need?'disabled':''}>${n<need?`Waiting for ${need-n} more`:`Start ${esc(m.name)}`}</button></div>`
+    :`<div class="dock"><span>${n} on board</span><b>Waiting for the host to start…</b></div>`;
+  return `${roomCard}
+  <p class="lbl" style="margin-top:18px">On board (${n})</p><div class="chips">${chips}</div>
+  ${settings}
+  <p class="muted small" style="margin-top:16px">More games on one phone: <a href="charades.html">Charades</a> · <a href="bomb.html">Pass the Bomb</a></p>
+  ${dock}`;
 }
 function qText(){const m=mode();if(m.kind==='choice')return'';if(m.kind==='take')return'“'+esc(ST.q)+'”';if(m.kind==='rate')return esc(ST.q);return esc(ST.q)+(m.kind==='people'?'?':'.')}
 const lvl=()=>ST?(ST.heat!=null?ST.heat:(ST.spicy?1:0)):0;
@@ -749,7 +864,7 @@ function triviaResults(){
   ${isHost()?`<div class="row" style="margin-top:10px"><button class="btn alt" id="next">Skip ahead</button></div>`:''}`;
 }
 setInterval(()=>{const el=document.getElementById('tleft');if(!el||!ST||ST.phase!=='question')return;
-  const left=Math.max(0,Math.ceil(ST.dur-(Date.now()-trivLocal.t0)/1000));if(String(left)!==el.textContent){el.textContent=left;if(left===0)render()}},250);
+  const left=Math.max(0,Math.ceil(ST.dur-(Date.now()-trivLocal.t0)/1000));if(String(left)!==el.textContent){el.textContent=left;if(left>0&&left<=3)tone(1000,.05);if(left===0)render()}},250);
 function question(){
   if(mode().kind==='trivia')return triviaQuestionView();
   if(mode().kind==='mole')return moleQuestion();
@@ -805,18 +920,23 @@ function awardsBlock(a,live){
    :`<div class="row" style="margin-top:18px"><a class="btn" href="${esc(base())}">Start your own game</a></div>`}`;
 }
 function home(){
-  return `<h2>Play together, each on your own phone</h2>
-  <p class="muted">Eight modes: Most Likely To, Would You Rather, Never Have I Ever, Hot Takes, Rate It, Cap It!, Mbogi Mole and Kenya Trivia Rush, each with Spicy and Wild 18+ versions.</p>
-  <label class="field" for="nm">Your name</label>
-  <input class="inp" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Nate" value="${esc(ME.name)}">
-  <div class="split">
-    <div class="box"><h3>Host a game</h3><p class="muted">Get a room code and send it to the group.</p><button class="btn" id="host">Create room</button></div>
-    <div class="box"><h3>Join a game</h3><label class="field" for="jc">Room code</label>
-      <input class="inp code" id="jc" maxlength="4" autocomplete="off" value="${esc(ui.joinCode)}" placeholder="ABCD"><button class="btn" id="join">Join</button></div>
+  const install=window.mbogiStandalone&&!mbogiStandalone()?(window.mbogiCanInstall&&mbogiCanInstall()?`<button class="btn alt" id="install">Install the Mbogi app</button>`:(window.mbogiIOS&&mbogiIOS()?`<p class="muted small">Install it: tap Share, then <b>Add to Home Screen</b>.</p>`:'')):'';
+  return `<div class="tile main">
+    <h2>Play together</h2><p class="muted">Everyone on their own phone. Eight modes, from Most Likely To to Mbogi Mole and Trivia Rush.</p>
+    <label class="field" for="nm">Your name</label>
+    <input class="inp" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Nate" value="${esc(ME.name)}">
+    <div class="split">
+      <div class="box"><h3>Host</h3><p class="muted small">Get a room code and a QR code for the group.</p><button class="btn" id="host">Create room</button></div>
+      <div class="box"><h3>Join</h3><label class="field" for="jc">Room code</label>
+        <input class="inp code" id="jc" maxlength="4" autocomplete="off" value="${esc(ui.joinCode)}" placeholder="ABCD"><button class="btn" id="join">Join</button></div>
+    </div>
+    ${ui.err?`<div class="warn" style="margin-top:14px">${esc(ui.err)}</div>`:''}
   </div>
-  ${ui.err?`<div class="warn" style="margin-top:14px">${esc(ui.err)}</div>`:''}
-  <a class="box" href="charades.html" style="display:block;margin-top:14px;color:inherit;text-decoration:none"><h3>Charades</h3><p class="muted" style="margin:0">Phone on your forehead. Tilt down for correct, up to pass. 9 Kenyan categories, one phone.</p></a>
-  <a class="box" href="bomb.html" style="display:block;margin-top:14px;color:inherit;text-decoration:none"><h3>Pass the Bomb</h3><p class="muted" style="margin:0">Name a Kenyan thing, pass the phone, don't be holding it when it blows. One phone.</p></a>`;
+  <div class="tiles">
+    <a class="tile" href="charades.html"><b>Charades</b><span>Phone on your forehead. Tilt down for correct, up to pass.</span><em>One phone</em></a>
+    <a class="tile" href="bomb.html"><b>Pass the Bomb</b><span>Name it, pass it, don't be holding it when it blows.</span><em>One phone</em></a>
+  </div>
+  ${install?`<div class="row" style="margin-top:16px">${install}</div>`:''}`;
 }
 function render(){
   let h='';
@@ -828,7 +948,11 @@ function render(){
   else if(ui.screen==='connecting'||!ST)h=`<h2>Joining room ${esc(ROOM)}…</h2>${ui.err?`<div class="warn">${esc(ui.err)}</div>`:'<p class="muted">Connecting to the game.</p>'}${ui.slow?'<p>Still nothing? Check the room code, or ask the host to keep their game open.</p>':''}<button class="link" id="leave">Back</button>`;
   else{
     const v=ST.phase==='question'?question():ST.phase==='judging'?memeJudging():ST.phase==='vote'?moleVoteView():ST.phase==='guess'?moleGuessView():ST.phase==='results'?results():ST.phase==='awards'&&ST.awards?awardsBlock(ST.awards,true):lobby();
-    h=(ui.err?`<div class="warn">${esc(ui.err)}</div>`:'')+v+`<div class="row" style="margin-top:10px"><button class="link" id="leave">Leave room</button></div>`;
+    const first=ST.phase==='question'&&ST.qi===0&&RULES[ST.mode]?`<p class="rule">${esc(RULES[ST.mode])}</p>`:'';
+    const gone=!H&&lastPing&&Date.now()-lastPing>35000;
+    const banner=`<div class="warn" id="hostgone" ${gone?'':'hidden'}>The host seems to be offline. <button class="btn alt" id="takeover" style="margin-left:6px;min-height:40px;background:#fff;color:#15120a">Take over hosting</button></div>`;
+    const armed=Date.now()-ui.leaveArm<3000;
+    h=(ui.err?`<div class="warn">${esc(ui.err)}</div>`:'')+banner+first+v+(['question','vote','judging','guess'].includes(ST.phase)?pendingBar():'')+`<div class="row" style="margin-top:10px"><button class="link" id="leave">${armed?'Tap again to leave':'Leave room'}</button></div>`;
   }
   app.innerHTML=h;
   for(const id in keep){const el=document.getElementById(id);if(el){el.value=keep[id].v;if(keep[id].f)el.focus({preventScroll:true})}}
@@ -850,10 +974,12 @@ app.addEventListener('click',e=>{
   if(b.dataset.dur&&isHost()){H.dur=+b.dataset.dur;hostPublish();return}
   if(b.dataset.molevote!==undefined){myVotes['m'+ST.qi]=b.dataset.molevote;pub('vote',{id:ME.id,qi:ST.qi,target:b.dataset.molevote});render();return}
   if(b.dataset.cr&&isHost()){H.clueRounds=+b.dataset.cr;hostPublish();return}
-  if(b.dataset.mode&&isHost()&&MODES[b.dataset.mode]){H.mode=b.dataset.mode;if(isMole()&&![3,5,8,10].includes(H.count))H.count=5;if(!isMole()&&[3,5,8].includes(H.count))H.count=15;hostPublish();return}
+  if(b.dataset.mode&&isHost()&&MODES[b.dataset.mode]){ui.picker=false;H.mode=b.dataset.mode;if(isMole()&&![3,5,8,10].includes(H.count))H.count=5;if(!isMole()&&[3,5,8].includes(H.count))H.count=15;hostPublish();return}
   if(b.dataset.heat!==undefined&&isHost()){H.heat=+b.dataset.heat;delete H.spicy;hostPublish();return}
   if(b.dataset.count&&isHost()){H.count=b.dataset.count==='all'?'all':+b.dataset.count;saveH();render();return}
-  if(b.dataset.kick!==undefined&&isHost()){H.players=H.players.filter(p=>p.id!==b.dataset.kick);if(H.hands)delete H.hands[b.dataset.kick];hostPublish();return}
+  if(b.dataset.handover!==undefined&&isHost()){handOver(b.dataset.handover);return}
+  if(b.dataset.kick!==undefined&&isHost()&&ui.kickArm!==b.dataset.kick){ui.kickArm=b.dataset.kick;render();setTimeout(()=>{if(ui.kickArm===b.dataset.kick){ui.kickArm='';render()}},3000);return}
+  if(b.dataset.kick!==undefined&&isHost()){ui.kickArm='';H.players=H.players.filter(p=>p.id!==b.dataset.kick);if(H.hands)delete H.hands[b.dataset.kick];hostPublish();return}
   switch(b.id){
     case'host':if(!needName())return;{const code=genCode();H={code,hostId:ME.id,mode:'likely',players:[{id:ME.id,name:ME.name}],qs:[],qi:-1,phase:'lobby',votes:[],count:15};saveH();connect(code)}break;
     case'join':{if(!needName())return;const c=((document.getElementById('jc')||{}).value||'').trim().toUpperCase();
@@ -868,7 +994,9 @@ app.addEventListener('click',e=>{
     case'reveal':if(isHost()){if(isTrivia()){if(H.phase==='question')triviaReveal()}else if(isMole()){if(H.phase==='question')moleAfterClues()}else if(isMeme())toJudging();else H.phase='results';hostPublish()}break;
     case'next':if(isHost())hostNext();break;
     case'again':if(isHost()){H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];hostPublish()}break;
-    case'leave':leave();break;
+    case'leave':if(ST&&Date.now()-ui.leaveArm>3000){ui.leaveArm=Date.now();render();setTimeout(render,3100)}else{ui.leaveArm=0;leave()}break;
+    case'takeover':if(HS&&!H){adoptHost(HS)}else if(!HS){ui.err='Could not find the game to take over. Ask the host to reopen the page.';render()}break;
+    case'install':if(window.mbogiInstall)mbogiInstall().then(render);break;
   }
 });
 
@@ -877,6 +1005,8 @@ app.addEventListener('submit',e=>{
   if(e.target.id==='guessf'){e.preventDefault();const v=(document.getElementById('guess').value||'').trim();if(v)sendGuess(v)}
 });
 app.addEventListener('change',e=>{if(e.target.id==='hint'&&isHost()){H.hint=e.target.checked;hostPublish()}});
+app.addEventListener('toggle',e=>{if(e.target.id==='picker')ui.picker=e.target.open},true);
+document.addEventListener('mbogi-installable',()=>{if(ui.screen==='home'&&!ST)render()});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jc'){e.preventDefault();document.getElementById('join').click()}});
 
 /* start: shared awards link, a saved host game, or a returning player */
