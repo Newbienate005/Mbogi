@@ -55,6 +55,13 @@ label.tog{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;cursor
 label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:none}
 .seg.heat button[aria-pressed=true][data-heat="2"],.seg.heat button[aria-pressed=true][data-heat="1"]{background:var(--pink);color:#fff}
 .modetag.hot{background:var(--pink);color:#fff;border-color:var(--pink)}
+.memecard{background:var(--ink);color:var(--bg);border-radius:14px;padding:22px 20px;font:700 clamp(21px,4.4vw,28px)/1.25 Rubik,sans-serif;margin:10px 0 4px;text-wrap:balance;box-shadow:6px 6px 0 var(--pink)}
+.memecard span{display:block;font:400 13px Bungee,sans-serif;color:var(--pink);margin-bottom:8px}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.hand button,.hand .cap{min-height:72px;text-align:left;border:3px solid var(--line);border-radius:12px;background:var(--card);font:700 17px/1.3 Rubik,sans-serif;padding:12px 14px;cursor:pointer;overflow-wrap:anywhere}
+.hand .cap{cursor:default;background:var(--chip)}
+.hand button:hover{background:var(--chip)}
+.wincap{font:400 clamp(24px,5.5vw,36px)/1.15 Bungee,Impact,sans-serif;margin:4px 0 6px;overflow-wrap:anywhere}
 .rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .rate button{min-height:64px;border:3px solid var(--line);border-radius:12px;background:var(--chip);font:400 26px Bungee,sans-serif;cursor:pointer}
 .rate button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
@@ -110,6 +117,7 @@ label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:
 </div>
 <script src="mqtt.min.js"></script>
 <script src="questions.js"></script>
+<script src="meme.js"></script>
 <script>
 {
 const BROKER='wss://broker.emqx.io:8084/mqtt';
@@ -200,6 +208,9 @@ wild:['Your skills in bed (be honest)','Morning sex','Quickies','Sexting','Showe
 'One-night stands','Friends with benefits','Make-up sex','Car hookups','Being on top','Hostel single beds for two','Your last hookup']}
 };
 
+MODES.meme={name:'Meme It',kind:'meme',blurb:'Kenyan What Do You Meme. Best caption wins.',lead:'Meme it:',qs:['When the matatu plays gospel at 7 a.m.'],spicy:['When your ex texts "hey stranger"'],wild:['When the hostel walls are too thin']};
+const CAPS={qs:['Wueh.','Niko njiani.','Hii ni Kenya.','Ata mimi sijui.','Pole kwa hiyo.','Sawa basi.','Haiya!','Tulia.'],spicy:[],wild:[]};
+if(window.MBOGI_MEME){const M=window.MBOGI_MEME;for(const p of ['qs','spicy','wild']){if(M.sit&&Array.isArray(M.sit[p])&&M.sit[p].length)MODES.meme[p]=M.sit[p];if(M.cap&&Array.isArray(M.cap[p]))CAPS[p]=M.cap[p]}}
 if(window.MBOGI_Q)for(const k in MODES){const q=window.MBOGI_Q[k];if(q)for(const p of ['qs','spicy','wild'])if(Array.isArray(q[p])&&q[p].length)MODES[k][p]=q[p]}
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -219,6 +230,7 @@ const ui={screen:'home',err:'',slow:false,joinCode:hashCode(),copied:'',sharing:
 /* ---------- networking ---------- */
 function pub(k,m,opt){if(client&&client.connected)client.publish(PRE+ROOM+'/'+k,JSON.stringify(m),opt||{qos:1})}
 function sendJoin(){lastJoin=Date.now();pub('join',{id:ME.id,name:ME.name})}
+function sendPick(idx){if(!ST)return;pub('pick',{id:ME.id,qi:ST.qi,idx})}
 function sendVote(target){if(!ST)return;myVotes[ST.qi]=target;pub('vote',{id:ME.id,qi:ST.qi,target});render()}
 function connect(code){
   ROOM=code;ST=null;myVotes={};ui.screen='connecting';ui.err='';ui.slow=false;render();
@@ -248,6 +260,7 @@ function onMsg(k,m){
   }
   if(H&&k==='join')hostJoin(m);
   if(H&&k==='vote')hostVote(m);
+  if(H&&k==='pick')hostPick(m);
 }
 
 /* ---------- host (game master) ---------- */
@@ -257,8 +270,10 @@ function saveH(){store('mbogi-host-'+H.code,H)}
 function hostPublish(){saveH();pub('state',publicState(),{qos:1,retain:true})}
 function publicState(){
   const s={hostId:H.hostId,code:H.code,mode:H.mode,heat:heat(),spicy:heat()>0,phase:H.phase,players:H.players,qi:H.qi,total:H.qs.length,count:H.count};
-  if(H.phase==='question'||H.phase==='results'){s.q=H.qs[H.qi];s.voted=Object.keys(H.votes[H.qi]||{})}
-  if(H.phase==='results')s.res=tally(H.qi);
+  if(H.phase==='question'||H.phase==='results'||H.phase==='judging'){s.q=H.qs[H.qi];s.voted=Object.keys(H.votes[H.qi]||{})}
+  if(isMeme()&&H.phase!=='lobby'){s.judge=H.judges&&H.judges[H.qi];s.hands=H.hands||{};
+    if(H.phase==='judging')s.subs=(H.order[H.qi]||[]).map(id=>H.votes[H.qi][id]);}
+  if(H.phase==='results')s.res=isMeme()?memeTally(H.qi):tally(H.qi);
   if(H.phase==='awards')s.awards=awards();
   return s;
 }
@@ -267,6 +282,7 @@ function hostJoin(m){
   const name=String(m.name||'').trim().slice(0,24)||'Player';
   const p=H.players.find(x=>x.id===m.id);
   if(p)p.name=name;else{if(H.players.length>=30)return;H.players.push({id:m.id,name})}
+  if(isMeme()&&H.phase!=='lobby'&&H.hands&&!H.hands[m.id]){H.hands[m.id]=draw(HAND);H.scores[m.id]=H.scores[m.id]||0}
   hostPublish();
 }
 function validTarget(t){
@@ -279,6 +295,13 @@ function validTarget(t){
 }
 function hostVote(m){
   if(H.phase!=='question'||m.qi!==H.qi)return;
+  if(isMeme()){
+    const hand=H.hands[m.id];if(!hand||m.id===H.judges[H.qi]||H.votes[H.qi][m.id])return;
+    const at=hand.indexOf(m.target);if(at<0)return;
+    hand.splice(at,1);H.votes[H.qi][m.id]=m.target;
+    if(H.players.every(p=>p.id===H.judges[H.qi]||H.votes[H.qi][p.id]))toJudging();
+    hostPublish();return;
+  }
   if(!H.players.some(p=>p.id===m.id)||!validTarget(m.target))return;
   H.votes[H.qi][m.id]=m.target;
   if(H.players.every(p=>H.votes[H.qi][p.id]))H.phase='results';
@@ -304,6 +327,12 @@ function tally(i){
 }
 function awards(){
   const m=MODES[H.mode],P=H.players,Q=H.qs.length,mname=m.name+(heat()?' ('+HEAT[heat()]+')':'');
+  if(m.kind==='meme'){
+    const wins={};P.forEach(p=>wins[p.id]=[]);(H.picks||[]).forEach((w,i)=>{if(w&&wins[w])wins[w].push(H.votes[i][w])});
+    const list=P.map(p=>({n:p.name,s:H.scores[p.id]||0,w:wins[p.id]})).sort((a,b)=>b.s-a.s);
+    return{mode:mname,label:'Meme Lord',sub:list[0]?plural(list[0].s,'round')+' won':'',
+      list:list.map((x,i)=>({n:x.n,line:plural(x.s,'point'),detail:x.w.length?'Won with: '+x.w.slice(0,3).join(' · '):(i===list.length-1&&list.length>1?'Needs more data bundles':'')}))};
+  }
   if(m.kind==='people'){
     const won={},tot={};P.forEach(p=>{won[p.id]=[];tot[p.id]=0});
     H.qs.forEach((q,i)=>{const t={};Object.values(H.votes[i]||{}).forEach(id=>{t[id]=(t[id]||0)+1;if(id in tot)tot[id]++});
@@ -333,6 +362,30 @@ function awards(){
   return{mode:mname,label:'Has done it all',sub:list[0]?'Guilty of '+list[0].h+' out of '+Q:'',
     list:list.map((x,i)=>({n:x.n,line:x.h+'/'+Q+' guilty',detail:i===0&&(!list[1]||x.h>list[1].h)?'Has done it all':i===list.length-1&&list.length>1&&x.h<list[0].h?'Certified innocent (allegedly)':''}))};
 }
+const HAND=7;
+const isMeme=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='meme';
+function capPool(){const h=heat();return h===2?CAPS.wild.concat(CAPS.spicy,CAPS.qs):h===1?CAPS.spicy.concat(CAPS.qs):CAPS.qs}
+function draw(n){
+  const out=[];
+  for(let i=0;i<n;i++){
+    if(!H.deck||!H.deck.length){const held=new Set([].concat(...Object.values(H.hands||{}),out));H.deck=shuffle(capPool().filter(c=>!held.has(c)));if(!H.deck.length)H.deck=shuffle(capPool())}
+    out.push(H.deck.pop());
+  }
+  return out;
+}
+function setJudge(){const P=H.players;H.judges[H.qi]=P.length?P[H.qi%P.length].id:null}
+function toJudging(){const ids=Object.keys(H.votes[H.qi]||{});if(!ids.length){hostNext();return}H.order[H.qi]=shuffle(ids);H.phase='judging'}
+function hostPick(m){
+  if(!isMeme()||H.phase!=='judging'||m.qi!==H.qi)return;
+  if(m.id!==H.judges[H.qi]&&m.id!==H.hostId)return;
+  const ord=H.order[H.qi]||[],w=ord[m.idx];if(!w)return;
+  H.picks[H.qi]=w;H.scores[w]=(H.scores[w]||0)+1;H.phase='results';hostPublish();
+}
+function memeTally(i){
+  const v=H.votes[i]||{},w=H.picks[i];
+  const scores=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s);
+  return{win:w?{n:pname(w)||'Someone',cap:v[w]}:null,judge:pname(H.judges[i])||'',subs:(H.order[i]||[]).filter(id=>id!==w).map(id=>({n:pname(id)||'Someone',cap:v[id]})),scores};
+}
 const qkey=q=>Array.isArray(q)?q.join('|'):String(q);
 function poolNow(){const md=MODES[H.mode];return (heat()===2&&md.wild)||(heat()===1&&md.spicy)||md.qs}
 function freshLeft(){const used=load('mbogi-used')||{},seen=new Set(used[H.mode+':'+heat()]||[]);return poolNow().filter(q=>!seen.has(qkey(q))).length}
@@ -343,9 +396,18 @@ function hostStart(){
   if(fresh.length>=n)H.qs=shuffle(fresh).slice(0,n);
   else{const rest=shuffle(pool.filter(q=>seen.has(qkey(q)))).slice(0,n-fresh.length);H.qs=shuffle(fresh.concat(rest));seen=new Set()}
   H.qs.forEach(q=>seen.add(qkey(q)));used[pk]=[...seen];store('mbogi-used',used);
-  H.votes=H.qs.map(()=>({}));H.qi=0;H.phase='question';hostPublish();
+  H.votes=H.qs.map(()=>({}));H.qi=0;H.phase='question';
+  if(isMeme()){H.deck=[];H.hands={};H.scores={};H.judges=[];H.order=[];H.picks=[];
+    H.players=shuffle(H.players);H.players.forEach(p=>{H.hands[p.id]=draw(HAND);H.scores[p.id]=0});setJudge()}
+  hostPublish();
 }
-function hostNext(){if(H.qi+1<H.qs.length){H.qi++;H.phase='question'}else H.phase='awards';hostPublish()}
+function hostNext(){
+  if(H.qi+1<H.qs.length){
+    H.qi++;H.phase='question';
+    if(isMeme()){H.players.forEach(p=>{const h=H.hands[p.id]||(H.hands[p.id]=[]);if(h.length<HAND)h.push(...draw(HAND-h.length))});setJudge()}
+  }else H.phase='awards';
+  hostPublish();
+}
 
 /* ---------- sharing awards ---------- */
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -430,14 +492,44 @@ function lobby(){
   <p style="font-weight:700;margin-bottom:6px">How many questions?</p>
   <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${H.count===c}">${c==='all'?'All '+poolNow().length:c}</button>`).join('')}</div>
   <p class="muted" style="margin-top:-8px">${freshLeft()} of ${poolNow().length} questions not played yet on this phone. Every round picks new ones at random until you run out.</p>
-  <button class="btn" id="start" ${ST.players.length<2?'disabled':''}>Start ${esc(MODES[H.mode].name)}${heat()?' ('+HEAT[heat()].replace(' 18+','')+')':''}</button>
+  <button class="btn" id="start" ${ST.players.length<(isMeme()?3:2)?'disabled':''}>Start ${esc(MODES[H.mode].name)}${heat()?' ('+HEAT[heat()].replace(' 18+','')+')':''}</button>
   <p class="muted" style="margin-top:10px">Start when everyone is on board. Anyone who joins late plays from the next question.</p>`
   :`<span class="modetag">${esc(mode().name)}</span>${spicyTag()}<div class="status">Waiting for the host to start…</div>`}`;
 }
 function qText(){const m=mode();if(m.kind==='choice')return'';if(m.kind==='take')return'“'+esc(ST.q)+'”';if(m.kind==='rate')return esc(ST.q);return esc(ST.q)+(m.kind==='people'?'?':'.')}
 const lvl=()=>ST?(ST.heat!=null?ST.heat:(ST.spicy?1:0)):0;
 const spicyTag=()=>lvl()?' <span class="modetag hot">'+(lvl()===2?'Wild 18+':'Spicy 18+')+'</span>':'';
+function memeQuestion(){
+  const judge=ST.judge,isJ=judge===ME.id,jn=(ST.players.find(p=>p.id===judge)||{}).name||'the judge';
+  const hand=(ST.hands||{})[ME.id]||[],done=(ST.voted||[]).includes(ME.id),need=Math.max(0,ST.players.length-1),got=(ST.voted||[]).length;
+  return `<div class="meta"><span>Meme It${lvl()?(lvl()===2?' (Wild)':' (Spicy)'):''} · Round ${ST.qi+1} of ${ST.total}</span><span>${got}/${need} captions in</span></div>
+  <div class="prog"><i style="width:${(ST.qi/ST.total)*100}%"></i></div>
+  <div class="memecard"><span>Situation</span>${esc(ST.q)}</div>
+  ${isJ?`<div class="status"><b>You're the judge this round.</b> Sit back while the mbogi picks captions. You choose the funniest.</div>`
+  :done?`<div class="status">Caption in. Waiting for the rest. <b>${esc(jn)}</b> is judging.</div>`
+  :`<p class="muted" style="margin:14px 0 8px">Pick the caption that fits best. <b>${esc(jn)}</b> is judging.</p><div class="hand">${hand.map(c=>`<button type="button" data-vote="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
+  ${isHost()?`<div class="row" style="margin-top:14px"><button class="btn alt" id="reveal">Judge now</button><span class="muted">Skips anyone still choosing.</span></div>`:''}`;
+}
+function memeJudging(){
+  const isJ=ST.judge===ME.id,jn=(ST.players.find(p=>p.id===ST.judge)||{}).name||'The judge',subs=ST.subs||[];
+  return `<div class="meta"><span>Meme It · Round ${ST.qi+1} of ${ST.total}</span><span>Judging</span></div>
+  <div class="memecard"><span>Situation</span>${esc(ST.q)}</div>
+  <p class="muted" style="margin:14px 0 8px">${isJ?'Tap the funniest caption. Nobody knows who wrote which.':`<b>${esc(jn)}</b> is choosing the winner…`}</p>
+  <div class="hand subs">${subs.map((c,i)=>isJ||isHost()?`<button type="button" data-pick="${i}">${esc(c)}</button>`:`<div class="cap">${esc(c)}</div>`).join('')}</div>
+  ${isHost()&&!isJ?'<p class="muted" style="margin-top:10px">Host: you can pick for an absent judge.</p>':''}`;
+}
+function memeResults(){
+  const r=ST.res||{};
+  return `<div class="meta"><span>Meme It · Round ${ST.qi+1} of ${ST.total}</span><span>Results</span></div>
+  <div class="memecard"><span>Situation</span>${esc(ST.q)}</div>
+  ${r.win?`<span class="crown" style="margin-top:14px">${esc(r.judge)} picked</span><div class="wincap">${esc(r.win.cap)}</div><div class="big" style="font-size:clamp(26px,6vw,40px);margin-top:0">${esc(r.win.n)}</div>`:''}
+  ${(r.subs||[]).length?`<p style="font-weight:700;margin-bottom:6px">Other captions</p>${r.subs.map(x=>`<div class="award"><b>${esc(x.cap)}</b><small>${esc(x.n)}</small></div>`).join('')}`:''}
+  <p style="font-weight:700;margin:16px 0 6px">Scores</p>
+  <div class="chips">${(r.scores||[]).map(x=>`<span class="chip">${esc(x.n)} · ${Number(x.s)||0}</span>`).join('')}</div>
+  ${isHost()?`<button class="btn" id="next">${ST.qi+1<ST.total?'Next round':'See the awards'}</button>`:'<div class="status">Waiting for the host…</div>'}`;
+}
 function question(){
+  if(mode().kind==='meme')return memeQuestion();
   const m=mode(),voted=(ST.voted||[]).length,n=ST.players.length,mine=myVotes[ST.qi];
   let opts;
   if(m.kind==='people')opts=`<div class="names">${ST.players.map(p=>`<button type="button" data-vote="${esc(p.id)}" aria-pressed="${mine===p.id}">${esc(p.name)}</button>`).join('')}</div>`;
@@ -453,6 +545,7 @@ function question(){
   ${isHost()?`<div class="row" style="margin-top:14px"><button class="btn alt" id="reveal">Reveal now</button><span class="muted">Results show on their own once everyone answers.</span></div>`:''}`;
 }
 function results(){
+  if(mode().kind==='meme')return memeResults();
   const m=mode(),r=ST.res||{};let body;
   if(m.kind==='people'){
     const rows=r.rows||[],w=r.winners||[],max=Math.max(r.top||0,1);
@@ -487,7 +580,7 @@ function awardsBlock(a,live){
 }
 function home(){
   return `<h2>Play together, each on your own phone</h2>
-  <p class="muted">Five modes: Most Likely To, Would You Rather, Never Have I Ever, Hot Takes and Rate It, each with Spicy and Wild 18+ versions.</p>
+  <p class="muted">Six modes: Most Likely To, Would You Rather, Never Have I Ever, Hot Takes, Rate It and Meme It, each with Spicy and Wild 18+ versions.</p>
   <label class="field" for="nm">Your name</label>
   <input class="inp" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Nate" value="${esc(ME.name)}">
   <div class="split">
@@ -505,7 +598,7 @@ function render(){
   else if(ui.screen==='home')h=home();
   else if(ui.screen==='connecting'||!ST)h=`<h2>Joining room ${esc(ROOM)}…</h2>${ui.err?`<div class="warn">${esc(ui.err)}</div>`:'<p class="muted">Connecting to the game.</p>'}${ui.slow?'<p>Still nothing? Check the room code, or ask the host to keep their game open.</p>':''}<button class="link" id="leave">Back</button>`;
   else{
-    const v=ST.phase==='question'?question():ST.phase==='results'?results():ST.phase==='awards'&&ST.awards?awardsBlock(ST.awards,true):lobby();
+    const v=ST.phase==='question'?question():ST.phase==='judging'?memeJudging():ST.phase==='results'?results():ST.phase==='awards'&&ST.awards?awardsBlock(ST.awards,true):lobby();
     h=(ui.err?`<div class="warn">${esc(ui.err)}</div>`:'')+v+`<div class="row" style="margin-top:10px"><button class="link" id="leave">Leave room</button></div>`;
   }
   app.innerHTML=h;
@@ -522,6 +615,7 @@ const curAwards=()=>SHARED||(ST&&ST.awards);
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.vote!==undefined){sendVote(b.dataset.vote);return}
+  if(b.dataset.pick!==undefined){sendPick(+b.dataset.pick);return}
   if(b.dataset.mode&&isHost()&&MODES[b.dataset.mode]){H.mode=b.dataset.mode;hostPublish();return}
   if(b.dataset.heat!==undefined&&isHost()){H.heat=+b.dataset.heat;delete H.spicy;hostPublish();return}
   if(b.dataset.count&&isHost()){H.count=b.dataset.count==='all'?'all':+b.dataset.count;saveH();render();return}
@@ -534,8 +628,8 @@ app.addEventListener('click',e=>{
     case'copy':copy(base()+'#'+ST.code,'room');break;
     case'copyawards':{const a=curAwards();if(a)copy(awardsLink(a),'awards')}break;
     case'shareimg':{const a=curAwards();if(a&&!ui.sharing)shareImage(a)}break;
-    case'start':if(isHost()&&H.players.length>=2)hostStart();break;
-    case'reveal':if(isHost()){H.phase='results';hostPublish()}break;
+    case'start':if(isHost()&&H.players.length>=(isMeme()?3:2))hostStart();break;
+    case'reveal':if(isHost()){if(isMeme())toJudging();else H.phase='results';hostPublish()}break;
     case'next':if(isHost())hostNext();break;
     case'again':if(isHost()){H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];hostPublish()}break;
     case'leave':leave();break;

@@ -4,7 +4,7 @@ Party games for the mbogi: Kenyan campus edition.
 
 ## 1. Mbogi party games (online multiplayer)
 
-`index.html`: everyone plays at the same time, each on their own phone. There are five modes:
+`index.html`: everyone plays at the same time, each on their own phone. There are six modes:
 
 | Mode | How it plays | Awards |
 |---|---|---|
@@ -13,6 +13,7 @@ Party games for the mbogi: Kenyan campus edition.
 | **Never Have I Ever** | Answer "I have" or "Never". Names are revealed | *Has done it all* and *Certified innocent (allegedly)* |
 | **Hot Takes** | Agree or disagree with Kenyan hot takes | *Mbogi mind* and *Lone wolf* |
 | **Rate It** | Score things from 1 to 5 | *Hardest to impress* and *Easiest to please* |
+| **Meme It** | Kenyan *What Do You Meme*: a judge reveals a situation, everyone plays their funniest caption from a hand of 7, and the judge picks the winner. The judge changes every round. 3+ players | *Meme Lord* and *Needs more data bundles* |
 
 **Heat level**: the host picks **Clean**, **Spicy 18+** (flirty questions about dating, exes and hookups) or **Wild 18+** (frank questions about sex). Spicy and Wild are only for groups where everyone is 18 or older. Sharing the awards is switched off for Wild games.
 
@@ -27,6 +28,8 @@ Party games for the mbogi: Kenyan campus edition.
 Live at **https://newbienate005.github.io/Mbogi/**
 
 How it works: the host's phone runs the game. Messages pass through the free public MQTT relay `broker.emqx.io`, using the bundled `mqtt.min.js` (mqtt.js 5.10.1). Only first names and answers are sent, and the relay is public. The host should keep the page open. If the host refreshes, the game picks up where it left off.
+
+**Meme It cards:** `meme.js` has 303 situation cards and 349 caption cards across the three heat levels. Spicy and Wild games also mix in the Clean captions.
 
 **Questions:** there are 1,534 in `questions.js`, with at least 100 for every mode at every heat level. Each round picks new ones at random. The host's phone remembers which questions have been played and avoids them until the list runs out. To add your own, add lines to the matching list in `questions.js` (`qs` = Clean, `spicy` = Spicy 18+, `wild` = Wild 18+).
 
