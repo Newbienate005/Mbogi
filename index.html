@@ -24,6 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-
 .board{background:var(--ink);color:var(--bg);border-radius:14px 14px 0 0;padding:14px 18px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .board h1{font:400 clamp(26px,6vw,44px)/1.05 Bungee,Impact,sans-serif;margin:0;text-wrap:balance}
 .board span{font:400 13px Bungee,sans-serif;color:var(--pink);white-space:nowrap}
+.chlink{font:400 15px Bungee,sans-serif;color:var(--bg);background:var(--pink);padding:6px 14px;border-radius:20px;text-decoration:none;white-space:nowrap}
 .stripes{height:14px;background:repeating-linear-gradient(-45deg,var(--ink) 0 12px,var(--pink) 12px 24px)}
 .card{background:var(--card);border:3px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:clamp(18px,4vw,32px);box-shadow:0 10px 0 var(--ink)}
 h2{font:400 clamp(24px,5vw,34px)/1.1 Bungee,Impact,sans-serif;margin:0 0 14px;text-wrap:balance}
@@ -113,7 +114,7 @@ label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:
 </head>
 <body>
 <div class="wrap">
-  <div class="board"><h1>Mbogi party games</h1><span>Route: Mbogi → Chaos</span></div>
+  <div class="board"><h1>Mbogi party games</h1><a href="charades.html" class="chlink">Charades →</a></div>
   <div class="stripes" aria-hidden="true"></div>
   <main class="card" id="app" aria-live="polite"></main>
   <p class="foot">Everyone plays on their own phone · Only first names and votes pass through a public game relay · <a href="charades.html">Charades</a> · <a href="local.html">One-phone version</a></p>
@@ -508,7 +509,8 @@ function lobby(){
   <button class="btn" id="start" ${ST.players.length<(isMeme()?3:2)?'disabled':''}>Start ${esc(MODES[H.mode].name)}${heat()?' ('+HEAT[heat()].replace(' 18+','')+')':''}</button>
   ${isMeme()?'<p class="muted" style="margin-top:10px">Cap It! needs 3 or more. A random player becomes the judge for the whole session and does not play captions.</p>':''}
   <p class="muted" style="margin-top:10px">Start when everyone is on board. Anyone who joins late plays from the next question.</p>`
-  :`<span class="modetag">${esc(mode().name)}</span>${spicyTag()}<div class="status">Waiting for the host to start…</div>`}`;
+  :`<span class="modetag">${esc(mode().name)}</span>${spicyTag()}<div class="status">Waiting for the host to start…</div>`}
+  <a class="box" href="charades.html" style="display:block;margin-top:18px;color:inherit;text-decoration:none"><h3>Charades</h3><p class="muted" style="margin:0">All in one room? Phone on your forehead, tilt to play. Opens on this phone only.</p></a>`;
 }
 function qText(){const m=mode();if(m.kind==='choice')return'';if(m.kind==='take')return'“'+esc(ST.q)+'”';if(m.kind==='rate')return esc(ST.q);return esc(ST.q)+(m.kind==='people'?'?':'.')}
 const lvl=()=>ST?(ST.heat!=null?ST.heat:(ST.spicy?1:0)):0;
