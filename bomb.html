@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mbogi Pass the Bomb</title>
+<meta name="description" content="Kenyan Pass the Bomb: name it, pass the phone, don't be holding it when it blows.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: frantic, loud, laughing — a hot potato in matatu colours
+   IDEA: a cartoon bomb with a burning fuse sitting on the route board
+   PICTURE: the bomb, large, fuse sparking, the prompt under it and one giant PASS button
+   COLOUR and TYPE: matatu yellow, near-black ink, hot pink, plus a fire-red boom; Bungee + Rubik
+   LAYOUT: setup column; play screen full-bleed with bomb on top, prompt centre, PASS at the thumb */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd21f,#16130a);--card:light-dark(#fffdf3,#221d0e);--ink:light-dark(#15120a,#fff6d6);
+--soft:light-dark(#5a4f2a,#cbbf94);--pink:light-dark(#e0156b,#ff4f9a);--line:light-dark(#15120a,#ffd21f);--chip:light-dark(#fff1a8,#3a3110)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:max(env(safe-area-inset-top),clamp(18px,4vw,40px)) max(4vw,14px) 48px}
+.board{background:var(--ink);color:var(--bg);border-radius:14px 14px 0 0;padding:14px 18px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.board h1{font:400 clamp(24px,6vw,42px)/1.05 Bungee,Impact,sans-serif;margin:0}
+.board a{font:400 13px Bungee,sans-serif;color:var(--pink);text-decoration:none}
+.stripes{height:14px;background:repeating-linear-gradient(-45deg,var(--ink) 0 12px,var(--pink) 12px 24px)}
+.card{background:var(--card);border:3px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:clamp(18px,4vw,32px);box-shadow:0 10px 0 var(--ink)}
+h2{font:400 clamp(22px,5vw,30px)/1.1 Bungee,Impact,sans-serif;margin:0 0 12px}
+p{margin:0 0 14px}.muted{color:var(--soft);font-size:15px}
+.lbl{font-weight:700;margin:0 0 6px}
+.seg{display:flex;border:3px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.seg button{flex:1;min-height:46px;border:0;background:transparent;color:var(--ink);cursor:pointer;font:700 15px Rubik,sans-serif;padding:4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg.heat button[aria-pressed=true]:not([data-heat="0"]){background:var(--pink);color:#fff}
+.add{display:flex;gap:8px;margin-bottom:10px}
+.add input{flex:1;min-height:48px;font-size:16px;padding:10px 14px;border-radius:10px;border:3px solid var(--line);background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;min-height:40px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border:2px solid var(--line);border-radius:30px;padding:4px 4px 4px 14px;font-weight:500}
+.chip button{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:inherit;cursor:pointer;font-size:20px}
+.btn{min-height:52px;padding:10px 22px;border-radius:10px;border:3px solid var(--line);background:var(--ink);color:var(--bg);font:400 18px Bungee,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--pink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label.tog{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;cursor:pointer}
+label.tog input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#e0156b}
+.warn{background:var(--pink);color:#fff;padding:10px 14px;border-radius:10px;margin-bottom:14px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.foot{margin-top:22px;font-size:13px;color:var(--soft);text-align:center}.foot a{color:inherit}
+.table{display:grid;gap:6px;margin:10px 0 18px}
+.table div{display:flex;justify-content:space-between;gap:10px;border-bottom:2px dashed var(--soft);padding:6px 0;font-weight:500}
+.strikes{color:var(--pink);font:400 18px Bungee,sans-serif;letter-spacing:.1em}
+/* play */
+#play{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);padding:max(env(safe-area-inset-top),14px) 18px max(env(safe-area-inset-bottom),18px);touch-action:manipulation}
+#play.on{display:flex}
+#play.boom{background:#d62a1e;color:#fff}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;font:500 15px Rubik,sans-serif;opacity:.85}
+.top button{background:none;border:2px solid currentColor;color:inherit;border-radius:20px;padding:4px 14px;font:500 14px Rubik,sans-serif;cursor:pointer;min-height:36px}
+#bomb{width:min(46vw,46vh,240px);height:auto;margin-top:6px}
+#bomb .spark{transform-origin:162px 30px;animation:spark .25s infinite alternate}
+#play.boom #bomb{display:none}
+@keyframes spark{from{transform:scale(.8) rotate(-10deg)}to{transform:scale(1.25) rotate(12deg)}}
+#bomb.shake{animation:shake .12s infinite}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(2px,-2px)}75%{transform:translate(-1px,2px)}}
+.mid{text-align:center;max-width:900px}
+.mid small{display:block;font:400 14px Bungee,sans-serif;color:var(--pink);margin-bottom:6px}
+#prompt{font:700 clamp(26px,6.5vw,54px)/1.12 Rubik,sans-serif;text-wrap:balance}
+#prompt b{color:var(--pink)}
+#boomtxt{display:none;font:400 clamp(64px,22vw,160px)/1 Bungee,Impact,sans-serif}
+#play.boom #boomtxt{display:block}
+#play.boom .mid small,#play.boom #prompt{display:none}
+#pass{width:100%;max-width:520px;min-height:clamp(84px,16vh,130px);border-radius:20px;border:4px solid var(--bg);background:var(--pink);color:#fff;font:400 clamp(30px,8vw,46px) Bungee,Impact,sans-serif;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+#pass:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+#who{display:none;width:100%;max-width:620px}
+#play.boom #who{display:block}#play.boom #pass{display:none}
+#who p{text-align:center;font-weight:700;margin:0 0 10px}
+#who .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+#who button{min-height:52px;border-radius:12px;border:3px solid #fff;background:transparent;color:#fff;font:700 17px Rubik,sans-serif;cursor:pointer;overflow-wrap:anywhere}
+#who .skip{display:block;margin:10px auto 0;background:#fff;color:#d62a1e;border:0;padding:0 22px}
+@media(prefers-reduced-motion:reduce){#bomb .spark,#bomb.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="board"><h1>Pass the Bomb</h1><a href="./">← Party games</a></div>
+  <div class="stripes" aria-hidden="true"></div>
+  <main class="card" id="app"></main>
+  <p class="foot">One phone, pass it around · Works offline once loaded · <a href="charades.html">Charades</a> · <a href="./">Party games</a></p>
+</div>
+<section id="play" aria-live="polite">
+  <div class="top"><span id="passes">0 passes</span><button id="stop" type="button">End</button></div>
+  <svg id="bomb" viewBox="0 0 200 200" aria-hidden="true">
+    <defs><radialGradient id="g" cx="38%" cy="35%" r="65%"><stop offset="0" stop-color="#5a5a5a"/><stop offset=".55" stop-color="#1b1b1b"/><stop offset="1" stop-color="#000"/></radialGradient></defs>
+    <ellipse cx="96" cy="188" rx="58" ry="8" fill="#000" opacity=".25"/>
+    <circle cx="96" cy="118" r="66" fill="url(#g)"/>
+    <ellipse cx="72" cy="92" rx="18" ry="11" fill="#fff" opacity=".22" transform="rotate(-30 72 92)"/>
+    <rect x="112" y="44" width="34" height="26" rx="5" fill="#2b2b2b" transform="rotate(35 129 57)"/>
+    <path d="M140 46 C150 30, 156 34, 162 30" stroke="#c8a165" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g class="spark"><circle cx="162" cy="30" r="9" fill="#ffd21f"/><circle cx="162" cy="30" r="5" fill="#fff"/>
+      <path d="M162 12v8M162 40v8M144 30h8M172 30h8M150 18l5 5M169 37l5 5M150 42l5-5M169 23l5-5" stroke="#ff4f9a" stroke-width="3" stroke-linecap="round"/></g>
+  </svg>
+  <div class="mid"><small id="cat">Name</small><div id="prompt"></div><div id="boomtxt">BOOM!</div></div>
+  <button id="pass" type="button">Pass</button>
+  <div id="who"><p>Who was holding it?</p><div class="names" id="whonames"></div><button class="skip btn" id="nobody" type="button">Next round</button></div>
+</section>
+<script>
+{
+const P={"qs": ["a Kenyan county", "a town in Kenya", "a Kenyan food", "something you eat with ugali", "a Kenyan drink", "a Kenyan musician", "a Kenyan athlete", "a Kenyan comedian", "a Kenyan TV or radio presenter", "a Sheng word", "a Swahili word for a body part", "a Swahili greeting", "a Swahili number", "an animal you can see in the Mara", "a bird found in Kenya", "a lake or river in Kenya", "a Kenyan mountain or hill", "a Kenyan beach or coastal town", "a Nairobi estate", "a road or street in Nairobi", "a Kenyan university", "a Kenyan company", "a Kenyan bank", "a Kenyan newspaper, TV or radio station", "a Kenyan football club", "a Kenyan public holiday", "something you find in a matatu", "something a matatu tout shouts", "something sold by hawkers in traffic", "something at a mama mboga's stand", "something in a Kenyan kitchen", "something you find in a hostel room", "something in a schoolbag", "something at a Kenyan wedding", "something at a Kenyan funeral", "something at a church harambee", "something you buy at Gikomba", "something you pay for with M-Pesa", "a reason you are late", "an excuse for not paying back money", "something you do during a blackout", "something your mum says when she is angry", "something said at a family meeting", "a question relatives ask at Christmas", "something you need for a road trip to Mombasa", "something you pack for shags", "a fruit sold in Kenya", "a vegetable sold at the market", "a street food", "a breakfast food", "a type of chai or tea", "a brand of soda", "a Kenyan snack", "a type of bread or pastry", "something made from maize", "a type of fish", "a Kenyan tribe's traditional dish", "a gengetone or Kenyan hip hop song", "a Kenyan gospel artist", "a dance move", "a TikTok trend", "a social media app", "a phone brand", "something on campus", "a campus course or subject", "a word lecturers love to say", "something in a library", "a reason to skip class", "something you do at a campus party", "a sport played in Kenya", "something used in football", "an Olympic event Kenya is good at", "a job you see in Nairobi", "a type of shop in a Kenyan town", "a kind of transport", "a car brand common in Kenya", "something you find at a petrol station", "something in a supermarket aisle", "a household chore", "a cleaning product", "a piece of furniture", "something in a bathroom", "something you wear to church", "a clothing item", "a colour in Swahili", "an emotion", "something that makes you laugh", "something that is always delayed in Kenya", "something Kenyans complain about", "something expensive in Kenya", "something cheap in Kenya", "a Kenyan proverb or saying", "a Kenyan president or historical figure", "a national park or reserve", "a hotel or holiday destination in Kenya", "something on the Kenyan flag", "a farm animal", "a crop grown in Kenya", "something you find in a village home", "a kids' game played in Kenya", "a word that rhymes with \"chapati\"", "something you plug into a socket", "a thing that needs batteries", "something you can find in the sky", "a weather word", "something in a first aid kit", "a kitchen utensil", "something that is round", "something that is sticky", "something you can fold"], "spicy": ["a pickup line in Sheng", "a place for a first date in Nairobi", "a romantic song", "a thing you do on a first date", "a red flag in a partner", "a green flag in a partner", "a pet name for your partner", "a reason to break up", "a reason to stay together", "something exes do on social media", "something you check on your crush's profile", "a romantic gift", "a Valentine's Day plan", "a place couples go on weekends", "something said during a breakup", "a way to shoot your shot", "something couples fight about", "a thing that gives you the ick", "something attractive about a person", "a celebrity crush", "a famous Kenyan couple", "something at a dowry negotiation", "something at a wedding reception", "a honeymoon destination", "something in a love letter", "something you'd text your crush at night", "a dating app", "something people lie about on dating apps", "a sign someone likes you", "a sign someone is not into you", "a \"situationship\" rule", "a thing you'd do for love", "a jealous thing partners do", "a cute couple activity", "a love language", "a thing that ruins a date", "something to wear on a date", "a romantic movie", "a place to kiss", "a sweet thing to say", "a thing your mum asks about your partner", "a reason to ghost someone", "a good excuse to leave a bad date", "a flirting move", "a thing you'd never forgive", "a compliment", "something couples post online", "a thing in a couple's apartment", "a wedding song", "something on a wedding budget", "a thing people do after a breakup", "a thing about your ex you miss", "a thing about your ex you don't miss", "something romantic in Kenya", "a cheap date idea", "an expensive date idea", "a thing you notice first in a person", "a thing that makes someone husband or wife material", "a romantic place in Mombasa", "something on a \"perfect partner\" list", "a reason to slide into someone's DMs", "a lie told on a first date", "a sweet morning text", "a reason to be single", "a thing you share with a partner", "something you borrow from your partner and never return", "a sign you are in love", "a place to meet someone new", "a famous love story", "something to do on an anniversary", "a jealous question", "a thing in your crush's playlist", "a thing friends say about your partner", "an awkward moment on a date", "a thing that makes a good kisser", "a romantic gesture in a matatu", "a romantic food", "a song you'd dedicate on radio", "something your partner does that annoys you", "a place you'd propose", "a type of engagement ring", "a dream wedding venue", "a thing to bring when meeting the parents", "something you'd do to win back an ex", "a thing your partner hides", "a cheesy line", "a sign of a toxic relationship", "a reason you'd date someone broke", "a thing that makes you blush", "a famous heartbreak song", "a crush habit", "a romantic city", "something sweet you can cook for a date", "a thing people do when single on Valentine's", "a hobby that's attractive", "a reason to delete a photo", "a thing to never say on a first date", "a thing you'd do in a long-distance relationship", "a thing you would do to impress a crush", "a place to take a date in Mombasa"], "wild": ["a place people have hooked up", "a word for sex in Sheng", "a thing found in a bedside drawer", "a sexy outfit", "a position name you've heard of", "a turn-on", "a turn-off in bed", "a thing said during a booty call", "a place you'd never hook up", "a sexy song", "a thing you'd see in a sex shop", "a fantasy people have", "a thing that kills the mood", "a reason the bed squeaks", "a thing done the morning after", "a thing in a \"walk of shame\" outfit", "an excuse when caught by a roommate", "a word to describe a good kisser", "a sexy food", "a thing you need before a hookup", "a body part people find attractive", "a type of kiss", "a thing about a one-night stand", "a hookup app or website", "a thing you'd do in a hotel room", "a thing a booty call texts at 3 a.m.", "a sexy voice note line", "a lingerie colour", "a thing to try once", "a thing you'd hide from your parents", "a reason to be late after a night out", "a costume for role play", "a sexy dance", "a thing in a strip club", "a place in a car people hook up", "a beach hookup risk", "a thing to say during dirty talk", "a thing that ruins a quickie", "a thing people lie about in bed", "a word for body count", "a \"spicy\" emoji", "a sexy name for a partner", "a thing done in the shower", "a thing you'd film but never post", "a reason to buy new sheets", "a thing in a \"you up?\" text", "a kink people mention", "a sexy movie", "a thing in a hookup bag", "a reason a hookup ended early", "a thing about thin hostel walls", "a type of protection", "a thing about morning breath", "a thing you'd do on a wild holiday", "a sexy perfume or cologne", "a thing that's sexy about confidence", "a party game that gets spicy", "a thing about friends with benefits", "a reason to sneak out at dawn", "a thing about a sex dream", "a thing you'd whisper", "a thing that leaves a mark", "a thing about make-up sex", "a thing in a couple's bedroom", "a sexy accessory", "a body oil or lotion", "a thing to say after", "a wild place in Kenya to hook up", "a thing about an ex in bed", "a reason for a cold shower", "a thing done in the dark", "a thing done with the lights on", "a thing that gets you in the mood", "a sexy texting rule", "a reason to lock the door", "a thing about a hickey", "a thing to bring to a hotel in Naivasha", "a sound people make", "a thing in a spicy group chat", "a thing that's \"too much\" in bed", "a thing that's underrated in bed", "a dirty pun", "a sexy job uniform", "a thing about a lap dance", "a body part to kiss", "a thing on a sexy playlist", "a reason the neighbours complained", "a thing you'd do on a dare", "a thing about a first time", "a thing about a dry spell", "a spicy question to ask a partner", "a sexy chore", "a thing that's hot in the rain", "a thing about massage oil", "a thing you'd never admit", "a thing you'd do on a road trip", "a sexy holiday destination", "a thing that makes you blush in bed", "a wild truth", "a sexy compliment"]};
+const LETTERS='ABCDEFGHIJKLMNOPRSTUVW'.split('');
+const FUSE={short:[10,25],normal:[20,45],long:[35,70]};
+const app=document.getElementById('app'),play=document.getElementById('play'),promptEl=document.getElementById('prompt'),bomb=document.getElementById('bomb');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const saved=load('bomb-set')||{};
+const S={players:Array.isArray(load('bomb-players'))?load('bomb-players').filter(x=>typeof x==='string'):[],strikes:{},heat:0,adult:false,fuse:saved.fuse||'normal',letters:!!saved.letters,newEach:saved.newEach!==false,
+  screen:'setup',deck:[],passes:0,end:0,t0:0,tickT:0,round:0};
+const pool=()=>S.heat===2?P.wild:S.heat===1?P.spicy:P.qs;
+const keyOf=()=>'bomb-used-'+S.heat;
+
+/* ---------- audio ---------- */
+let AC=null;
+function tone(f,d,type,vol){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(vol||.07,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function explosion(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*1.2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.value=900;g.gain.value=.9;s.buffer=b;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- game ---------- */
+function freshDeck(){
+  const used=new Set(load(keyOf())||[]);let f=pool().filter(x=>!used.has(x));
+  if(f.length<10){f=pool().slice();store(keyOf(),[])}
+  return shuffle(f);
+}
+function nextPrompt(){
+  if(!S.deck.length)S.deck=freshDeck();
+  const p=S.deck.pop();const u=load(keyOf())||[];u.push(p);store(keyOf(),u);
+  const letter=S.letters?LETTERS[Math.floor(Math.random()*LETTERS.length)]:'';
+  promptEl.innerHTML=esc(p)+(letter?` starting with <b>${letter}</b>`:'');
+}
+function tickLoop(){
+  if(S.screen!=='play')return;
+  const left=S.end-Date.now();
+  if(left<=0){boom();return}
+  const frac=Math.min(1,(Date.now()-S.t0)/(S.end-S.t0));
+  const gap=Math.max(110,650-frac*560);
+  tone(frac>.8?1400:1100,.05,'square',.06);
+  bomb.classList.toggle('shake',frac>.75);
+  S.tickT=setTimeout(tickLoop,gap);
+}
+function startRound(){
+  const [a,b]=FUSE[S.fuse];S.round++;S.passes=0;
+  S.t0=Date.now();S.end=S.t0+(a+Math.random()*(b-a))*1000;
+  S.screen='play';play.className='on';document.getElementById('passes').textContent='0 passes';
+  nextPrompt();clearTimeout(S.tickT);tickLoop();
+}
+function pass(){
+  if(S.screen!=='play')return;
+  S.passes++;document.getElementById('passes').textContent=S.passes+(S.passes===1?' pass':' passes');
+  tone(660,.06,'triangle',.08);buzz(25);
+  if(S.newEach)nextPrompt();
+}
+function boom(){
+  clearTimeout(S.tickT);S.screen='boom';bomb.classList.remove('shake');
+  play.className='on boom';explosion();buzz([400,80,300]);
+  const box=document.getElementById('whonames');
+  box.innerHTML=S.players.map((n,i)=>`<button type="button" data-loser="${i}">${esc(n)}</button>`).join('');
+  document.getElementById('nobody').textContent=S.players.length?'Skip':'Next round';
+  document.querySelector('#who p').style.display=S.players.length?'':'none';
+}
+function endGame(){clearTimeout(S.tickT);S.screen='setup';play.className='';render()}
+document.getElementById('pass').addEventListener('click',pass);
+document.getElementById('stop').addEventListener('click',endGame);
+document.getElementById('nobody').addEventListener('click',()=>{if(S.screen==='boom')startRound()});
+document.getElementById('whonames').addEventListener('click',e=>{
+  const b=e.target.closest('[data-loser]');if(!b||S.screen!=='boom')return;
+  const n=S.players[+b.dataset.loser];S.strikes[n]=(S.strikes[n]||0)+1;startRound();
+});
+document.addEventListener('keydown',e=>{if(S.screen==='play'&&(e.key===' '||e.key==='Enter')){e.preventDefault();pass()}});
+
+/* ---------- setup screen ---------- */
+function render(){
+  const hot=S.heat>0,anyStrikes=Object.keys(S.strikes).length;
+  const table=S.players.map(n=>({n,s:S.strikes[n]||0})).sort((a,b)=>b.s-a.s);
+  app.innerHTML=`<h2>Name it. Pass it. Don't get blown up.</h2>
+  <p class="muted">The bomb has a hidden fuse. Whoever is holding it gets a prompt like "Name a Kenyan county". Shout an answer, tap <b>Pass</b>, and hand the phone on. The ticking speeds up. If it blows up in your hands, you take a strike.</p>
+  ${anyStrikes?`<p class="lbl">Bomb holders so far</p><div class="table">${table.map(x=>`<div><span>${esc(x.n)}</span><span class="strikes">${'✕'.repeat(Math.min(x.s,10))||'·'}</span></div>`).join('')}</div>
+  <div class="row" style="margin-bottom:18px"><button class="btn alt" id="reset" type="button">Reset strikes</button></div>`:''}
+  <p class="lbl">Players (optional, for keeping score)</p>
+  <form class="add" id="addf"><input id="nm" maxlength="20" autocomplete="off" placeholder="Name" aria-label="Player name"><button class="btn" type="submit">Add</button></form>
+  <div class="chips">${S.players.map((n,i)=>`<span class="chip">${esc(n)}<button type="button" data-del="${i}" aria-label="Remove ${esc(n)}">×</button></span>`).join('')||'<span class="muted">No names yet. You can play without them.</span>'}</div>
+  <p class="lbl">Heat level</p>
+  <div class="seg heat" role="group" aria-label="Heat level">${['Clean','Spicy 18+','Wild 18+'].map((l,i)=>`<button type="button" data-heat="${i}" aria-pressed="${S.heat===i}">${l}</button>`).join('')}</div>
+  ${hot?`<label class="tog warn"><input type="checkbox" id="adult" ${S.adult?'checked':''}><span><b>${S.heat===2?'Wild':'Spicy'} 18+.</b> Tick to confirm everyone playing is 18 or older and up for it.</span></label>`:''}
+  <p class="lbl">Fuse length</p>
+  <div class="seg" role="group" aria-label="Fuse length">${[['short','Short 10–25s'],['normal','Normal 20–45s'],['long','Long 35–70s']].map(([k,l])=>`<button type="button" data-fuse="${k}" aria-pressed="${S.fuse===k}">${l}</button>`).join('')}</div>
+  <label class="tog"><input type="checkbox" id="letters" ${S.letters?'checked':''}><span><b>Letter twist</b><br><span class="muted">Every prompt adds a letter: "a Kenyan food starting with M".</span></span></label>
+  <label class="tog"><input type="checkbox" id="neweach" ${S.newEach?'checked':''}><span><b>New prompt on every pass</b><br><span class="muted">Off = one prompt per round, everyone names something different for it.</span></span></label>
+  <div class="row"><button class="btn" id="go" ${hot&&!S.adult?'disabled':''}>Light the fuse</button></div>`;
+}
+app.addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('nm'),v=i.value.trim().slice(0,20);
+  if(v&&!S.players.includes(v)&&S.players.length<20){S.players.push(v);store('bomb-players',S.players)}render();const n=document.getElementById('nm');if(n)n.focus()});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del!==undefined){S.players.splice(+b.dataset.del,1);store('bomb-players',S.players);render();return}
+  if(b.dataset.heat!==undefined){S.heat=+b.dataset.heat;S.adult=false;S.deck=[];render();return}
+  if(b.dataset.fuse){S.fuse=b.dataset.fuse;saveSet();render();return}
+  if(b.id==='reset'){S.strikes={};render()}
+  if(b.id==='go'){tone(440,.01);S.deck=freshDeck();startRound()}
+});
+app.addEventListener('change',e=>{
+  if(e.target.id==='adult'){S.adult=e.target.checked;render()}
+  if(e.target.id==='letters'){S.letters=e.target.checked;saveSet()}
+  if(e.target.id==='neweach'){S.newEach=e.target.checked;saveSet()}
+});
+function saveSet(){store('bomb-set',{fuse:S.fuse,letters:S.letters,newEach:S.newEach})}
+render();
+}
+</script>
+</body>
+</html>

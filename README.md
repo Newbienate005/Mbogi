@@ -39,11 +39,21 @@ How it works: the host's phone runs the game. Messages pass through the free pub
 
 There are 9 categories with 938 words: Kenyan Food, Sheng & Slang, Places in Kenya, Kenyan Life: Act It, Campus Life, Kenyan Stars, Animals & Safari, Spicy 18+ and Wild 18+. Rounds last 45, 60, 90 or 120 seconds. Words don't repeat until a category runs low. On iPhone, allow "Motion & Orientation" when asked.
 
-## 3. Who's Most Likely To…? (one phone)
+## 3. Pass the Bomb (one phone)
+
+`bomb.html`: a Kenyan hot-potato game. A ticking bomb with a hidden fuse gives prompts like "Name a Kenyan county". Shout an answer, tap **Pass**, and hand the phone on. The ticking speeds up, and whoever holds it when it explodes takes a strike.
+
+- Fuse lengths: Short 10–25 s, Normal 20–45 s, Long 35–70 s
+- **Letter twist**: adds a starting letter ("a Kenyan food starting with M")
+- New prompt on every pass, or one prompt per round
+- 310 prompts: Clean (110), Spicy 18+ (100), Wild 18+ (100)
+- Optional player names to track strikes
+
+## 4. Who's Most Likely To…? (one phone)
 
 `local.html`: a pass-the-phone version for when you're all in one room. It works offline, and votes never leave the device.
 
-## 4. Google Forms games (`google-forms/`)
+## 5. Google Forms games (`google-forms/`)
 
 These are Apps Script files. Each one builds a Google Form for you automatically.
 

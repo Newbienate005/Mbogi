@@ -114,10 +114,10 @@ label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:
 </head>
 <body>
 <div class="wrap">
-  <div class="board"><h1>Mbogi party games</h1><a href="charades.html" class="chlink">Charades →</a></div>
+  <div class="board"><h1>Mbogi party games</h1><span class="row" style="gap:8px"><a href="charades.html" class="chlink">Charades</a><a href="bomb.html" class="chlink">Pass the Bomb</a></span></div>
   <div class="stripes" aria-hidden="true"></div>
   <main class="card" id="app" aria-live="polite"></main>
-  <p class="foot">Everyone plays on their own phone · Only first names and votes pass through a public game relay · <a href="charades.html">Charades</a> · <a href="local.html">One-phone version</a></p>
+  <p class="foot">Everyone plays on their own phone · Only first names and votes pass through a public game relay · <a href="charades.html">Charades</a> · <a href="bomb.html">Pass the Bomb</a> · <a href="local.html">One-phone version</a></p>
 </div>
 <script src="mqtt.min.js"></script>
 <script src="questions.js"></script>
@@ -510,7 +510,8 @@ function lobby(){
   ${isMeme()?'<p class="muted" style="margin-top:10px">Cap It! needs 3 or more. A random player becomes the judge for the whole session and does not play captions.</p>':''}
   <p class="muted" style="margin-top:10px">Start when everyone is on board. Anyone who joins late plays from the next question.</p>`
   :`<span class="modetag">${esc(mode().name)}</span>${spicyTag()}<div class="status">Waiting for the host to start…</div>`}
-  <a class="box" href="charades.html" style="display:block;margin-top:18px;color:inherit;text-decoration:none"><h3>Charades</h3><p class="muted" style="margin:0">All in one room? Phone on your forehead, tilt to play. Opens on this phone only.</p></a>`;
+  <a class="box" href="charades.html" style="display:block;margin-top:18px;color:inherit;text-decoration:none"><h3>Charades</h3><p class="muted" style="margin:0">All in one room? Phone on your forehead, tilt to play. Opens on this phone only.</p></a>
+  <a class="box" href="bomb.html" style="display:block;margin-top:12px;color:inherit;text-decoration:none"><h3>Pass the Bomb</h3><p class="muted" style="margin:0">Hot potato with a ticking fuse. One phone, passed around.</p></a>`;
 }
 function qText(){const m=mode();if(m.kind==='choice')return'';if(m.kind==='take')return'“'+esc(ST.q)+'”';if(m.kind==='rate')return esc(ST.q);return esc(ST.q)+(m.kind==='people'?'?':'.')}
 const lvl=()=>ST?(ST.heat!=null?ST.heat:(ST.spicy?1:0)):0;
@@ -608,7 +609,8 @@ function home(){
       <input class="inp code" id="jc" maxlength="4" autocomplete="off" value="${esc(ui.joinCode)}" placeholder="ABCD"><button class="btn" id="join">Join</button></div>
   </div>
   ${ui.err?`<div class="warn" style="margin-top:14px">${esc(ui.err)}</div>`:''}
-  <a class="box" href="charades.html" style="display:block;margin-top:14px;color:inherit;text-decoration:none"><h3>Charades</h3><p class="muted" style="margin:0">Phone on your forehead. Tilt down for correct, up to pass. 9 Kenyan categories, one phone.</p></a>`;
+  <a class="box" href="charades.html" style="display:block;margin-top:14px;color:inherit;text-decoration:none"><h3>Charades</h3><p class="muted" style="margin:0">Phone on your forehead. Tilt down for correct, up to pass. 9 Kenyan categories, one phone.</p></a>
+  <a class="box" href="bomb.html" style="display:block;margin-top:14px;color:inherit;text-decoration:none"><h3>Pass the Bomb</h3><p class="muted" style="margin:0">Name a Kenyan thing, pass the phone, don't be holding it when it blows. One phone.</p></a>`;
 }
 function render(){
   let h='';
