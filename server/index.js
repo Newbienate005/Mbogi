@@ -79,8 +79,30 @@ function onTakeover(ws, r, id) {
   send(ws, { t: 'takeover-ok', H: r.hoststate });
 }
 
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function freeCode() {
+  for (let i = 0; i < 1000; i++) {
+    let c = ''; for (let j = 0; j < 4; j++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+    if (!rooms.has(c)) return c;
+  }
+  return null;
+}
+
 const server = http.createServer((req, res) => {
-  if (req.url === '/' || req.url === '/health') {
+  const url = new URL(req.url, 'http://x');
+  if (url.pathname === '/newroom') {
+    /* Reserve a code nobody is using, owned by the host who asked for it. */
+    const id = url.searchParams.get('id') || '';
+    res.setHeader('access-control-allow-origin', '*');
+    res.setHeader('cache-control', 'no-store');
+    if (!id || id.length > 40) { res.writeHead(400, { 'content-type': 'application/json' }); return res.end('{"error":"bad id"}'); }
+    const code = freeCode();
+    if (!code) { res.writeHead(503, { 'content-type': 'application/json' }); return res.end('{"error":"no free codes"}'); }
+    const r = room(code); r.hostId = id;
+    res.writeHead(200, { 'content-type': 'application/json' });
+    return res.end(JSON.stringify({ code }));
+  }
+  if (url.pathname === '/' || url.pathname === '/health') {
     res.writeHead(200, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' });
     return res.end(`Mbogi game server is up. Rooms: ${rooms.size}\n`);
   }

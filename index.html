@@ -356,6 +356,25 @@ function adoptHost(m){
 function handOver(to){if(!H||!H.players.some(p=>p.id===to))return;H.hostId=to;hostPublish();try{localStorage.removeItem('mbogi-host-'+H.code)}catch(e){}H=null;clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer);render()}
 setInterval(()=>{if(H&&linkUp())pub('ping',{t:Date.now()},{qos:0});
   const el=document.getElementById('hostgone');const gone=ST&&!H&&lastPing&&Date.now()-lastPing>35000;if(el)el.hidden=!gone;else if(gone)render()},10000);
+async function reserveCode(){
+  if(!SERVER)return genCode();
+  const httpBase=SERVER.replace(/^ws/,'http').replace(/\/+$/,'');
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+      const r=await fetch(httpBase+'/newroom?id='+encodeURIComponent(ME.id),{signal:ctl.signal,cache:'no-store'});clearTimeout(t);
+      if(r.ok){const d=await r.json();if(/^[A-Z0-9]{4}$/.test(d.code||''))return d.code}
+    }catch(e){}
+    ui.err='Waking up the game server… this can take a few seconds.';render();
+  }
+  return null;
+}
+async function createRoom(){
+  if(ui.creating)return;ui.creating=true;ui.screen='connecting';ROOM='';ui.err='';render();
+  const code=await reserveCode();ui.creating=false;
+  if(!code){ui.screen='home';ui.err='Could not reach the game server. Check your data and try again.';render();return}
+  H={code,hostId:ME.id,mode:'likely',players:[{id:ME.id,name:ME.name}],qs:[],qi:-1,phase:'lobby',votes:[],count:15};saveH();connect(code);
+}
 function leave(){
   if(client){try{client.end(true)}catch(e){}}client=null;clearTimeout(wsTimer);if(ws){try{ws.onclose=null;ws.close()}catch(e){}}ws=null;ST=null;H=null;ROOM='';SHARED=null;HS=null;lastPing=0;setNet(false);if(window.mbogiAwake)mbogiAwake(false);
   try{history.replaceState(null,'',location.pathname)}catch(e){location.hash=''}
@@ -367,6 +386,7 @@ function onMsg(k,m){
   if(k==='hoststate'){HS=m;if(!H&&m.hostId===ME.id)adoptHost(m);return}
   if(k==='state'){
     lastPing=Date.now();
+    if(!SERVER&&H&&m.hostId&&m.hostId!==ME.id&&H.qi===-1&&H.players.length<=1&&ST===null){try{localStorage.removeItem('mbogi-host-'+H.code)}catch(e){}H.code=genCode();saveH();connect(H.code);return}
     if(H&&m.hostId&&m.hostId!==ME.id){H=null;clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer)}
     ST=m;ui.screen='game';ui.slow=false;if(window.mbogiAwake)mbogiAwake(true);cue();
     if(!Array.isArray(ST.players))ST.players=[];
@@ -996,7 +1016,7 @@ function render(){
   if(keepName)ME.name=keepName.value;if(keepCode)ui.joinCode=keepCode.value;
   if(SHARED)h=awardsBlock(SHARED,false);
   else if(ui.screen==='home')h=home();
-  else if(ui.screen==='connecting'||!ST)h=`<h2>Joining room ${esc(ROOM)}…</h2>${ui.err?`<div class="warn">${esc(ui.err)}</div>`:'<p class="muted">Connecting to the game.</p>'}${ui.slow?'<p>Still nothing? Check the room code, or ask the host to keep their game open.</p>':''}<button class="link" id="leave">Back</button>`;
+  else if(ui.screen==='connecting'||!ST)h=`<h2>${ROOM?'Joining room '+esc(ROOM)+'…':'Creating your room…'}</h2>${ui.err?`<div class="warn">${esc(ui.err)}</div>`:'<p class="muted">Connecting to the game.</p>'}${ui.slow?'<p>Still nothing? Check the room code, or ask the host to keep their game open.</p>':''}<button class="link" id="leave">Back</button>`;
   else{
     const v=ST.phase==='question'?question():ST.phase==='judging'?memeJudging():ST.phase==='vote'?moleVoteView():ST.phase==='guess'?moleGuessView():ST.phase==='results'?results():ST.phase==='awards'&&ST.awards?awardsBlock(ST.awards,true):lobby();
     const first=ST.phase==='question'&&ST.qi===0&&RULES[ST.mode]?`<p class="rule"><b>${esc(mode().name)}:</b> ${esc(RULES[ST.mode])}</p>`:'';
@@ -1039,7 +1059,7 @@ app.addEventListener('click',e=>{
   if(b.dataset.kick!==undefined&&isHost()&&ui.kickArm!==b.dataset.kick){ui.kickArm=b.dataset.kick;render();setTimeout(()=>{if(ui.kickArm===b.dataset.kick){ui.kickArm='';render()}},3000);return}
   if(b.dataset.kick!==undefined&&isHost()){ui.kickArm='';H.players=H.players.filter(p=>p.id!==b.dataset.kick);if(H.hands)delete H.hands[b.dataset.kick];hostPublish();return}
   switch(b.id){
-    case'host':if(!needName())return;{const code=genCode();H={code,hostId:ME.id,mode:'likely',players:[{id:ME.id,name:ME.name}],qs:[],qi:-1,phase:'lobby',votes:[],count:15};saveH();connect(code)}break;
+    case'host':if(!needName())return;createRoom();break;
     case'join':{if(!needName())return;const c=((document.getElementById('jc')||{}).value||'').trim().toUpperCase();
       if(!/^[A-Z0-9]{4}$/.test(c)){ui.err='Room codes are 4 letters or numbers.';render();return}
       const saved=load('mbogi-host-'+c);H=saved&&saved.hostId===ME.id?saved:null;if(H&&!H.mode)H.mode='likely';connect(c)}break;
