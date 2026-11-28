@@ -90,7 +90,7 @@ function awards(){
   }
   if(m.kind==='meme'){
     const wins={};P.forEach(p=>wins[p.id]=[]);(H.picks||[]).forEach((w,i)=>{if(w&&wins[w])wins[w].push(H.votes[i][w])});
-    const list=P.filter(p=>p.id!==H.sessionJudge).map(p=>({n:p.name,s:H.scores[p.id]||0,w:wins[p.id]})).sort((a,b)=>b.s-a.s);
+    const list=P.map(p=>({n:p.name,s:H.scores[p.id]||0,w:wins[p.id]})).sort((a,b)=>b.s-a.s);
     return{mode:mname,label:'Cap Lord',sub:(list[0]?plural(list[0].s,'round')+' won':'')+(pname(H.sessionJudge)?' · Judged by '+pname(H.sessionJudge):''),
       list:list.map((x,i)=>({n:x.n,line:plural(x.s,'point'),detail:x.w.length?'Won with: '+x.w.slice(0,3).join(' · '):(i===list.length-1&&list.length>1?'Needs more data bundles':'')}))};
   }
@@ -134,6 +134,21 @@ function draw(n){
   return pool.slice(0,n);
 }
 function dealRound(){H.hands={};H.players.forEach(p=>{if(p.id!==H.sessionJudge)H.hands[p.id]=draw(HAND)})}
+function changeJudge(to){
+  if(!isMeme()||!['question','results'].includes(H.phase))return false;
+  const others=H.players.filter(p=>p.id!==H.sessionJudge);
+  if(to==='random'){if(!others.length)return false;to=others[Math.floor(Math.random()*others.length)].id}
+  if(to===H.sessionJudge||!H.players.some(p=>p.id===to))return false;
+  const old=H.sessionJudge,v=H.votes[H.qi]||{};
+  H.sessionJudge=to;H.judges[H.qi]=to;
+  if(H.hands){delete H.hands[to];if(old&&H.players.some(p=>p.id===old))H.hands[old]=draw(HAND)}
+  if(H.phase==='question'){
+    delete v[to];   // the new judge's caption goes back; they judge this round instead
+    const others2=H.players.filter(p=>p.id!==to);
+    if(others2.length&&others2.every(p=>v[p.id]))toJudging();
+  }
+  return true;
+}
 function setJudge(){
   const P=H.players;if(!P.length){H.judges[H.qi]=null;return}
   if(!H.sessionJudge||!P.some(p=>p.id===H.sessionJudge)){H.sessionJudge=P[Math.floor(Math.random()*P.length)].id;if(H.hands)delete H.hands[H.sessionJudge]}
@@ -153,7 +168,7 @@ function autoNext(){
 }
 function memeTally(i){
   const v=H.votes[i]||{},w=H.picks[i];
-  const scores=H.players.filter(p=>p.id!==H.sessionJudge).map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s);
+  const scores=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s);
   return{win:w?{n:pname(w)||'Someone',cap:v[w]}:null,judge:pname(H.judges[i])||'',subs:(H.order[i]||[]).filter(id=>id!==w).map(id=>({n:pname(id)||'Someone',cap:v[id]})),scores};
 }
 const isTrivia=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='trivia';
@@ -313,7 +328,9 @@ function message(k,m){
 }
 const COUNTS_MOLE=[3,5,8,10];
 function cmd(from,c,a){
-  if(!H||from!==H.hostId)return false;
+  if(!H)return false;
+  if(c==='judge'&&isMeme()&&(from===H.sessionJudge||from===H.hostId)){if(changeJudge(a))hostPublish();return true}
+  if(from!==H.hostId)return false;
   switch(c){
     case 'mode': if(MODES[a]){H.mode=a;if(isMole()&&!COUNTS_MOLE.includes(H.count))H.count=5;if(!isMole()&&[3,5,8].includes(H.count))H.count=15}break;
     case 'heat': if([0,1,2].includes(+a)){H.heat=+a;delete H.spicy}break;

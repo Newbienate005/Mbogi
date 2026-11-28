@@ -544,6 +544,13 @@ function lobby(){
 function qText(){const m=mode();if(m.kind==='choice')return'';if(m.kind==='take')return'“'+esc(ST.q)+'”';if(m.kind==='rate')return esc(ST.q);return esc(ST.q)+(m.kind==='people'?'?':'.')}
 const lvl=()=>ST?(ST.heat!=null?ST.heat:(ST.spicy?1:0)):0;
 const spicyTag=()=>lvl()?' <span class="modetag hot">'+(lvl()===2?'Wild 18+':'Spicy 18+')+'</span>':'';
+function judgeSwap(){
+  const can=ST.judge===ME.id||isHost();if(!can)return'';
+  if(!ui.judgeOpen)return `<div class="row" style="margin-top:12px"><button type="button" class="btn alt" id="judgeopen">${ST.judge===ME.id?'Hand over judging':'Change judge'}</button></div>`;
+  return `<div class="switch" style="margin-top:12px"><p class="lbl">Who judges from now on?</p><p class="muted small">They swap places with ${ST.judge===ME.id?'you':esc((ST.players.find(p=>p.id===ST.judge)||{}).name||'the judge')}. If they already played a caption this round, it goes back and they judge instead.</p>
+  <div class="chips">${ST.players.filter(p=>p.id!==ST.judge).map(p=>`<button type="button" class="chip pick" data-judge="${esc(p.id)}">${dot(p.id)}${esc(p.name)}</button>`).join('')}<button type="button" class="chip pick" data-judge="random">Random</button></div>
+  <button type="button" class="link" id="judgeclose">Cancel</button></div>`;
+}
 function memeQuestion(){
   const judge=ST.judge,isJ=judge===ME.id,jn=(ST.players.find(p=>p.id===judge)||{}).name||'the judge';
   const intro=ST.qi===0?`<span class="crown" style="margin-top:6px">Judge for this session: ${esc(jn)}</span>`:'';
@@ -551,9 +558,10 @@ function memeQuestion(){
   return `<div class="meta"><span>Cap It!${lvl()?(lvl()===2?' (Wild)':' (Spicy)'):''} · Round ${ST.qi+1} of ${ST.total}</span><span>${got}/${need} captions in</span></div>
   <div class="prog"><i style="width:${(ST.qi/ST.total)*100}%"></i></div>
   ${intro}<div class="memecard"><span>Situation</span>${esc(ST.q)}</div>
-  ${isJ?`<div class="status"><b>You're the judge for this whole session.</b> Read the situation out loud, then pick the funniest caption every round.</div>`
+  ${isJ?`<div class="status"><b>You're the judge.</b> Read the situation out loud, then pick the funniest caption every round, until you hand judging over.</div>`
   :done?`<div class="status">Caption in. Waiting for the rest. <b>${esc(jn)}</b> is the judge.</div>`
   :`<p class="muted" style="margin:14px 0 8px">Pick the caption that fits best. <b>${esc(jn)}</b> is the judge.</p><div class="hand">${hand.map(c=>`<button type="button" data-vote="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
+  ${judgeSwap()}
   ${isHost()?`<div class="row" style="margin-top:14px"><button class="btn alt" id="reveal">Judge now</button><span class="muted">Skips anyone still choosing.</span></div>`:''}`;
 }
 function memeJudging(){
@@ -775,6 +783,7 @@ app.addEventListener('click',e=>{
   if(b.dataset.vote!==undefined){sendVote(b.dataset.vote);return}
   if(b.dataset.pick!==undefined){sendPick(+b.dataset.pick);return}
   if(b.dataset.rateq){rateQuestion(b.dataset.rateq);return}
+  if(b.dataset.judge){ui.judgeOpen=false;sendCmd('judge',b.dataset.judge);return}
   if(b.dataset.ans!==undefined){if(myVotes['t'+ST.qi]!=null)return;myVotes['t'+ST.qi]=+b.dataset.ans;pub('vote',{id:ME.id,qi:ST.qi,target:+b.dataset.ans});render();return}
   if(b.dataset.dur&&isHost()){sendCmd('dur',+b.dataset.dur);return}
   if(b.dataset.molevote!==undefined){myVotes['m'+ST.qi]=b.dataset.molevote;pub('vote',{id:ME.id,qi:ST.qi,target:b.dataset.molevote});render();return}
@@ -796,6 +805,8 @@ app.addEventListener('click',e=>{
     case'shareimg':{const a=curAwards();if(a&&!ui.sharing)shareImage(a)}break;
     case'start':if(isHost())sendCmd('start');break;
     case'override':if(isHost())sendCmd('override');break;
+    case'judgeopen':ui.judgeOpen=true;render();break;
+    case'judgeclose':ui.judgeOpen=false;render();break;
     case'customsave':if(isHost()){const t=(document.getElementById('customtext')||{}).value||'',only=!!(document.getElementById('customonly')||{}).checked;
       const all=loadCustom();all[ST.mode]={text:t,only};store('mbogi-custom',all);sendCmd('custom',{mode:ST.mode,lines:t.split('\n'),only});
       ui.customSaved=true;render();setTimeout(()=>{ui.customSaved=false;render()},1800)}break;
