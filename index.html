@@ -97,6 +97,8 @@ details.picker[open]>summary em{visibility:hidden}
 details.picker .modes{padding:0 12px 12px;margin:0}
 details.picker.sub>*:not(summary){padding:0 14px}
 details.picker.sub .chips{padding-bottom:12px}
+.switch{border:3px solid var(--pink);border-radius:14px;padding:14px;margin:0 0 16px;background:var(--card)}
+.switch .modes{margin:0}.switch .modes button:disabled{opacity:.45;cursor:not-allowed}
 .rule{background:var(--chip);border-left:5px solid var(--pink);border-radius:8px;padding:10px 12px;margin:0 0 14px;font-weight:500}
 label.tog.plain{border-color:var(--line)}
 .dock{position:sticky;bottom:max(env(safe-area-inset-bottom),10px);margin:18px -6px 0;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:5}
@@ -294,7 +296,7 @@ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 let ME=load('mbogi-me');if(!ME||typeof ME.id!=='string')ME={id:rid(12),name:''};
 let client=null,ROOM='',ST=null,H=null,lastJoin=0,myVotes={},slowTimer=0,SHARED=null,HS=null,lastPing=0,pingT=0,prevKey='';
-const ui={screen:'home',err:'',slow:false,joinCode:hashCode(),copied:'',sharing:false,picker:false,leaveArm:0,kickArm:'',online:false,qr:true};
+const ui={screen:'home',err:'',slow:false,joinCode:hashCode(),copied:'',sharing:false,picker:false,leaveArm:0,kickArm:'',switchOpen:false,online:false,qr:true};
 
 /* ---------- networking ---------- */
 const SERVER=String(window.MBOGI_SERVER||'').trim();
@@ -619,6 +621,15 @@ function molePublic(s){
 const qkey=q=>Array.isArray(q)?q.join('|'):String(q);
 function poolNow(){const md=MODES[H.mode];return (heat()===2&&md.wild)||(heat()===1&&md.spicy)||md.qs}
 function freshLeft(){const used=load('mbogi-used')||{},seen=new Set(used[H.mode+':'+heat()]||[]);return poolNow().filter(q=>!seen.has(qkey(q))).length}
+function hostSwitch(k){
+  if(k!=='lobby'&&!MODES[k])return;
+  clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer);
+  if(k==='lobby'){H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];ui.switchOpen=false;hostPublish();return}
+  H.mode=k;
+  if(isMole()&&![3,5,8,10].includes(H.count))H.count=5;
+  if(!isMole()&&[3,5,8].includes(H.count))H.count=15;
+  ui.switchOpen=false;hostStart();
+}
 function hostStart(){
   const pool=poolNow(),n=H.count==='all'?pool.length:Math.min(H.count,pool.length);
   const used=load('mbogi-used')||{},pk=H.mode+':'+heat();let seen=new Set(Array.isArray(used[pk])?used[pk]:[]);
@@ -972,11 +983,17 @@ function render(){
   else if(ui.screen==='connecting'||!ST)h=`<h2>Joining room ${esc(ROOM)}…</h2>${ui.err?`<div class="warn">${esc(ui.err)}</div>`:'<p class="muted">Connecting to the game.</p>'}${ui.slow?'<p>Still nothing? Check the room code, or ask the host to keep their game open.</p>':''}<button class="link" id="leave">Back</button>`;
   else{
     const v=ST.phase==='question'?question():ST.phase==='judging'?memeJudging():ST.phase==='vote'?moleVoteView():ST.phase==='guess'?moleGuessView():ST.phase==='results'?results():ST.phase==='awards'&&ST.awards?awardsBlock(ST.awards,true):lobby();
-    const first=ST.phase==='question'&&ST.qi===0&&RULES[ST.mode]?`<p class="rule">${esc(RULES[ST.mode])}</p>`:'';
+    const first=ST.phase==='question'&&ST.qi===0&&RULES[ST.mode]?`<p class="rule"><b>${esc(mode().name)}:</b> ${esc(RULES[ST.mode])}</p>`:'';
     const gone=!H&&lastPing&&Date.now()-lastPing>35000;
     const banner=`<div class="warn" id="hostgone" ${gone?'':'hidden'}>The host seems to be offline. <button class="btn alt" id="takeover" style="margin-left:6px;min-height:40px;background:#fff;color:#15120a">Take over hosting</button></div>`;
     const armed=Date.now()-ui.leaveArm<3000;
-    h=(ui.err?`<div class="warn">${esc(ui.err)}</div>`:'')+banner+first+v+(['question','vote','judging','guess'].includes(ST.phase)?pendingBar():'')+`<div class="row" style="margin-top:10px"><button class="link" id="leave">${armed?'Tap again to leave':'Leave room'}</button></div>`;
+    const canSwitch=isHost()&&ST.phase!=='lobby';
+    const sw=canSwitch&&ui.switchOpen?`<div class="switch"><p class="lbl">Bored? Switch to another game</p>
+      <p class="muted small">Everyone stays in the room. Scores for this game are dropped.</p>
+      <div class="modes">${Object.entries(MODES).filter(([k])=>k!==ST.mode||ST.phase==='awards').map(([k,x])=>{const need=(k==='meme'||k==='mole')?3:2;const off=ST.players.length<need;
+        return `<button type="button" data-switch="${k}" ${off?'disabled':''}><b>${esc(x.name)}</b><span>${off?'Needs 3 or more players':esc(x.blurb)}</span></button>`}).join('')}</div>
+      <div class="row" style="margin-top:12px"><button class="btn alt" data-switch="lobby">Back to lobby</button><button class="link" id="switchclose">Cancel</button></div></div>`:'';
+    h=(ui.err?`<div class="warn">${esc(ui.err)}</div>`:'')+banner+sw+first+v+(['question','vote','judging','guess'].includes(ST.phase)?pendingBar():'')+`<div class="row" style="margin-top:10px;justify-content:space-between">${canSwitch?`<button class="btn alt" id="switchopen">${ui.switchOpen?'Close':'Switch game'}</button>`:''}<button class="link" id="leave">${armed?'Tap again to leave':'Leave room'}</button></div>`;
   }
   app.innerHTML=h;
   for(const id in keep){const el=document.getElementById(id);if(el){el.value=keep[id].v;if(keep[id].f)el.focus({preventScroll:true})}}
@@ -1001,6 +1018,7 @@ app.addEventListener('click',e=>{
   if(b.dataset.mode&&isHost()&&MODES[b.dataset.mode]){ui.picker=false;H.mode=b.dataset.mode;if(isMole()&&![3,5,8,10].includes(H.count))H.count=5;if(!isMole()&&[3,5,8].includes(H.count))H.count=15;hostPublish();return}
   if(b.dataset.heat!==undefined&&isHost()){H.heat=+b.dataset.heat;delete H.spicy;hostPublish();return}
   if(b.dataset.count&&isHost()){H.count=b.dataset.count==='all'?'all':+b.dataset.count;saveH();render();return}
+  if(b.dataset.switch!==undefined&&isHost()){hostSwitch(b.dataset.switch);window.scrollTo(0,0);return}
   if(b.dataset.handover!==undefined&&isHost()){handOver(b.dataset.handover);return}
   if(b.dataset.kick!==undefined&&isHost()&&ui.kickArm!==b.dataset.kick){ui.kickArm=b.dataset.kick;render();setTimeout(()=>{if(ui.kickArm===b.dataset.kick){ui.kickArm='';render()}},3000);return}
   if(b.dataset.kick!==undefined&&isHost()){ui.kickArm='';H.players=H.players.filter(p=>p.id!==b.dataset.kick);if(H.hands)delete H.hands[b.dataset.kick];hostPublish();return}
@@ -1018,6 +1036,8 @@ app.addEventListener('click',e=>{
     case'reveal':if(isHost()){if(isTrivia()){if(H.phase==='question')triviaReveal()}else if(isMole()){if(H.phase==='question')moleAfterClues()}else if(isMeme())toJudging();else H.phase='results';hostPublish()}break;
     case'next':if(isHost())hostNext();break;
     case'again':if(isHost()){H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];hostPublish()}break;
+    case'switchopen':ui.switchOpen=!ui.switchOpen;render();if(ui.switchOpen)window.scrollTo(0,0);break;
+    case'switchclose':ui.switchOpen=false;render();break;
     case'leave':if(ST&&Date.now()-ui.leaveArm>3000){ui.leaveArm=Date.now();render();setTimeout(render,3100)}else{ui.leaveArm=0;leave()}break;
     case'takeover':if(SERVER){if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'takeover'}))}else if(HS&&!H){adoptHost(HS)}else if(!HS){ui.err='Could not find the game to take over. Ask the host to reopen the page.';render()}break;
     case'install':if(window.mbogiInstall)mbogiInstall().then(render);break;

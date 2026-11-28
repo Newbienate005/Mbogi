@@ -24,6 +24,7 @@ Leave `MBOGI_SERVER` empty to go back to the free public relay. On Railway's Fre
 - **Install it**: open the site in Chrome on Android and tap **Install the Mbogi app** on the home screen, or tap Share → **Add to Home Screen** on iPhone. It gets an icon and opens full screen. Charades and Pass the Bomb then work fully offline.
 - **Joining**: friends scan the QR code in the lobby, tap the WhatsApp link, or type the 4-letter code.
 - **Screen stays on** during games, so the host's phone doesn't lock and freeze everyone.
+- **Bored mid-game?** The host taps **Switch game** at the bottom of any screen and picks another mode. Everyone stays in the room and the new game starts straight away. **Back to lobby** is there too.
 - **Host left?** The host can hand over hosting in the lobby. If the host goes quiet for about 35 seconds, everyone else sees a **Take over hosting** button, and the game carries on from where it stopped.
 - The green or red dot in the header shows whether your phone is connected.
 - After an update, close and reopen the app to get the newest version. Developers: bump `VERSION` in `sw.js` when files change.
