@@ -169,8 +169,9 @@ label.tog.plain{border-color:var(--line)}
   <div class="board"><h1>Mbogi party games</h1><span class="net" id="net" hidden><i></i><b id="nettxt">Online</b></span></div>
   <div class="stripes" aria-hidden="true"></div>
   <main class="card" id="app" aria-live="polite"></main>
-  <p class="foot">Everyone plays on their own phone · Only first names and votes pass through a public game relay · <a href="charades.html">Charades</a> · <a href="bomb.html">Pass the Bomb</a> · <a href="local.html">One-phone version</a></p>
+  <p class="foot">Everyone plays on their own phone · <span id="relaynote">Only first names and votes pass through a public game relay</span> · <a href="charades.html">Charades</a> · <a href="bomb.html">Pass the Bomb</a> · <a href="local.html">One-phone version</a></p>
 </div>
+<script src="config.js"></script>
 <script src="pwa.js"></script>
 <script src="mqtt.min.js"></script>
 <script src="qrcode.js"></script>
@@ -296,7 +297,28 @@ let client=null,ROOM='',ST=null,H=null,lastJoin=0,myVotes={},slowTimer=0,SHARED=
 const ui={screen:'home',err:'',slow:false,joinCode:hashCode(),copied:'',sharing:false,picker:false,leaveArm:0,kickArm:'',online:false,qr:true};
 
 /* ---------- networking ---------- */
-function pub(k,m,opt){if(client&&client.connected)client.publish(PRE+ROOM+'/'+k,JSON.stringify(m),opt||{qos:1})}
+const SERVER=String(window.MBOGI_SERVER||'').trim();
+let ws=null,wsRetry=0,wsTimer=0;
+function pub(k,m,opt){
+  if(SERVER){if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'pub',k,m}));return}
+  if(client&&client.connected)client.publish(PRE+ROOM+'/'+k,JSON.stringify(m),opt||{qos:1});
+}
+const linkUp=()=>SERVER?!!(ws&&ws.readyState===1):!!(client&&client.connected);
+function afterLinkUp(){ui.err='';setNet(true);setTimeout(()=>{if(H&&(!ST||ST.hostId===ME.id))hostPublish()},1500);sendJoin();render()}
+function wsConnect(code){
+  clearTimeout(wsTimer);if(ws){try{ws.onclose=null;ws.close()}catch(e){}}
+  let sock;try{sock=new WebSocket(SERVER)}catch(e){ui.err='Cannot reach the game server.';render();return}
+  ws=sock;
+  sock.onopen=()=>{wsRetry=0;sock.send(JSON.stringify({t:'hello',room:code,id:ME.id}))};
+  sock.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}
+    if(d.t==='hello-ok'){afterLinkUp();return}
+    if(d.t==='msg'){onMsg(d.k,d.m);return}
+    if(d.t==='takeover-ok'&&d.H){adoptHost(d.H);return}
+    if(d.t==='takeover-no'){ui.err=d.reason||'Could not take over.';render()}};
+  sock.onclose=()=>{if(ws!==sock||ROOM!==code)return;setNet(false);wsRetry++;
+    ui.err=wsRetry<=2&&!ST?'Waking up the game server… this can take a few seconds.':'Connection lost. Reconnecting…';render();
+    wsTimer=setTimeout(()=>{if(ROOM===code)wsConnect(code)},Math.min(8000,800*wsRetry))};
+}
 function sendJoin(){lastJoin=Date.now();pub('join',{id:ME.id,name:ME.name})}
 function sendGuess(g){if(!ST)return;pub('guess',{id:ME.id,qi:ST.qi,guess:g})}
 function sendPick(idx){if(!ST)return;pub('pick',{id:ME.id,qi:ST.qi,idx})}
@@ -304,15 +326,16 @@ function sendVote(target){if(!ST)return;myVotes[ST.qi]=target;pub('vote',{id:ME.
 function connect(code){
   ROOM=code;ST=null;myVotes={};ui.screen='connecting';ui.err='';ui.slow=false;render();
   if(client){try{client.end(true)}catch(e){}}
-  if(typeof mqtt==='undefined'){ui.err='The game engine did not load. Refresh the page.';render();return}
   try{history.replaceState(null,'',location.pathname+'#'+code)}catch(e){location.hash=code}
+  clearTimeout(slowTimer);slowTimer=setTimeout(()=>{if(!ST){ui.slow=true;render()}},SERVER?15000:8000);
+  if(SERVER){wsConnect(code);return}
+  if(typeof mqtt==='undefined'){ui.err='The game engine did not load. Refresh the page.';render();return}
   client=mqtt.connect(BROKER,{clientId:'mb_'+ME.id+'_'+rid(4),clean:true,connectTimeout:10000,reconnectPeriod:3000,keepalive:30});
-  client.on('connect',()=>{ui.err='';setNet(true);client.subscribe(PRE+code+'/#',{qos:1},()=>{setTimeout(()=>{if(H&&(!ST||ST.hostId===ME.id))hostPublish()},1500);sendJoin()});render()});
+  client.on('connect',()=>{client.subscribe(PRE+code+'/#',{qos:1},afterLinkUp)});
   client.on('close',()=>setNet(false));
   client.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}onMsg(t.slice((PRE+code+'/').length),m)});
   client.on('offline',()=>{setNet(false);ui.err='Connection lost. Reconnecting…';render()});
   client.on('error',()=>{ui.err='Cannot reach the game server. Check your data or WiFi.';render()});
-  clearTimeout(slowTimer);slowTimer=setTimeout(()=>{if(!ST){ui.slow=true;render()}},8000);
 }
 function setNet(on){ui.online=on;const n=document.getElementById('net');if(!n)return;n.hidden=!ROOM;n.classList.toggle('off',!on);document.getElementById('nettxt').textContent=on?'Online':'Offline'}
 function adoptHost(m){
@@ -323,10 +346,10 @@ function adoptHost(m){
   if(isTrivia()&&H.phase==='results'){const qi=H.qi;trivAuto=setTimeout(()=>{if(H&&H.phase==='results'&&H.qi===qi)hostNext()},6000)}
 }
 function handOver(to){if(!H||!H.players.some(p=>p.id===to))return;H.hostId=to;hostPublish();try{localStorage.removeItem('mbogi-host-'+H.code)}catch(e){}H=null;clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer);render()}
-setInterval(()=>{if(H&&client&&client.connected)pub('ping',{t:Date.now()},{qos:0});
+setInterval(()=>{if(H&&linkUp())pub('ping',{t:Date.now()},{qos:0});
   const el=document.getElementById('hostgone');const gone=ST&&!H&&lastPing&&Date.now()-lastPing>35000;if(el)el.hidden=!gone;else if(gone)render()},10000);
 function leave(){
-  if(client){try{client.end(true)}catch(e){}}client=null;ST=null;H=null;ROOM='';SHARED=null;HS=null;lastPing=0;setNet(false);if(window.mbogiAwake)mbogiAwake(false);
+  if(client){try{client.end(true)}catch(e){}}client=null;clearTimeout(wsTimer);if(ws){try{ws.onclose=null;ws.close()}catch(e){}}ws=null;ST=null;H=null;ROOM='';SHARED=null;HS=null;lastPing=0;setNet(false);if(window.mbogiAwake)mbogiAwake(false);
   try{history.replaceState(null,'',location.pathname)}catch(e){location.hash=''}
   ui.screen='home';ui.joinCode='';render();
 }
@@ -349,6 +372,7 @@ function onMsg(k,m){
   if(H&&k==='guess')moleGuess(m);
 }
 
+{const n=document.getElementById('relaynote');if(n&&SERVER)n.textContent='Runs on the Mbogi game server'}
 /* ---------- sound + buzz ---------- */
 let AC=null;
 function tone(f,d,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v||.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
@@ -995,7 +1019,7 @@ app.addEventListener('click',e=>{
     case'next':if(isHost())hostNext();break;
     case'again':if(isHost()){H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];hostPublish()}break;
     case'leave':if(ST&&Date.now()-ui.leaveArm>3000){ui.leaveArm=Date.now();render();setTimeout(render,3100)}else{ui.leaveArm=0;leave()}break;
-    case'takeover':if(HS&&!H){adoptHost(HS)}else if(!HS){ui.err='Could not find the game to take over. Ask the host to reopen the page.';render()}break;
+    case'takeover':if(SERVER){if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'takeover'}))}else if(HS&&!H){adoptHost(HS)}else if(!HS){ui.err='Could not find the game to take over. Ask the host to reopen the page.';render()}break;
     case'install':if(window.mbogiInstall)mbogiInstall().then(render);break;
   }
 });

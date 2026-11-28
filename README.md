@@ -2,6 +2,23 @@
 
 Party games for the mbogi: Kenyan campus edition.
 
+## Own game server (Railway)
+
+`server/index.js` is a small WebSocket server. When it's switched on, it replaces the public relay:
+
+- The Mole never receives the secret word, and other players never learn who the Mole is.
+- In Cap It!, each player only receives their own hand.
+- Answers go to the host only, and anyone who isn't in the game sees nothing secret.
+- Only the host can change the game. Handover and takeover still work.
+
+**Deploy on Railway**
+1. On railway.com, create a **New Project → Deploy from GitHub repo → Newbienate005/Mbogi**. Railway finds `package.json` and runs `npm start`.
+2. Open the service, go to **Settings → Networking → Generate Domain**, and copy the domain (e.g. `mbogi-production.up.railway.app`).
+3. Check that `https://<domain>/health` says "Mbogi game server is up".
+4. In `config.js`, set `window.MBOGI_SERVER = 'wss://<domain>';`, then commit. GitHub Pages redeploys the site.
+
+Leave `MBOGI_SERVER` empty to go back to the free public relay. On Railway's Free plan the server sleeps when idle, so the first person into a room waits a few seconds while it wakes up.
+
 ## Using the app
 
 - **Install it**: open the site in Chrome on Android and tap **Install the Mbogi app** on the home screen, or tap Share → **Add to Home Screen** on iPhone. It gets an icon and opens full screen. Charades and Pass the Bomb then work fully offline.
