@@ -185,110 +185,15 @@ label.tog.plain{border-color:var(--line)}
 <script src="qrcode.js"></script>
 <script src="questions.js"></script>
 <script src="meme.js"></script>
+<script src="modes.js"></script>
+<script src="engine.js"></script>
 <script>
 {
 const BROKER='wss://broker.emqx.io:8084/mqtt';
 const PRE='mbogi-ke-v1/';
 const SITE='newbienate005.github.io/Mbogi';
 
-const MODES={
-likely:{name:'Most Likely To',kind:'people',blurb:'Vote which friend fits each line.',lead:'Who is most likely to…',qs:[
-'get a supp and still act like nothing happened','finish their whole HELB in one week','sleep through a CAT',
-'become class rep and then disappear','create the group-assignment WhatsApp group and do nothing','graduate with First Class Honours',
-'still be in campus in 2032','become a millionaire first','borrow 200 bob and never pay back','start a new side hustle every month',
-'be on Fuliza by the 10th','be in a situationship right now','get married first','leave you on "seen"','go viral on TikTok',
-'cry at a wedding','fight a matatu tout over 20 bob change','survive alone in Tsavo','say "niko njiani" while still in bed',
-'become a pastor or a politician','move abroad and come back with an accent','finish a whole kilo of nyama choma alone',
-'forget their own birthday party','argue with the lecturer and win','be late to their own wedding','hijack the aux and play gengetone all night'],
-spicy:['have a secret situationship inside this group','send a risky text after 2 a.m.','get caught sneaking someone into the hostel',
-'lie about their body count','hook up at a campus party and pretend it never happened','still be texting their ex',
-'have the most dangerous search history','show up to a family function with a hickey','date two people from the same class',
-'kiss someone at a wedding','leave the club with someone they just met','catch feelings for a friend\'s ex',
-'flirt their way out of a fine','get walked in on','have a hidden folder on their phone','be the loudest neighbour at night',
-'fall for someone on a dating app in one day','marry their situationship'],
-wild:['have had sex in a public place','have a secret OnlyFans','have done it in the hostel with a roommate asleep','be the wildest in bed',
-'have a threesome first','send nudes to the wrong person','have done it in a car','be into a kink they would never admit',
-'hook up with someone in this group','have a friends-with-benefits right now','get caught in the act','have the highest body count',
-'fake it just to finish','have a booty call on speed dial','sleep with an ex "one last time"','join the mile-high club',
-'own a drawer full of toys','have a sex playlist ready']},
-wyr:{name:'Would You Rather',kind:'choice',blurb:'Pick a side. See who agrees.',lead:'Would you rather…',qs:[
-['Live in Nairobi with no car','Live in Diani with no WiFi'],['Eat only ugali for a month','Eat only chapati for a month'],
-['Ride a silent matatu','Ride a matatu with music at full blast for 3 hours'],['Have no data bundles for a week','Have no electricity for a week'],
-['Sit in Thika Road traffic every day','Wake up at 4 a.m. every day'],['Get HELB twice a year','Eat free at the mess forever'],
-['Have your mum read your WhatsApp','Have your lecturer read your WhatsApp'],['Be famous on TikTok','Be rich but unknown'],
-['Only listen to gengetone forever','Only listen to Lingala forever'],['Sit a CAT with zero preparation','Present a group assignment alone'],
-['Travel to Mombasa by bus','Travel to Kisumu by boda'],['Never eat nyama choma again','Never drink chai again'],
-['Share a hostel room with 6 people','Live alone with water only 3 days a week'],['Text your ex by mistake','Send a voice note to the class group by mistake'],
-['Be class rep','Be treasurer of a chama'],['Watch every Gor Mahia match','Never watch football again'],
-['Work at a bank in Upper Hill','Run your own kibanda'],['Have unlimited Safaricom data','Have unlimited KPLC tokens']],
-spicy:[['Kiss your ex','Kiss your crush\'s best friend'],['Have your mum see your search history','Have your crush see your chats about them'],
-['Date someone broke with great vibes','Date someone rich and boring'],['Show up to a family harusi with a hickey','Forget your date\'s name mid-kiss'],
-['Read your partner\'s DMs','Let them read yours'],['Be in a situationship forever','Stay single for 5 years'],
-['Go on a blind date set up by your mum','Go on one set up by the mbogi'],['Have your ex at your wedding','Have your crush there as someone else\'s plus-one'],
-['Send a risky text to the wrong person','Have your risky text read out in class'],['Date someone who snores','Date someone who never replies texts'],
-['Kiss in a packed matatu','Kiss in front of your parents'],['Have your partner be your ex\'s cousin','Have your partner be your lecturer\'s kid']],
-wild:[['Have sex with the lights on forever','Have sex with the lights off forever'],['Get caught by your parents','Get caught by your landlord'],
-['Hook up with your ex','Hook up with your crush\'s sibling'],['Only make out for a year','Only have quickies for a year'],
-['Have your partner moan your ex\'s name','Moan your ex\'s name yourself'],['Do it in a car','Do it on the beach in Diani'],
-['Date a great kisser who is bad in bed','Date a bad kisser who is great in bed'],['Have your mum find your toys','Have your pastor read your search history'],
-['Be blindfolded','Be the one holding the handcuffs'],['Hook up in a club bathroom','Hook up in a hostel shower'],
-['One wild one-night stand','A boring year-long relationship'],['Morning sex every day','Midnight sex every day'],
-['Have a threesome','Watch your partner in one'],['Never have sex again','Only have sex in a single bed in a hostel forever']]},
-nhie:{name:'Never Have I Ever',kind:'nhie',blurb:'Confess. Names are revealed.',lead:'Never have I ever…',qs:[
-'been late to a CAT','slept in a lecture','used Fuliza to buy lunch','borrowed money and "forgot" to pay back',
-'pretended to be on a call to avoid someone','missed my stop in a matatu','argued with a matatu conductor',
-'eaten someone else\'s food in the hostel','copied an assignment','said "niko njiani" when I hadn\'t left',
-'survived a whole day on chai and mandazi','left a group chat out of anger','stalked my crush\'s WhatsApp status',
-'cried over a result slip','forgotten my M-Pesa PIN','fallen asleep in a matatu and drooled','sent a message to the wrong person',
-'skipped class to watch a football match','spent all my HELB in one week','been chased by a dog in the village'],
-spicy:['kissed someone in this group','sent a risky photo','snuck someone into the hostel','hooked up and never texted back',
-'had a crush on a friend\'s partner','kissed a stranger at a party','been in a situationship for over 3 months','lied about my body count',
-'been caught making out','had a one-night stand','dated two people at the same time','stalked my ex\'s new partner',
-'flirted to get free drinks','had a crush on a lecturer','slid into someone\'s DMs drunk','used a dating app on campus',
-'woken up not knowing where I was','gone skinny dipping','kissed someone and regretted it immediately','had a "friends with benefits" arrangement'],
-wild:['had sex in a public place','had a threesome','sent nudes','had sex in a car','done it with a roommate in the room',
-'faked an orgasm','had a booty call','slept with an ex after the breakup','hooked up with someone in this group','been caught having sex',
-'had sex on a first date','used handcuffs or a blindfold','had a one-night stand without knowing their name','bought a sex toy',
-'watched porn with a partner','been someone\'s side piece','had a sex dream about someone in this group','hooked up in a club bathroom',
-'had sex in a hostel shower','done the walk of shame across campus']},
-takes:{name:'Hot Takes',kind:'take',blurb:'Agree or disagree. Find the rebels.',lead:'Hot take:',qs:[
-'Pilau is better than biryani','Chapati is better than ugali','Nairobi is overrated','Gengetone is dead','Mutura is the best street food',
-'Matatus should play music at full blast','Kenyan weddings are too long','Tea without milk is not tea','Campus is more about connections than grades',
-'Fuliza is a trap','Smocha is a full meal','Diani is better than Watamu','Group assignments should be banned','8 a.m. classes should be illegal',
-'Sukuma wiki is the most underrated food','EPL is more fun to watch than the Kenyan league','WhatsApp status is the new Facebook','Mandazi beats doughnuts'],
-spicy:['Body count matters','Situationships are better than relationships','You can stay friends with your ex','Kissing on the first date is fine',
-'Couples should share phone passwords','The guy should always pay on the first date','Long-distance relationships never work',
-'Flirting while in a relationship is cheating','A friend\'s ex is off-limits forever','Sliding into DMs is romantic',
-'You should meet the parents within 6 months','Dating someone in your class is a bad idea','Checking your partner\'s phone is never okay'],
-wild:['Size matters','Sex on the first date is fine','Threesomes ruin relationships','Faking it is sometimes necessary',
-'Morning sex beats night sex','Porn ruins expectations','Open relationships can work','Sexting is cheating',
-'Toys belong in every relationship','Your body count is nobody\'s business','Make-up sex is the best sex',
-'Friends with benefits never stays casual','Sleeping with an ex is always a mistake','Quickies are underrated']},
-rate:{name:'Rate It',kind:'rate',blurb:'Score things 1 to 5. Who is hardest to please?',lead:'Rate it, 1 to 5:',qs:[
-'Mess food','Nairobi nightlife','Matatu art','Gengetone','8 a.m. classes','Campus WiFi','Nyama choma at a roadside joint',
-'Kenyan weddings','Safaricom customer care','Diani beach','Chai and mandazi','Kenyan TikTok','Lecturers who post notes on WhatsApp',
-'Free food at church events','Thika Road at rush hour','Chapati from the kibanda','Group assignments','Campus parties'],
-spicy:['Your own flirting skills','Your love life right now','Kissing in public','Dating someone from your class','Situationships',
-'Dating apps','Your rizz on a scale of 1 to 5','Your ex (be honest)','Sliding into DMs','First dates at a nyama choma joint',
-'Your texting game','Long-distance relationships'],
-wild:['Your skills in bed (be honest)','Morning sex','Quickies','Sexting','Shower sex','Your kissing game','Dirty talk',
-'One-night stands','Friends with benefits','Make-up sex','Car hookups','Being on top','Hostel single beds for two','Your last hookup']}
-};
-
-MODES.meme={name:'Cap It!',kind:'meme',blurb:'Kenyan What Do You Meme. One judge, best caption wins.',lead:'Cap it:',qs:['When the matatu plays gospel at 7 a.m.'],spicy:['When your ex texts "hey stranger"'],wild:['When the hostel walls are too thin']};
-MODES.trivia={name:'Kenya Trivia Rush',kind:'trivia',blurb:'Fastest right answer scores most.',lead:'',qs:[['In which year did Kenya gain independence?','1963','1960','1965','1957']]};
-MODES.mole={name:'Mbogi Mole',kind:'mole',blurb:'Everyone knows the word except the Mole. Find them.',lead:'',qs:[['Kenyan food','Chapati']],spicy:[['Dating and romance','First date']],wild:[['After dark','Walk of shame']]};
-const CAPS={qs:['Wueh.','Niko njiani.','Hii ni Kenya.','Ata mimi sijui.','Pole kwa hiyo.','Sawa basi.','Haiya!','Tulia.'],spicy:[],wild:[]};
-if(window.MBOGI_MEME){const M=window.MBOGI_MEME;for(const p of ['qs','spicy','wild']){if(M.sit&&Array.isArray(M.sit[p])&&M.sit[p].length)MODES.meme[p]=M.sit[p];if(M.cap&&Array.isArray(M.cap[p]))CAPS[p]=M.cap[p]}}
-const RULES={likely:'Read the line and vote for the friend it fits best. Votes stay secret until the reveal.',
-wyr:'Pick one of two options. The reveal shows who picked what.',
-nhie:'Tap "I have" or "Never". Names are shown at the reveal, so be honest.',
-takes:'Agree or disagree with each hot take. The reveal shows who the rebels are.',
-rate:'Score each thing from 1 to 5. The reveal shows the group average.',
-meme:'A random judge reads each situation. Everyone else plays their funniest caption, and the judge picks the winner.',
-mole:'Everyone gets the secret word except the Mole. Give a clue, then vote out whoever you think is faking.',
-trivia:'Answer before the timer runs out. Right answers score more the faster you tap.'};
-if(window.MBOGI_Q)for(const k in MODES){const q=window.MBOGI_Q[k];if(q)for(const p of ['qs','spicy','wild'])if(Array.isArray(q[p])&&q[p].length)MODES[k][p]=q[p]}
+const {MODES,CAPS,RULES}=MbogiModes.buildModes(window.MBOGI_Q,window.MBOGI_MEME);
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -301,7 +206,7 @@ const base=()=>location.origin+location.pathname;
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 let ME=load('mbogi-me');if(!ME||typeof ME.id!=='string')ME={id:rid(12),name:''};
-let client=null,ROOM='',ST=null,H=null,lastJoin=0,myVotes={},slowTimer=0,SHARED=null,HS=null,lastPing=0,pingT=0,prevKey='';
+let client=null,ROOM='',ST=null,lastJoin=0,myVotes={},slowTimer=0,SHARED=null,HS=null,lastPing=0,pingT=0,prevKey='';
 const ui={screen:'home',err:'',slow:false,joinCode:hashCode(),copied:'',sharing:false,picker:false,leaveArm:0,kickArm:'',switchOpen:false,online:false,qr:true};
 
 /* ---------- networking ---------- */
@@ -312,7 +217,7 @@ function pub(k,m,opt){
   if(client&&client.connected)client.publish(PRE+ROOM+'/'+k,JSON.stringify(m),opt||{qos:1});
 }
 const linkUp=()=>SERVER?!!(ws&&ws.readyState===1):!!(client&&client.connected);
-function afterLinkUp(){ui.err='';setNet(true);setTimeout(()=>{if(H&&(!ST||ST.hostId===ME.id))hostPublish()},1500);sendJoin();render()}
+function afterLinkUp(){ui.err='';setNet(true);setTimeout(()=>{if(ENG&&(!ST||ST.hostId===ME.id))ENG.publish()},1500);sendJoin();render()}
 function wsConnect(code){
   clearTimeout(wsTimer);if(ws){try{ws.onclose=null;ws.close()}catch(e){}}
   let sock;try{sock=new WebSocket(SERVER)}catch(e){ui.err='Cannot reach the game server.';render();return}
@@ -322,7 +227,8 @@ function wsConnect(code){
     if(d.t==='hello-ok'){afterLinkUp();return}
     if(d.t==='msg'){onMsg(d.k,d.m);return}
     if(d.t==='takeover-ok'&&d.H){adoptHost(d.H);return}
-    if(d.t==='takeover-no'){ui.err=d.reason||'Could not take over.';render()}};
+    if(d.t==='takeover-no'){ui.err=d.reason||'Could not take over.';render()}
+    if(d.t==='noroom'){ROOM='';ui.screen='home';ui.err='Room '+code+' was not found. Check the code, or ask the host to create a new room.';try{history.replaceState(null,'',location.pathname)}catch(e){}try{sock.onclose=null;sock.close()}catch(e){}ws=null;setNet(false);render()}};
   sock.onclose=()=>{if(ws!==sock||ROOM!==code)return;setNet(false);wsRetry++;
     ui.err=wsRetry<=2&&!ST?'Waking up the game server… this can take a few seconds.':'Connection lost. Reconnecting…';render();
     wsTimer=setTimeout(()=>{if(ROOM===code)wsConnect(code)},Math.min(8000,800*wsRetry))};
@@ -347,15 +253,13 @@ function connect(code){
 }
 function setNet(on){ui.online=on;const n=document.getElementById('net');if(!n)return;n.hidden=!ROOM;n.classList.toggle('off',!on);document.getElementById('nettxt').textContent=on?'Online':'Offline'}
 function adoptHost(m){
-  H=JSON.parse(JSON.stringify(m));H.hostId=ME.id;if(!H.players.some(p=>p.id===ME.id))H.players.push({id:ME.id,name:ME.name});
-  hostPublish();
-  if(isMeme()&&H.phase==='results')autoNext();
-  if(isTrivia()&&H.phase==='question')triviaArm();
-  if(isTrivia()&&H.phase==='results'){const qi=H.qi;trivAuto=setTimeout(()=>{if(H&&H.phase==='results'&&H.qi===qi)hostNext()},6000)}
+  dropEngine();ENG=makeLocalEngine();const h=JSON.parse(JSON.stringify(m));h.hostId=ME.id;
+  if(!h.players.some(p=>p.id===ME.id))h.players.push({id:ME.id,name:ME.name});
+  ENG.load(h);ENG.publish();ENG.resume();
 }
-function handOver(to){if(!H||!H.players.some(p=>p.id===to))return;H.hostId=to;hostPublish();try{localStorage.removeItem('mbogi-host-'+H.code)}catch(e){}H=null;clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer);render()}
-setInterval(()=>{if(H&&linkUp())pub('ping',{t:Date.now()},{qos:0});
-  const el=document.getElementById('hostgone');const gone=ST&&!H&&lastPing&&Date.now()-lastPing>35000;if(el)el.hidden=!gone;else if(gone)render()},10000);
+function handOver(to){sendCmd('handover',to)}
+setInterval(()=>{if(iRunIt()&&linkUp())pub('ping',{t:Date.now()},{qos:0});
+  const el=document.getElementById('hostgone');const gone=!SERVER&&ST&&!iRunIt()&&lastPing&&Date.now()-lastPing>35000;if(el)el.hidden=!gone;else if(gone)render()},10000);
 async function reserveCode(){
   if(!SERVER)return genCode();
   const httpBase=SERVER.replace(/^ws/,'http').replace(/\/+$/,'');
@@ -373,31 +277,30 @@ async function createRoom(){
   if(ui.creating)return;ui.creating=true;ui.screen='connecting';ROOM='';ui.err='';render();
   const code=await reserveCode();ui.creating=false;
   if(!code){ui.screen='home';ui.err='Could not reach the game server. Check your data and try again.';render();return}
-  H={code,hostId:ME.id,mode:'likely',players:[{id:ME.id,name:ME.name}],qs:[],qi:-1,phase:'lobby',votes:[],count:15};saveH();connect(code);
+  dropEngine();
+  if(!SERVER){ENG=makeLocalEngine();ENG.create({code,hostId:ME.id,name:ME.name});store('mbogi-host-'+code,ENG.H)}
+  connect(code);
 }
 function leave(){
-  if(client){try{client.end(true)}catch(e){}}client=null;clearTimeout(wsTimer);if(ws){try{ws.onclose=null;ws.close()}catch(e){}}ws=null;ST=null;H=null;ROOM='';SHARED=null;HS=null;lastPing=0;setNet(false);if(window.mbogiAwake)mbogiAwake(false);
+  if(client){try{client.end(true)}catch(e){}}client=null;clearTimeout(wsTimer);if(ws){try{ws.onclose=null;ws.close()}catch(e){}}ws=null;ST=null;dropEngine();ROOM='';SHARED=null;HS=null;lastPing=0;setNet(false);if(window.mbogiAwake)mbogiAwake(false);
   try{history.replaceState(null,'',location.pathname)}catch(e){location.hash=''}
   ui.screen='home';ui.joinCode='';render();
 }
 function onMsg(k,m){
   if(!m||typeof m!=='object')return;
   if(k==='ping'){lastPing=Date.now();return}
-  if(k==='hoststate'){HS=m;if(!H&&m.hostId===ME.id)adoptHost(m);return}
+  if(k==='hoststate'){HS=m;if(!SERVER&&!iRunIt()&&m.hostId===ME.id)adoptHost(m);return}
   if(k==='state'){
     lastPing=Date.now();
-    if(!SERVER&&H&&m.hostId&&m.hostId!==ME.id&&H.qi===-1&&H.players.length<=1&&ST===null){try{localStorage.removeItem('mbogi-host-'+H.code)}catch(e){}H.code=genCode();saveH();connect(H.code);return}
-    if(H&&m.hostId&&m.hostId!==ME.id){H=null;clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer)}
+    if(iRunIt()&&m.hostId&&m.hostId!==ME.id&&ENG.H.qi===-1&&ENG.H.players.length<=1&&ST===null&&!ENG.H.handed){try{localStorage.removeItem('mbogi-host-'+ENG.H.code)}catch(e){}const c=genCode();ENG.H.code=c;store('mbogi-host-'+c,ENG.H);connect(c);return}
+    if(ENG&&m.hostId&&m.hostId!==ME.id){try{localStorage.removeItem('mbogi-host-'+m.code)}catch(e){}dropEngine()}
     ST=m;ui.screen='game';ui.slow=false;if(window.mbogiAwake)mbogiAwake(true);cue();
     if(!Array.isArray(ST.players))ST.players=[];
     if(!MODES[ST.mode])ST.mode='likely';
     if(!ST.players.some(p=>p.id===ME.id)&&Date.now()-lastJoin>3000)sendJoin();
     render();return;
   }
-  if(H&&k==='join')hostJoin(m);
-  if(H&&k==='vote')hostVote(m);
-  if(H&&k==='pick')hostPick(m);
-  if(H&&k==='guess')moleGuess(m);
+  if(iRunIt()){if(k==='cmd'){if(m.id)ENG.cmd(m.id,String(m.c||''),m.a)}else if(['join','vote','pick','guess'].includes(k))ENG.message(k,m)}
 }
 
 {const n=document.getElementById('relaynote');if(n&&SERVER)n.textContent='Runs on the Mbogi game server'}
@@ -413,274 +316,19 @@ function cue(){
 }
 document.addEventListener('pointerdown',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}},{once:true});
 
-/* ---------- host (game master) ---------- */
+/* ---------- game engine ---------- */
+/* With the game server, the server runs every room. On the public relay, the host's phone runs it (ENG). */
 const HEAT=['','Spicy 18+','Wild 18+'];
-function heat(){return H?(H.heat!=null?H.heat:(H.spicy?1:0)):0}
-function saveH(){store('mbogi-host-'+H.code,H)}
-function hostPublish(){saveH();pub('state',publicState(),{qos:1,retain:true});pub('hoststate',H,{qos:1,retain:true})}
-function publicState(){
-  const s={hostId:H.hostId,code:H.code,mode:H.mode,heat:heat(),spicy:heat()>0,phase:H.phase,players:H.players,qi:H.qi,total:H.qs.length,count:H.count};
-  if(H.phase==='question'||H.phase==='results'||H.phase==='judging'){s.q=H.qs[H.qi];s.voted=Object.keys(H.votes[H.qi]||{})}
-  if(isMeme()&&H.phase!=='lobby'){s.judge=H.judges&&H.judges[H.qi];s.hands=H.hands||{};
-    if(H.phase==='judging')s.subs=(H.order[H.qi]||[]).map(id=>H.votes[H.qi][id]);}
-  if(isMole()&&H.phase!=='lobby'&&H.phase!=='awards')molePublic(s);
-  if(isTrivia()&&(H.phase==='question'||H.phase==='results'))triviaPublic(s);
-  if(H.phase==='results'&&!isMole()&&!isTrivia())s.res=isMeme()?memeTally(H.qi):tally(H.qi);
-  if(H.phase==='awards')s.awards=awards();
-  return s;
+let ENG=null;
+function makeLocalEngine(){
+  return MbogiEngine.createEngine({MODES,CAPS,
+    emit:(st,h)=>{pub('state',st,{qos:1,retain:true});pub('hoststate',h,{qos:1,retain:true})},
+    store:{get:k=>k==='used'?load('mbogi-used'):null,set:(k,v)=>{if(k==='used')store('mbogi-used',v)}},
+    save:h=>store('mbogi-host-'+h.code,h)});
 }
-function hostJoin(m){
-  if(typeof m.id!=='string'||m.id.length>40)return;
-  const name=String(m.name||'').trim().slice(0,24)||'Player';
-  const p=H.players.find(x=>x.id===m.id);
-  if(p)p.name=name;else{if(H.players.length>=30)return;H.players.push({id:m.id,name})}
-  if(isMeme()&&H.phase!=='lobby'&&H.hands&&!H.hands[m.id]&&m.id!==H.sessionJudge){H.hands[m.id]=draw(HAND);H.scores[m.id]=H.scores[m.id]||0}
-  hostPublish();
-}
-function validTarget(t){
-  const k=MODES[H.mode].kind;
-  if(k==='people')return H.players.some(p=>p.id===t);
-  if(k==='choice')return t==='a'||t==='b';
-  if(k==='take')return t==='agree'||t==='disagree';
-  if(k==='rate')return ['1','2','3','4','5'].includes(t);
-  return t==='have'||t==='never';
-}
-function hostVote(m){
-  if(isMole()){moleVote(m);return}
-  if(isTrivia()){triviaAnswer(m);return}
-  if(H.phase!=='question'||m.qi!==H.qi)return;
-  if(isMeme()){
-    const hand=H.hands[m.id];if(!hand||m.id===H.judges[H.qi]||H.votes[H.qi][m.id])return;
-    const at=hand.indexOf(m.target);if(at<0)return;
-    hand.splice(at,1);H.votes[H.qi][m.id]=m.target;
-    if(H.players.every(p=>p.id===H.judges[H.qi]||H.votes[H.qi][p.id]))toJudging();
-    hostPublish();return;
-  }
-  if(!H.players.some(p=>p.id===m.id)||!validTarget(m.target))return;
-  H.votes[H.qi][m.id]=m.target;
-  if(H.players.every(p=>H.votes[H.qi][p.id]))H.phase='results';
-  hostPublish();
-}
-const pname=id=>(H.players.find(p=>p.id===id)||{}).name;
-function sides(i){
-  const v=H.votes[i]||{},q=H.qs[i];
-  const k=MODES[H.mode].kind;
-  const opts=k==='choice'?[['a',q[0]],['b',q[1]]]:k==='take'?[['agree','Agree'],['disagree','Disagree']]:k==='rate'?['5','4','3','2','1'].map(n=>[n,n+' / 5']):[['have','I have'],['never','Never']];
-  return opts.map(([k,label])=>{const ids=Object.keys(v).filter(id=>v[id]===k);return{k,label,count:ids.length,ids}});
-}
-function tally(i){
-  if(MODES[H.mode].kind!=='people'){
-    const s=sides(i),n=s.reduce((a,x)=>a+x.count,0);
-    const avg=MODES[H.mode].kind==='rate'&&n?Math.round(s.reduce((a,x)=>a+(+x.k)*x.count,0)/n*10)/10:null;
-    return{avg,sides:s.map(x=>({label:x.label,count:x.count,names:x.ids.map(pname).filter(Boolean)}))};
-  }
-  const t={};Object.values(H.votes[i]||{}).forEach(id=>t[id]=(t[id]||0)+1);
-  const rows=H.players.map(p=>({n:p.name,c:t[p.id]||0})).sort((a,b)=>b.c-a.c);
-  const top=rows[0]?rows[0].c:0;
-  return{rows,winners:top>0?rows.filter(x=>x.c===top).map(x=>x.n):[],top};
-}
-function awards(){
-  const m=MODES[H.mode],P=H.players,Q=H.qs.length,mname=m.name+(heat()?' ('+HEAT[heat()]+')':'');
-  if(m.kind==='trivia'){
-    const list=P.map(p=>({n:p.name,s:(H.scores||{})[p.id]||0,r:(H.right||{})[p.id]||0})).sort((a,b)=>b.s-a.s);
-    return{mode:mname.replace(/ \(.*\)$/,''),label:'Trivia champion',sub:list[0]?list[0].s+' points · '+list[0].r+' of '+Q+' right':'',
-      list:list.map((x,i)=>({n:x.n,line:x.s+' pts',detail:x.r+' of '+Q+' right'+(i===list.length-1&&list.length>1&&x.s<list[0].s?' · Needs to read more Taifa Leo':'')}))};
-  }
-  if(m.kind==='mole'){
-    const list=P.map(p=>({n:p.name,s:(H.scores||{})[p.id]||0,w:(H.moleWins||{})[p.id]||0})).sort((a,b)=>b.s-a.s);
-    const liar=P.slice().sort((a,b)=>((H.moleWins||{})[b.id]||0)-((H.moleWins||{})[a.id]||0))[0];
-    return{mode:mname,label:'Top detective',sub:list[0]?plural(list[0].s,'point'):'',
-      list:list.map(x=>({n:x.n,line:plural(x.s,'point'),detail:x.w?'Got away as the Mole '+plural(x.w,'time'):(liar&&x.n===liar.name&&x.w?'Master of lies':'')}))};
-  }
-  if(m.kind==='meme'){
-    const wins={};P.forEach(p=>wins[p.id]=[]);(H.picks||[]).forEach((w,i)=>{if(w&&wins[w])wins[w].push(H.votes[i][w])});
-    const list=P.filter(p=>p.id!==H.sessionJudge).map(p=>({n:p.name,s:H.scores[p.id]||0,w:wins[p.id]})).sort((a,b)=>b.s-a.s);
-    return{mode:mname,label:'Cap Lord',sub:(list[0]?plural(list[0].s,'round')+' won':'')+(pname(H.sessionJudge)?' · Judged by '+pname(H.sessionJudge):''),
-      list:list.map((x,i)=>({n:x.n,line:plural(x.s,'point'),detail:x.w.length?'Won with: '+x.w.slice(0,3).join(' · '):(i===list.length-1&&list.length>1?'Needs more data bundles':'')}))};
-  }
-  if(m.kind==='people'){
-    const won={},tot={};P.forEach(p=>{won[p.id]=[];tot[p.id]=0});
-    H.qs.forEach((q,i)=>{const t={};Object.values(H.votes[i]||{}).forEach(id=>{t[id]=(t[id]||0)+1;if(id in tot)tot[id]++});
-      const top=Math.max(0,...Object.values(t));if(top>0)Object.keys(t).forEach(id=>{if(t[id]===top&&won[id])won[id].push(q)})});
-    const list=P.map(p=>({n:p.name,w:won[p.id],v:tot[p.id]})).sort((a,b)=>b.w.length-a.w.length||b.v-a.v);
-    return{mode:mname,label:'Most likely to do everything',sub:list[0]?plural(list[0].w.length,'title')+' · '+plural(list[0].v,'vote'):'',
-      list:list.map((x,i)=>({n:x.n,line:plural(x.v,'vote'),detail:x.w.length?x.w.join(' · '):'Somehow innocent. Suspicious.'}))};
-  }
-  if(m.kind==='rate'){
-    const sum={},cnt={};P.forEach(p=>{sum[p.id]=0;cnt[p.id]=0});
-    H.qs.forEach((q,i)=>Object.entries(H.votes[i]||{}).forEach(([id,t])=>{if(id in sum){sum[id]+=+t;cnt[id]++}}));
-    const list=P.map(p=>({n:p.name,a:cnt[p.id]?Math.round(sum[p.id]/cnt[p.id]*10)/10:0,c:cnt[p.id]})).filter(x=>x.c).sort((a,b)=>a.a-b.a);
-    return{mode:mname,label:'Hardest to impress',sub:list[0]?'Average score '+list[0].a+' out of 5':'',
-      list:list.map((x,i)=>({n:x.n,line:'avg '+x.a+' / 5',detail:i===0&&(!list[1]||x.a<list[1].a)?'Hardest to impress':i===list.length-1&&list.length>1&&x.a>list[0].a?'Easiest to please: loves everything':''}))};
-  }
-  if(m.kind==='choice'||m.kind==='take'){
-    const maj={},ans={};P.forEach(p=>{maj[p.id]=0;ans[p.id]=0});
-    H.qs.forEach((q,i)=>{const s=sides(i);if(s[0].count===s[1].count)return;const win=s[0].count>s[1].count?s[0]:s[1];
-      s.forEach(x=>x.ids.forEach(id=>{if(id in ans){ans[id]++;if(x===win)maj[id]++}}))});
-    const list=P.map(p=>({n:p.name,m:maj[p.id],a:ans[p.id]})).sort((a,b)=>b.m-a.m||a.a-b.a);
-    return{mode:mname,label:'Mbogi mind: always with the crowd',sub:list[0]?'Sided with the majority '+list[0].m+' of '+list[0].a+' times':'',
-      list:list.map((x,i)=>({n:x.n,line:x.m+'/'+x.a+' with the crowd',detail:i===0&&(!list[1]||x.m>list[1].m)?'Mbogi mind':i===list.length-1&&list.length>1&&x.m<list[0].m?'Lone wolf: marches to their own beat':''}))};
-  }
-  const have={};P.forEach(p=>have[p.id]=0);
-  H.qs.forEach((q,i)=>Object.entries(H.votes[i]||{}).forEach(([id,t])=>{if(t==='have'&&id in have)have[id]++}));
-  const list=P.map(p=>({n:p.name,h:have[p.id]})).sort((a,b)=>b.h-a.h);
-  return{mode:mname,label:'Has done it all',sub:list[0]?'Guilty of '+list[0].h+' out of '+Q:'',
-    list:list.map((x,i)=>({n:x.n,line:x.h+'/'+Q+' guilty',detail:i===0&&(!list[1]||x.h>list[1].h)?'Has done it all':i===list.length-1&&list.length>1&&x.h<list[0].h?'Certified innocent (allegedly)':''}))};
-}
-const HAND=7,AUTO_MS=3000;
-const isMeme=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='meme';
-function capPool(){const h=heat();return h===2?CAPS.wild.concat(CAPS.spicy,CAPS.qs):h===1?CAPS.spicy.concat(CAPS.qs):CAPS.qs}
-function draw(n){
-  /* a fresh random hand: no repeats inside one hand, and none shared with other hands this round when the pool allows */
-  const held=new Set([].concat(...Object.values(H.hands||{})));
-  let pool=shuffle(capPool().filter(c=>!held.has(c)));
-  if(pool.length<n)pool=shuffle(capPool());
-  return pool.slice(0,n);
-}
-function dealRound(){H.hands={};H.players.forEach(p=>{if(p.id!==H.sessionJudge)H.hands[p.id]=draw(HAND)})}
-function setJudge(){
-  const P=H.players;if(!P.length){H.judges[H.qi]=null;return}
-  if(!H.sessionJudge||!P.some(p=>p.id===H.sessionJudge)){H.sessionJudge=P[Math.floor(Math.random()*P.length)].id;if(H.hands)delete H.hands[H.sessionJudge]}
-  H.judges[H.qi]=H.sessionJudge;
-}
-function toJudging(){const ids=Object.keys(H.votes[H.qi]||{});if(!ids.length){hostNext();return}H.order[H.qi]=shuffle(ids);H.phase='judging'}
-function hostPick(m){
-  if(!isMeme()||H.phase!=='judging'||m.qi!==H.qi)return;
-  if(m.id!==H.judges[H.qi]&&m.id!==H.hostId)return;
-  const ord=H.order[H.qi]||[],w=ord[m.idx];if(!w)return;
-  H.picks[H.qi]=w;H.scores[w]=(H.scores[w]||0)+1;H.phase='results';hostPublish();autoNext();
-}
-let autoTimer=0;
-function autoNext(){
-  clearTimeout(autoTimer);const qi=H.qi;
-  autoTimer=setTimeout(()=>{if(H&&isMeme()&&H.phase==='results'&&H.qi===qi)hostNext()},AUTO_MS);
-}
-function memeTally(i){
-  const v=H.votes[i]||{},w=H.picks[i];
-  const scores=H.players.filter(p=>p.id!==H.sessionJudge).map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s);
-  return{win:w?{n:pname(w)||'Someone',cap:v[w]}:null,judge:pname(H.judges[i])||'',subs:(H.order[i]||[]).filter(id=>id!==w).map(id=>({n:pname(id)||'Someone',cap:v[id]})),scores};
-}
-const isTrivia=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='trivia';
-let qTimer=0,trivAuto=0;
-function triviaArm(){
-  clearTimeout(qTimer);const qi=H.qi,left=Math.max(0,H.qStart+H.dur*1000+1200-Date.now());
-  qTimer=setTimeout(()=>{if(H&&isTrivia()&&H.phase==='question'&&H.qi===qi){triviaReveal();hostPublish()}},left);
-}
-function triviaQuestion(){
-  const q=H.qs[H.qi],opts=shuffle(q.slice(1));H.T={opts,ans:opts.indexOf(q[1]),got:{}};H.qStart=Date.now();H.phase='question';triviaArm();
-}
-function triviaAnswer(m){
-  const T=H.T;if(!T||H.phase!=='question'||m.qi!==H.qi||!H.players.some(p=>p.id===m.id)||T.got[m.id])return;
-  const a=+m.target;if(!(a>=0&&a<4))return;
-  const t=Date.now()-H.qStart;if(t>H.dur*1000+1500)return;
-  T.got[m.id]={a,t};
-  if(H.players.every(p=>T.got[p.id]))triviaReveal();
-  hostPublish();
-}
-function triviaReveal(){
-  const T=H.T;clearTimeout(qTimer);H.scores=H.scores||{};T.pts={};
-  Object.entries(T.got).forEach(([id,g])=>{if(g.a===T.ans){const p=Math.round(1000-500*Math.min(1,g.t/(H.dur*1000)));T.pts[id]=p;H.scores[id]=(H.scores[id]||0)+p;H.right[id]=(H.right[id]||0)+1}});
-  H.phase='results';clearTimeout(trivAuto);const qi=H.qi;
-  trivAuto=setTimeout(()=>{if(H&&isTrivia()&&H.phase==='results'&&H.qi===qi)hostNext()},6000);
-}
-function triviaPublic(s){
-  const T=H.T;if(!T)return;s.q=H.qs[H.qi][0];s.opts=T.opts;s.dur=H.dur;s.answered=Object.keys(T.got);
-  if(H.phase==='results'){const c=[0,0,0,0];Object.values(T.got).forEach(g=>c[g.a]++);s.ans=T.ans;s.counts=c;
-    s.roundPts=H.players.filter(p=>T.pts[p.id]).map(p=>({n:p.name,p:T.pts[p.id]})).sort((a,b)=>b.p-a.p);
-    s.board=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s)}
-}
-const isMole=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='mole';
-const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
-function lev(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return d[a.length][b.length]}
-function guessOk(g,w){const a=norm(g),b=norm(w);if(!a)return false;return a===b||(b.length>5&&lev(a,b)<=2)||(b.length>3&&lev(a,b)<=1)}
-function moleRound(){
-  const P=H.players;H.M={mole:P[Math.floor(Math.random()*P.length)].id,cr:0,clues:[{}],votes:{},out:null,guess:'',ok:null,winner:null,
-    first:P[Math.floor(Math.random()*P.length)].id};
-  H.phase='question';
-}
-function moleVote(m){
-  const M=H.M;if(!M||m.qi!==H.qi||!H.players.some(p=>p.id===m.id))return;
-  if(H.phase==='question'){
-    const c=String(m.target||'').trim().slice(0,30);if(!c||M.clues[M.cr][m.id])return;
-    M.clues[M.cr][m.id]=c;
-    if(H.players.every(p=>M.clues[M.cr][p.id]))moleAfterClues();
-    hostPublish();return;
-  }
-  if(H.phase==='vote'){
-    if(m.target===m.id||!H.players.some(p=>p.id===m.target))return;
-    M.votes[m.id]=m.target;
-    if(H.players.every(p=>M.votes[p.id]))moleTally();
-    hostPublish();
-  }
-}
-function moleAfterClues(){const M=H.M;if(M.cr+1<(H.clueRounds||2)){M.cr++;M.clues[M.cr]={}}else H.phase='vote'}
-function moleTally(){
-  const M=H.M,t={};Object.values(M.votes).forEach(id=>t[id]=(t[id]||0)+1);
-  const top=Math.max(0,...Object.values(t)),leaders=Object.keys(t).filter(id=>t[id]===top);
-  M.out=top>0&&leaders.length===1?leaders[0]:null;
-  if(M.out===M.mole){H.phase='guess'}else{M.winner='mole';moleScore()}
-}
-function moleGuess(m){
-  const M=H.M;if(!M||H.phase!=='guess'||m.qi!==H.qi||m.id!==M.mole)return;
-  M.guess=String(m.guess||'').trim().slice(0,40);M.ok=guessOk(M.guess,H.qs[H.qi][1]);
-  M.winner=M.ok?'mole':'mbogi';moleScore();hostPublish();
-}
-function moleScore(){
-  const M=H.M;H.scores=H.scores||{};H.moleWins=H.moleWins||{};M.delta={};
-  const add=(id,n)=>{H.scores[id]=(H.scores[id]||0)+n;M.delta[id]=(M.delta[id]||0)+n};
-  if(M.winner==='mole'){add(M.mole,M.ok?2:3);H.moleWins[M.mole]=(H.moleWins[M.mole]||0)+1}
-  else H.players.forEach(p=>{if(p.id!==M.mole)add(p.id,M.votes[p.id]===M.mole?2:1)});
-  H.phase='results';
-}
-function moleOverride(){
-  const M=H.M;if(!M||H.phase!=='results'||M.winner!=='mbogi'||!M.guess)return;
-  Object.entries(M.delta||{}).forEach(([id,n])=>H.scores[id]-=n);
-  M.ok=true;M.winner='mole';moleScore();hostPublish();
-}
-function molePublic(s){
-  const M=H.M;if(!M)return;const w=H.qs[H.qi]||['',''];
-  s.cat=w[0];s.secret=w[1];s.mole=M.mole;s.first=M.first;s.cr=M.cr;s.clueRounds=H.clueRounds||2;s.hint=H.hint!==false;
-  s.clues=M.clues;s.votedIds=H.phase==='vote'?Object.keys(M.votes):[];
-  if(H.phase==='results'||H.phase==='guess'){const t={};Object.values(M.votes).forEach(id=>t[id]=(t[id]||0)+1);s.tally=t;s.out=M.out}
-  if(H.phase==='results'){s.winner=M.winner;s.guess=M.guess;s.ok=M.ok;s.scores=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s)}
-}
-const qkey=q=>Array.isArray(q)?q.join('|'):String(q);
-function poolNow(){const md=MODES[H.mode];return (heat()===2&&md.wild)||(heat()===1&&md.spicy)||md.qs}
-function freshLeft(){const used=load('mbogi-used')||{},seen=new Set(used[H.mode+':'+heat()]||[]);return poolNow().filter(q=>!seen.has(qkey(q))).length}
-function hostSwitch(k){
-  if(k!=='lobby'&&!MODES[k])return;
-  clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer);
-  if(k==='lobby'){H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];ui.switchOpen=false;hostPublish();return}
-  H.mode=k;
-  if(isMole()&&![3,5,8,10].includes(H.count))H.count=5;
-  if(!isMole()&&[3,5,8].includes(H.count))H.count=15;
-  ui.switchOpen=false;hostStart();
-}
-function hostStart(){
-  const pool=poolNow(),n=H.count==='all'?pool.length:Math.min(H.count,pool.length);
-  const used=load('mbogi-used')||{},pk=H.mode+':'+heat();let seen=new Set(Array.isArray(used[pk])?used[pk]:[]);
-  let fresh=pool.filter(q=>!seen.has(qkey(q)));
-  if(fresh.length>=n)H.qs=shuffle(fresh).slice(0,n);
-  else{const rest=shuffle(pool.filter(q=>seen.has(qkey(q)))).slice(0,n-fresh.length);H.qs=shuffle(fresh.concat(rest));seen=new Set()}
-  H.qs.forEach(q=>seen.add(qkey(q)));used[pk]=[...seen];store('mbogi-used',used);
-  H.votes=H.qs.map(()=>({}));H.qi=0;H.phase='question';
-  if(isTrivia()){H.scores={};H.right={};H.dur=H.dur||15;H.players.forEach(p=>H.scores[p.id]=0);triviaQuestion()}
-  if(isMole()){H.scores={};H.moleWins={};H.players.forEach(p=>H.scores[p.id]=0);moleRound()}
-  if(isMeme()){H.hands={};H.scores={};H.judges=[];H.order=[];H.picks=[];
-    H.sessionJudge=null;setJudge();dealRound();H.players.forEach(p=>{H.scores[p.id]=0})}
-  hostPublish();
-}
-function hostNext(){
-  clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer);
-  if(H.qi+1<H.qs.length){
-    H.qi++;H.phase='question';
-    if(isMeme()){setJudge();dealRound()}
-    if(isMole())moleRound();
-    if(isTrivia())triviaQuestion();
-  }else H.phase='awards';
-  hostPublish();
-}
-
+const iRunIt=()=>!SERVER&&ENG&&ENG.H&&ENG.H.hostId===ME.id;
+function sendCmd(c,a){if(iRunIt()){ENG.cmd(ME.id,c,a);return}pub('cmd',{id:ME.id,c,a})}
+function dropEngine(){if(ENG){ENG.stop();ENG=null}}
 /* ---------- sharing awards ---------- */
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
@@ -777,13 +425,14 @@ function pendingBar(){
   const names=ids.map(id=>{const p=ST.players.find(x=>x.id===id);return p?`<span class="pend">${dot(id)}${esc(p.id===ME.id?'You':p.name)}</span>`:''}).join('');
   return `<div class="pending"><span class="muted">Waiting for</span>${names}</div>`;
 }
-const isHost=()=>H&&ST&&ST.hostId===ME.id;
+const isHost=()=>!!(ST&&ST.hostId===ME.id);
+const kind=()=>mode().kind;
 const mode=()=>MODES[(ST&&ST.mode)||'likely'];
 function lobby(){
   const link=base()+'#'+ST.code;
   const wa='https://wa.me/?text='+encodeURIComponent('Join my Mbogi game 👉 '+link+'  (room code '+ST.code+')');
   const host=isHost(),need=(ST.mode==='meme'||ST.mode==='mole')?3:2,n=ST.players.length,m=mode();
-  const counts=host&&isMole()?[3,5,8,10]:[10,15,20,30,'all'];
+  const counts=kind()==='mole'?[3,5,8,10]:[10,15,20,30,'all'];
   const chips=ST.players.map(p=>`<span class="chip ${p.id===ME.id?'me':''}">${dot(p.id)}${esc(p.name)}${p.id===ST.hostId?' <small>host</small>':''}${host&&p.id!==ME.id?`<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ui.kickArm===p.id?'Remove?':'×'}</button>`:''}</span>`).join('');
   const roomCard=`<div class="room">
     <div><p class="muted" style="margin:0">Room code</p><div class="roomcode">${esc(ST.code)}</div>
@@ -793,17 +442,17 @@ function lobby(){
   let settings='';
   if(host){
     settings=`<details class="picker" id="picker" ${ui.picker?'open':''}><summary><span><small>Game mode</small><b>${esc(m.name)}</b></span><em>Change</em></summary>
-      <div class="modes" role="group" aria-label="Game mode">${Object.entries(MODES).map(([k,x])=>`<button type="button" data-mode="${k}" aria-pressed="${H.mode===k}"><b>${esc(x.name)}</b><span>${esc(x.blurb)}</span></button>`).join('')}</div></details>
-    <p class="rule">${esc(RULES[H.mode]||'')}</p>
-    ${isTrivia()?'':`<p class="lbl">Heat level</p>
-    <div class="seg heat" role="group" aria-label="Heat level">${['Clean','Spicy 18+','Wild 18+'].map((l,i)=>`<button type="button" data-heat="${i}" aria-pressed="${heat()===i}">${l}</button>`).join('')}</div>
-    ${heat()?`<p class="warn" style="font-weight:400">${heat()===2?'<b>Wild</b>: frank questions about sex. Sharing the awards is off for Wild games.':'<b>Spicy</b>: flirty questions about dating, exes and hookups.'} Only if everyone is 18+ and up for it.</p>`:''}`}
-    <p class="lbl">${isMole()?'Rounds':'Questions'}</p>
-    <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${H.count===c}">${c==='all'?'All '+poolNow().length:c}</button>`).join('')}</div>
-    ${isTrivia()?`<p class="lbl">Seconds per question</p><div class="seg" role="group" aria-label="Seconds per question">${[10,15,20,30].map(n=>`<button type="button" data-dur="${n}" aria-pressed="${(H.dur||15)===n}">${n}s</button>`).join('')}</div>`:''}
-    ${isMole()?`<p class="lbl">Clue rounds before voting</p><div class="seg" role="group" aria-label="Clue rounds">${[1,2,3].map(n=>`<button type="button" data-cr="${n}" aria-pressed="${(H.clueRounds||2)===n}">${n}</button>`).join('')}</div>
-      <label class="tog plain"><input type="checkbox" id="hint" ${H.hint!==false?'checked':''}><span><b>Show the Mole the category</b><br><span class="muted">Off = they know nothing at all.</span></span></label>`:''}
-    <p class="muted small">${freshLeft()} of ${poolNow().length} not played yet on this phone.</p>
+      <div class="modes" role="group" aria-label="Game mode">${Object.entries(MODES).map(([k,x])=>`<button type="button" data-mode="${k}" aria-pressed="${ST.mode===k}"><b>${esc(x.name)}</b><span>${esc(x.blurb)}</span></button>`).join('')}</div></details>
+    <p class="rule">${esc(RULES[ST.mode]||'')}</p>
+    ${kind()==='trivia'?'':`<p class="lbl">Heat level</p>
+    <div class="seg heat" role="group" aria-label="Heat level">${['Clean','Spicy 18+','Wild 18+'].map((l,i)=>`<button type="button" data-heat="${i}" aria-pressed="${lvl()===i}">${l}</button>`).join('')}</div>
+    ${lvl()?`<p class="warn" style="font-weight:400">${lvl()===2?'<b>Wild</b>: frank questions about sex. Sharing the awards is off for Wild games.':'<b>Spicy</b>: flirty questions about dating, exes and hookups.'} Only if everyone is 18+ and up for it.</p>`:''}`}
+    <p class="lbl">${kind()==='mole'?'Rounds':'Questions'}</p>
+    <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${ST.count===c}">${c==='all'?'All '+ST.pool:c}</button>`).join('')}</div>
+    ${kind()==='trivia'?`<p class="lbl">Seconds per question</p><div class="seg" role="group" aria-label="Seconds per question">${[10,15,20,30].map(n=>`<button type="button" data-dur="${n}" aria-pressed="${ST.dur===n}">${n}s</button>`).join('')}</div>`:''}
+    ${kind()==='mole'?`<p class="lbl">Clue rounds before voting</p><div class="seg" role="group" aria-label="Clue rounds">${[1,2,3].map(n=>`<button type="button" data-cr="${n}" aria-pressed="${ST.clueRounds===n}">${n}</button>`).join('')}</div>
+      <label class="tog plain"><input type="checkbox" id="hint" ${ST.hint!==false?'checked':''}><span><b>Show the Mole the category</b><br><span class="muted">Off = they know nothing at all.</span></span></label>`:''}
+    <p class="muted small">${ST.fresh} of ${ST.pool} not played yet${ST.crew?' by '+esc(ST.crew):''}.</p>
     ${n>1?`<details class="picker sub"><summary><span><small>Leaving early?</small><b>Hand over hosting</b></span><em>Open</em></summary>
       <p class="muted small">The new host's phone runs the game from here.</p><div class="chips">${ST.players.filter(p=>p.id!==ME.id).map(p=>`<button type="button" class="chip pick" data-handover="${esc(p.id)}">${dot(p.id)}${esc(p.name)}</button>`).join('')}</div></details>`:''}`;
   }else{
@@ -1020,7 +669,7 @@ function render(){
   else{
     const v=ST.phase==='question'?question():ST.phase==='judging'?memeJudging():ST.phase==='vote'?moleVoteView():ST.phase==='guess'?moleGuessView():ST.phase==='results'?results():ST.phase==='awards'&&ST.awards?awardsBlock(ST.awards,true):lobby();
     const first=ST.phase==='question'&&ST.qi===0&&RULES[ST.mode]?`<p class="rule"><b>${esc(mode().name)}:</b> ${esc(RULES[ST.mode])}</p>`:'';
-    const gone=!H&&lastPing&&Date.now()-lastPing>35000;
+    const gone=!SERVER&&!iRunIt()&&lastPing&&Date.now()-lastPing>35000;
     const banner=`<div class="warn" id="hostgone" ${gone?'':'hidden'}>The host seems to be offline. <button class="btn alt" id="takeover" style="margin-left:6px;min-height:40px;background:#fff;color:#15120a">Take over hosting</button></div>`;
     const armed=Date.now()-ui.leaveArm<3000;
     const canSwitch=isHost()&&ST.phase!=='lobby';
@@ -1048,34 +697,34 @@ app.addEventListener('click',e=>{
   if(b.dataset.vote!==undefined){sendVote(b.dataset.vote);return}
   if(b.dataset.pick!==undefined){sendPick(+b.dataset.pick);return}
   if(b.dataset.ans!==undefined){if(myVotes['t'+ST.qi]!=null)return;myVotes['t'+ST.qi]=+b.dataset.ans;pub('vote',{id:ME.id,qi:ST.qi,target:+b.dataset.ans});render();return}
-  if(b.dataset.dur&&isHost()){H.dur=+b.dataset.dur;hostPublish();return}
+  if(b.dataset.dur&&isHost()){sendCmd('dur',+b.dataset.dur);return}
   if(b.dataset.molevote!==undefined){myVotes['m'+ST.qi]=b.dataset.molevote;pub('vote',{id:ME.id,qi:ST.qi,target:b.dataset.molevote});render();return}
-  if(b.dataset.cr&&isHost()){H.clueRounds=+b.dataset.cr;hostPublish();return}
-  if(b.dataset.mode&&isHost()&&MODES[b.dataset.mode]){ui.picker=false;H.mode=b.dataset.mode;if(isMole()&&![3,5,8,10].includes(H.count))H.count=5;if(!isMole()&&[3,5,8].includes(H.count))H.count=15;hostPublish();return}
-  if(b.dataset.heat!==undefined&&isHost()){H.heat=+b.dataset.heat;delete H.spicy;hostPublish();return}
-  if(b.dataset.count&&isHost()){H.count=b.dataset.count==='all'?'all':+b.dataset.count;saveH();render();return}
-  if(b.dataset.switch!==undefined&&isHost()){hostSwitch(b.dataset.switch);window.scrollTo(0,0);return}
+  if(b.dataset.cr&&isHost()){sendCmd('cr',+b.dataset.cr);return}
+  if(b.dataset.mode&&isHost()&&MODES[b.dataset.mode]){ui.picker=false;sendCmd('mode',b.dataset.mode);return}
+  if(b.dataset.heat!==undefined&&isHost()){sendCmd('heat',+b.dataset.heat);return}
+  if(b.dataset.count&&isHost()){sendCmd('count',b.dataset.count==='all'?'all':+b.dataset.count);return}
+  if(b.dataset.switch!==undefined&&isHost()){ui.switchOpen=false;sendCmd('switch',b.dataset.switch);try{window.scrollTo(0,0)}catch(e){}return}
   if(b.dataset.handover!==undefined&&isHost()){handOver(b.dataset.handover);return}
   if(b.dataset.kick!==undefined&&isHost()&&ui.kickArm!==b.dataset.kick){ui.kickArm=b.dataset.kick;render();setTimeout(()=>{if(ui.kickArm===b.dataset.kick){ui.kickArm='';render()}},3000);return}
-  if(b.dataset.kick!==undefined&&isHost()){ui.kickArm='';H.players=H.players.filter(p=>p.id!==b.dataset.kick);if(H.hands)delete H.hands[b.dataset.kick];hostPublish();return}
+  if(b.dataset.kick!==undefined&&isHost()){ui.kickArm='';sendCmd('kick',b.dataset.kick);return}
   switch(b.id){
     case'host':if(!needName())return;createRoom();break;
     case'join':{if(!needName())return;const c=((document.getElementById('jc')||{}).value||'').trim().toUpperCase();
       if(!/^[A-Z0-9]{4}$/.test(c)){ui.err='Room codes are 4 letters or numbers.';render();return}
-      const saved=load('mbogi-host-'+c);H=saved&&saved.hostId===ME.id?saved:null;if(H&&!H.mode)H.mode='likely';connect(c)}break;
+      dropEngine();if(!SERVER){const saved=load('mbogi-host-'+c);if(saved&&saved.hostId===ME.id){ENG=makeLocalEngine();ENG.load(saved);ENG.resume()}}connect(c)}break;
     case'copy':copy(base()+'#'+ST.code,'room');break;
     case'copyawards':{const a=curAwards();if(a)copy(awardsLink(a),'awards')}break;
     case'shareimg':{const a=curAwards();if(a&&!ui.sharing)shareImage(a)}break;
-    case'start':if(isHost()&&H.players.length>=(isMeme()||isMole()?3:2)){if(isMole()&&![3,5,8,10].includes(H.count))H.count=5;hostStart()}break;
-    case'override':if(isHost()&&isMole())moleOverride();break;
-    case'closevote':if(isHost()&&isMole()&&H.phase==='vote'){moleTally();hostPublish()}break;
-    case'reveal':if(isHost()){if(isTrivia()){if(H.phase==='question')triviaReveal()}else if(isMole()){if(H.phase==='question')moleAfterClues()}else if(isMeme())toJudging();else H.phase='results';hostPublish()}break;
-    case'next':if(isHost())hostNext();break;
-    case'again':if(isHost()){H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];hostPublish()}break;
+    case'start':if(isHost())sendCmd('start');break;
+    case'override':if(isHost())sendCmd('override');break;
+    case'closevote':if(isHost())sendCmd('closevote');break;
+    case'reveal':if(isHost())sendCmd('reveal');break;
+    case'next':if(isHost())sendCmd('next');break;
+    case'again':if(isHost())sendCmd('again');break;
     case'switchopen':ui.switchOpen=!ui.switchOpen;render();if(ui.switchOpen)window.scrollTo(0,0);break;
     case'switchclose':ui.switchOpen=false;render();break;
     case'leave':if(ST&&Date.now()-ui.leaveArm>3000){ui.leaveArm=Date.now();render();setTimeout(render,3100)}else{ui.leaveArm=0;leave()}break;
-    case'takeover':if(SERVER){if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'takeover'}))}else if(HS&&!H){adoptHost(HS)}else if(!HS){ui.err='Could not find the game to take over. Ask the host to reopen the page.';render()}break;
+    case'takeover':if(SERVER){if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'takeover'}))}else if(HS&&!iRunIt()){adoptHost(HS)}else if(!HS){ui.err='Could not find the game to take over. Ask the host to reopen the page.';render()}break;
     case'install':if(window.mbogiInstall)mbogiInstall().then(render);break;
   }
 });
@@ -1084,7 +733,7 @@ app.addEventListener('submit',e=>{
   if(e.target.id==='cluef'){e.preventDefault();const v=(document.getElementById('clue').value||'').trim();if(v)pub('vote',{id:ME.id,qi:ST.qi,target:v})}
   if(e.target.id==='guessf'){e.preventDefault();const v=(document.getElementById('guess').value||'').trim();if(v)sendGuess(v)}
 });
-app.addEventListener('change',e=>{if(e.target.id==='hint'&&isHost()){H.hint=e.target.checked;hostPublish()}});
+app.addEventListener('change',e=>{if(e.target.id==='hint'&&isHost())sendCmd('hint',e.target.checked)});
 app.addEventListener('toggle',e=>{if(e.target.id==='picker')ui.picker=e.target.open},true);
 document.addEventListener('mbogi-installable',()=>{if(ui.screen==='home'&&!ST)render()});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jc'){e.preventDefault();document.getElementById('join').click()}});
@@ -1095,7 +744,7 @@ const startCode=hashCode();
 if(SHARED)render();
 else if(startCode){
   const saved=load('mbogi-host-'+startCode);
-  if(saved&&saved.hostId===ME.id){H=saved;if(!H.mode)H.mode='likely';connect(startCode);if(isMeme()&&H.phase==='results')autoNext();if(isTrivia()&&H.phase==='question')triviaArm();if(isTrivia()&&H.phase==='results'){const qi=H.qi;trivAuto=setTimeout(()=>{if(H.phase==='results'&&H.qi===qi)hostNext()},6000)}}
+  if(!SERVER&&saved&&saved.hostId===ME.id){ENG=makeLocalEngine();ENG.load(saved);connect(startCode);ENG.resume()}
   else if(ME.name)connect(startCode);
   else render();
 }else render();

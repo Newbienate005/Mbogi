@@ -1,0 +1,107 @@
+/* Mbogi game modes and question pools, shared by the website and the game server. */
+(function (root) {
+function buildModes(Q, MEME) {
+const MODES={
+likely:{name:'Most Likely To',kind:'people',blurb:'Vote which friend fits each line.',lead:'Who is most likely to…',qs:[
+'get a supp and still act like nothing happened','finish their whole HELB in one week','sleep through a CAT',
+'become class rep and then disappear','create the group-assignment WhatsApp group and do nothing','graduate with First Class Honours',
+'still be in campus in 2032','become a millionaire first','borrow 200 bob and never pay back','start a new side hustle every month',
+'be on Fuliza by the 10th','be in a situationship right now','get married first','leave you on "seen"','go viral on TikTok',
+'cry at a wedding','fight a matatu tout over 20 bob change','survive alone in Tsavo','say "niko njiani" while still in bed',
+'become a pastor or a politician','move abroad and come back with an accent','finish a whole kilo of nyama choma alone',
+'forget their own birthday party','argue with the lecturer and win','be late to their own wedding','hijack the aux and play gengetone all night'],
+spicy:['have a secret situationship inside this group','send a risky text after 2 a.m.','get caught sneaking someone into the hostel',
+'lie about their body count','hook up at a campus party and pretend it never happened','still be texting their ex',
+'have the most dangerous search history','show up to a family function with a hickey','date two people from the same class',
+'kiss someone at a wedding','leave the club with someone they just met','catch feelings for a friend\'s ex',
+'flirt their way out of a fine','get walked in on','have a hidden folder on their phone','be the loudest neighbour at night',
+'fall for someone on a dating app in one day','marry their situationship'],
+wild:['have had sex in a public place','have a secret OnlyFans','have done it in the hostel with a roommate asleep','be the wildest in bed',
+'have a threesome first','send nudes to the wrong person','have done it in a car','be into a kink they would never admit',
+'hook up with someone in this group','have a friends-with-benefits right now','get caught in the act','have the highest body count',
+'fake it just to finish','have a booty call on speed dial','sleep with an ex "one last time"','join the mile-high club',
+'own a drawer full of toys','have a sex playlist ready']},
+wyr:{name:'Would You Rather',kind:'choice',blurb:'Pick a side. See who agrees.',lead:'Would you rather…',qs:[
+['Live in Nairobi with no car','Live in Diani with no WiFi'],['Eat only ugali for a month','Eat only chapati for a month'],
+['Ride a silent matatu','Ride a matatu with music at full blast for 3 hours'],['Have no data bundles for a week','Have no electricity for a week'],
+['Sit in Thika Road traffic every day','Wake up at 4 a.m. every day'],['Get HELB twice a year','Eat free at the mess forever'],
+['Have your mum read your WhatsApp','Have your lecturer read your WhatsApp'],['Be famous on TikTok','Be rich but unknown'],
+['Only listen to gengetone forever','Only listen to Lingala forever'],['Sit a CAT with zero preparation','Present a group assignment alone'],
+['Travel to Mombasa by bus','Travel to Kisumu by boda'],['Never eat nyama choma again','Never drink chai again'],
+['Share a hostel room with 6 people','Live alone with water only 3 days a week'],['Text your ex by mistake','Send a voice note to the class group by mistake'],
+['Be class rep','Be treasurer of a chama'],['Watch every Gor Mahia match','Never watch football again'],
+['Work at a bank in Upper Hill','Run your own kibanda'],['Have unlimited Safaricom data','Have unlimited KPLC tokens']],
+spicy:[['Kiss your ex','Kiss your crush\'s best friend'],['Have your mum see your search history','Have your crush see your chats about them'],
+['Date someone broke with great vibes','Date someone rich and boring'],['Show up to a family harusi with a hickey','Forget your date\'s name mid-kiss'],
+['Read your partner\'s DMs','Let them read yours'],['Be in a situationship forever','Stay single for 5 years'],
+['Go on a blind date set up by your mum','Go on one set up by the mbogi'],['Have your ex at your wedding','Have your crush there as someone else\'s plus-one'],
+['Send a risky text to the wrong person','Have your risky text read out in class'],['Date someone who snores','Date someone who never replies texts'],
+['Kiss in a packed matatu','Kiss in front of your parents'],['Have your partner be your ex\'s cousin','Have your partner be your lecturer\'s kid']],
+wild:[['Have sex with the lights on forever','Have sex with the lights off forever'],['Get caught by your parents','Get caught by your landlord'],
+['Hook up with your ex','Hook up with your crush\'s sibling'],['Only make out for a year','Only have quickies for a year'],
+['Have your partner moan your ex\'s name','Moan your ex\'s name yourself'],['Do it in a car','Do it on the beach in Diani'],
+['Date a great kisser who is bad in bed','Date a bad kisser who is great in bed'],['Have your mum find your toys','Have your pastor read your search history'],
+['Be blindfolded','Be the one holding the handcuffs'],['Hook up in a club bathroom','Hook up in a hostel shower'],
+['One wild one-night stand','A boring year-long relationship'],['Morning sex every day','Midnight sex every day'],
+['Have a threesome','Watch your partner in one'],['Never have sex again','Only have sex in a single bed in a hostel forever']]},
+nhie:{name:'Never Have I Ever',kind:'nhie',blurb:'Confess. Names are revealed.',lead:'Never have I ever…',qs:[
+'been late to a CAT','slept in a lecture','used Fuliza to buy lunch','borrowed money and "forgot" to pay back',
+'pretended to be on a call to avoid someone','missed my stop in a matatu','argued with a matatu conductor',
+'eaten someone else\'s food in the hostel','copied an assignment','said "niko njiani" when I hadn\'t left',
+'survived a whole day on chai and mandazi','left a group chat out of anger','stalked my crush\'s WhatsApp status',
+'cried over a result slip','forgotten my M-Pesa PIN','fallen asleep in a matatu and drooled','sent a message to the wrong person',
+'skipped class to watch a football match','spent all my HELB in one week','been chased by a dog in the village'],
+spicy:['kissed someone in this group','sent a risky photo','snuck someone into the hostel','hooked up and never texted back',
+'had a crush on a friend\'s partner','kissed a stranger at a party','been in a situationship for over 3 months','lied about my body count',
+'been caught making out','had a one-night stand','dated two people at the same time','stalked my ex\'s new partner',
+'flirted to get free drinks','had a crush on a lecturer','slid into someone\'s DMs drunk','used a dating app on campus',
+'woken up not knowing where I was','gone skinny dipping','kissed someone and regretted it immediately','had a "friends with benefits" arrangement'],
+wild:['had sex in a public place','had a threesome','sent nudes','had sex in a car','done it with a roommate in the room',
+'faked an orgasm','had a booty call','slept with an ex after the breakup','hooked up with someone in this group','been caught having sex',
+'had sex on a first date','used handcuffs or a blindfold','had a one-night stand without knowing their name','bought a sex toy',
+'watched porn with a partner','been someone\'s side piece','had a sex dream about someone in this group','hooked up in a club bathroom',
+'had sex in a hostel shower','done the walk of shame across campus']},
+takes:{name:'Hot Takes',kind:'take',blurb:'Agree or disagree. Find the rebels.',lead:'Hot take:',qs:[
+'Pilau is better than biryani','Chapati is better than ugali','Nairobi is overrated','Gengetone is dead','Mutura is the best street food',
+'Matatus should play music at full blast','Kenyan weddings are too long','Tea without milk is not tea','Campus is more about connections than grades',
+'Fuliza is a trap','Smocha is a full meal','Diani is better than Watamu','Group assignments should be banned','8 a.m. classes should be illegal',
+'Sukuma wiki is the most underrated food','EPL is more fun to watch than the Kenyan league','WhatsApp status is the new Facebook','Mandazi beats doughnuts'],
+spicy:['Body count matters','Situationships are better than relationships','You can stay friends with your ex','Kissing on the first date is fine',
+'Couples should share phone passwords','The guy should always pay on the first date','Long-distance relationships never work',
+'Flirting while in a relationship is cheating','A friend\'s ex is off-limits forever','Sliding into DMs is romantic',
+'You should meet the parents within 6 months','Dating someone in your class is a bad idea','Checking your partner\'s phone is never okay'],
+wild:['Size matters','Sex on the first date is fine','Threesomes ruin relationships','Faking it is sometimes necessary',
+'Morning sex beats night sex','Porn ruins expectations','Open relationships can work','Sexting is cheating',
+'Toys belong in every relationship','Your body count is nobody\'s business','Make-up sex is the best sex',
+'Friends with benefits never stays casual','Sleeping with an ex is always a mistake','Quickies are underrated']},
+rate:{name:'Rate It',kind:'rate',blurb:'Score things 1 to 5. Who is hardest to please?',lead:'Rate it, 1 to 5:',qs:[
+'Mess food','Nairobi nightlife','Matatu art','Gengetone','8 a.m. classes','Campus WiFi','Nyama choma at a roadside joint',
+'Kenyan weddings','Safaricom customer care','Diani beach','Chai and mandazi','Kenyan TikTok','Lecturers who post notes on WhatsApp',
+'Free food at church events','Thika Road at rush hour','Chapati from the kibanda','Group assignments','Campus parties'],
+spicy:['Your own flirting skills','Your love life right now','Kissing in public','Dating someone from your class','Situationships',
+'Dating apps','Your rizz on a scale of 1 to 5','Your ex (be honest)','Sliding into DMs','First dates at a nyama choma joint',
+'Your texting game','Long-distance relationships'],
+wild:['Your skills in bed (be honest)','Morning sex','Quickies','Sexting','Shower sex','Your kissing game','Dirty talk',
+'One-night stands','Friends with benefits','Make-up sex','Car hookups','Being on top','Hostel single beds for two','Your last hookup']}
+};
+
+MODES.meme={name:'Cap It!',kind:'meme',blurb:'Kenyan What Do You Meme. One judge, best caption wins.',lead:'Cap it:',qs:['When the matatu plays gospel at 7 a.m.'],spicy:['When your ex texts "hey stranger"'],wild:['When the hostel walls are too thin']};
+MODES.trivia={name:'Kenya Trivia Rush',kind:'trivia',blurb:'Fastest right answer scores most.',lead:'',qs:[['In which year did Kenya gain independence?','1963','1960','1965','1957']]};
+MODES.mole={name:'Mbogi Mole',kind:'mole',blurb:'Everyone knows the word except the Mole. Find them.',lead:'',qs:[['Kenyan food','Chapati']],spicy:[['Dating and romance','First date']],wild:[['After dark','Walk of shame']]};
+const CAPS={qs:['Wueh.','Niko njiani.','Hii ni Kenya.','Ata mimi sijui.','Pole kwa hiyo.','Sawa basi.','Haiya!','Tulia.'],spicy:[],wild:[]};
+if(MEME){const M=MEME;for(const p of ['qs','spicy','wild']){if(M.sit&&Array.isArray(M.sit[p])&&M.sit[p].length)MODES.meme[p]=M.sit[p];if(M.cap&&Array.isArray(M.cap[p]))CAPS[p]=M.cap[p]}}
+const RULES={likely:'Read the line and vote for the friend it fits best. Votes stay secret until the reveal.',
+wyr:'Pick one of two options. The reveal shows who picked what.',
+nhie:'Tap "I have" or "Never". Names are shown at the reveal, so be honest.',
+takes:'Agree or disagree with each hot take. The reveal shows who the rebels are.',
+rate:'Score each thing from 1 to 5. The reveal shows the group average.',
+meme:'A random judge reads each situation. Everyone else plays their funniest caption, and the judge picks the winner.',
+mole:'Everyone gets the secret word except the Mole. Give a clue, then vote out whoever you think is faking.',
+trivia:'Answer before the timer runs out. Right answers score more the faster you tap.'};
+if(Q)for(const k in MODES){const q=Q[k];if(q)for(const p of ['qs','spicy','wild'])if(Array.isArray(q[p])&&q[p].length)MODES[k][p]=q[p]}
+
+return { MODES, CAPS, RULES };
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = { buildModes };
+else root.MbogiModes = { buildModes };
+})(typeof self !== 'undefined' ? self : this);

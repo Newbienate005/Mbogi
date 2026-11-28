@@ -1,82 +1,106 @@
 /*
- * Mbogi game server: a small WebSocket relay that keeps secrets secret.
+ * Mbogi game server.
  *
- * The host's phone still runs the game. This server:
- *   - keeps each room's latest state and sends it to anyone who joins (like a retained message)
- *   - sends each player only what they are allowed to see:
- *       Mbogi Mole: the Mole never receives the secret word; others never learn who the Mole is
+ * Runs every game room itself (same rules as the website, from engine.js), so:
+ *   - games keep going even if the host's phone sleeps or leaves
+ *   - each player only receives what they are allowed to see
+ *       Mbogi Mole: the Mole never gets the word; nobody else learns who the Mole is
  *       Cap It!: each player only receives their own hand
- *   - delivers players' answers to the host only, not to everyone
- *   - keeps the host's full game state private, and hands it to a new host on handover or takeover
+ *   - nobody, not even the host's phone, holds the hidden game state
+ * Also keeps (in DATA_DIR) question feedback, crew season leaderboards and which questions each crew has played.
  */
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
 const { WebSocketServer } = require('ws');
+const { createEngine } = require('../engine.js');
+const { buildModes } = require('../modes.js');
 
 const PORT = process.env.PORT || 8080;
-const ROOM_TTL_MS = 6 * 60 * 60 * 1000;     // forget rooms idle for 6 hours
-const HOST_QUIET_MS = 30 * 1000;            // takeover allowed after the host is quiet this long
-const MAX_MSG = 256 * 1024;                 // bytes
-const TO_HOST = new Set(['join', 'vote', 'pick', 'guess']);
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
+const ADMIN_KEY = process.env.ADMIN_KEY || '';
+const ROOM_TTL_MS = 6 * 60 * 60 * 1000;   // forget rooms nobody has touched for 6 hours
+const HOST_GONE_MS = 45 * 1000;           // pass hosting on after the host has been away this long
+const TAKEOVER_MS = 20 * 1000;            // a player may ask to take over after this long
+const MAX_MSG = 256 * 1024;
+const ROOT = path.join(__dirname, '..');
 
-const rooms = new Map(); // code -> { state, hoststate, hostId, prevHostId, lastHost, clients: Map<socket, id>, touched }
+/* ---------- questions ---------- */
+const sandbox = { window: {} };
+vm.createContext(sandbox);
+for (const f of ['questions.js', 'meme.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), sandbox);
+const { MODES, CAPS } = buildModes(sandbox.window.MBOGI_Q, sandbox.window.MBOGI_MEME);
 
-function room(code) {
-  let r = rooms.get(code);
-  if (!r) { r = { state: null, hoststate: null, hostId: null, prevHostId: null, lastHost: 0, clients: new Map(), touched: Date.now() }; rooms.set(code, r); }
-  r.touched = Date.now();
-  return r;
+/* ---------- saved data ---------- */
+const DATA_FILE = path.join(DATA_DIR, 'mbogi-data.json');
+let data = { feedback: {}, season: {}, used: {} };
+try { fs.mkdirSync(DATA_DIR, { recursive: true }); data = Object.assign(data, JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'))); } catch (e) { /* first run */ }
+let saveTimer = null;
+function saveData() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { fs.writeFileSync(DATA_FILE + '.tmp', JSON.stringify(data)); fs.renameSync(DATA_FILE + '.tmp', DATA_FILE); }
+    catch (e) { console.error('save failed', e.message); }
+  }, 2000);
 }
+const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+function seasonOf(crew) {
+  const c = data.season[slug(crew)];
+  if (!c) return { name: crew, games: 0, table: [] };
+  const table = Object.entries(c.players).map(([n, p]) => ({ n, pts: p.pts, wins: p.wins, games: p.games }))
+    .sort((a, b) => b.pts - a.pts || b.wins - a.wins).slice(0, 30);
+  return { name: c.name, games: c.games, table };
+}
+function addSeason(crew, ranking) {
+  const k = slug(crew); if (!k) return;
+  const c = data.season[k] || (data.season[k] = { name: crew, games: 0, players: {} });
+  c.games++;
+  for (const r of ranking) {
+    const name = String(r.n || '').slice(0, 24); if (!name) continue;
+    const p = c.players[name] || (c.players[name] = { pts: 0, wins: 0, games: 0 });
+    p.pts += r.pts || 0; p.wins += r.win || 0; p.games++;
+  }
+  saveData();
+}
+
+/* ---------- rooms ---------- */
+const rooms = new Map(); // code -> { eng, state, clients: Map<ws,id>, touched, hostSeen }
 const send = (ws, obj) => { if (ws.readyState === 1) ws.send(JSON.stringify(obj)); };
 const socketsOf = (r, id) => [...r.clients].filter(([, cid]) => cid === id).map(([ws]) => ws);
-const hostConnected = r => r.hostId && socketsOf(r, r.hostId).length > 0;
 
 /* What one player is allowed to see of the shared state. */
 function viewFor(state, id) {
   if (!state || typeof state !== 'object') return state;
   const s = JSON.parse(JSON.stringify(state));
-  if (s.hands && typeof s.hands === 'object') s.hands = s.hands[id] ? { [id]: s.hands[id] } : {};
   const inGame = Array.isArray(s.players) && s.players.some(p => p && p.id === id);
-  if (!inGame) { delete s.secret; delete s.mole; delete s.hands; return s; }   // outsiders see nothing secret
+  if (!inGame) { delete s.secret; delete s.mole; delete s.hands; return s; }   // outsiders (and the TV) see nothing secret
+  if (s.hands && typeof s.hands === 'object') s.hands = s.hands[id] ? { [id]: s.hands[id] } : {};
   if (s.mode === 'mole' && ['question', 'vote', 'guess'].includes(s.phase)) {
     if (s.mole === id) { delete s.secret; if (s.hint === false) delete s.cat; }
     else if (s.phase !== 'guess') delete s.mole;   // the Mole is revealed once caught
   }
   return s;
 }
-function broadcastState(r) { for (const [ws, id] of r.clients) send(ws, { t: 'msg', k: 'state', m: viewFor(r.state, id) }); }
+function broadcast(r) { for (const [ws, id] of r.clients) send(ws, { t: 'msg', k: 'state', m: viewFor(r.state, id) }); }
 
-function onPub(ws, r, id, k, m) {
-  if (k === 'state') {
-    if (r.hostId && r.hostId !== id) return;                 // only the host may change the game
-    if (!m || typeof m !== 'object' || typeof m.hostId !== 'string') return;
-    if (m.hostId !== r.hostId) { r.prevHostId = r.hostId || id; r.hostId = m.hostId; }   // handover
-    r.state = m; r.lastHost = Date.now();
-    broadcastState(r);
-    return;
-  }
-  if (k === 'hoststate') {
-    if (id !== r.hostId && id !== r.prevHostId) return;
-    r.hoststate = m; r.lastHost = Date.now();
-    if (m && m.hostId && m.hostId !== id) for (const s of socketsOf(r, m.hostId)) send(s, { t: 'msg', k: 'hoststate', m });  // handover
-    return;
-  }
-  if (k === 'ping') {
-    if (id !== r.hostId) return;
-    r.lastHost = Date.now();
-    for (const [s] of r.clients) send(s, { t: 'msg', k: 'ping', m });
-    return;
-  }
-  if (TO_HOST.has(k)) {
-    if (!m || m.id !== id) return;                           // players can only speak for themselves
-    for (const s of socketsOf(r, r.hostId)) send(s, { t: 'msg', k, m });
-  }
-}
-
-function onTakeover(ws, r, id) {
-  if (!r.hoststate) return send(ws, { t: 'takeover-no', reason: 'No game to take over yet.' });
-  if (hostConnected(r) && Date.now() - r.lastHost < HOST_QUIET_MS) return send(ws, { t: 'takeover-no', reason: 'The host is still connected.' });
-  r.prevHostId = r.hostId; r.hostId = id;
-  send(ws, { t: 'takeover-ok', H: r.hoststate });
+function makeRoom(code, hostId) {
+  const r = { state: null, clients: new Map(), touched: Date.now(), hostSeen: Date.now() };
+  const owner = () => { const H = r.eng.H; return H ? (H.crew ? 'crew:' + slug(H.crew) : 'host:' + H.hostId) : 'x'; };
+  r.eng = createEngine({
+    MODES, CAPS,
+    emit: state => { r.state = state; r.touched = Date.now(); broadcast(r); },
+    store: {
+      get: k => (k === 'used' ? data.used[owner()] || {} : null),
+      set: (k, v) => { if (k === 'used') { data.used[owner()] = v; saveData(); } },
+    },
+    season: crew => seasonOf(crew),
+    onAwards: (crew, ranking) => addSeason(crew, ranking),
+  });
+  r.eng.create({ code, hostId });
+  r.state = r.eng.publicState();
+  rooms.set(code, r);
+  return r;
 }
 
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -88,19 +112,59 @@ function freeCode() {
   return null;
 }
 
-const server = http.createServer((req, res) => {
+/* ---------- HTTP ---------- */
+const hits = new Map();
+function limited(req, max) {
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const now = Date.now(), h = hits.get(ip) || { n: 0, t: now };
+  if (now - h.t > 60000) { h.n = 0; h.t = now; }
+  h.n++; hits.set(ip, h);
+  return h.n > max;
+}
+function json(res, code, obj) {
+  res.writeHead(code, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' });
+  res.end(JSON.stringify(obj));
+}
+function readBody(req) {
+  return new Promise(resolve => {
+    let b = ''; req.on('data', c => { b += c; if (b.length > 8192) req.destroy(); });
+    req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve({}); } });
+  });
+}
+
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST', 'access-control-allow-headers': 'content-type' });
+    return res.end();
+  }
   if (url.pathname === '/newroom') {
-    /* Reserve a code nobody is using, owned by the host who asked for it. */
     const id = url.searchParams.get('id') || '';
-    res.setHeader('access-control-allow-origin', '*');
-    res.setHeader('cache-control', 'no-store');
-    if (!id || id.length > 40) { res.writeHead(400, { 'content-type': 'application/json' }); return res.end('{"error":"bad id"}'); }
-    const code = freeCode();
-    if (!code) { res.writeHead(503, { 'content-type': 'application/json' }); return res.end('{"error":"no free codes"}'); }
-    const r = room(code); r.hostId = id;
-    res.writeHead(200, { 'content-type': 'application/json' });
-    return res.end(JSON.stringify({ code }));
+    if (!id || id.length > 40) return json(res, 400, { error: 'bad id' });
+    if (limited(req, 30)) return json(res, 429, { error: 'slow down' });
+    const code = freeCode(); if (!code) return json(res, 503, { error: 'no free codes' });
+    makeRoom(code, id);
+    return json(res, 200, { code });
+  }
+  if (url.pathname === '/feedback' && req.method === 'POST') {
+    if (limited(req, 60)) return json(res, 429, { error: 'slow down' });
+    const b = await readBody(req);
+    const mode = String(b.mode || ''), q = String(b.q || '').slice(0, 300), v = b.v === 'up' ? 'up' : 'down', heat = [0, 1, 2].includes(b.heat) ? b.heat : 0;
+    if (!MODES[mode] || !q) return json(res, 400, { error: 'bad feedback' });
+    const key = mode + ':' + heat + ':' + q;
+    const f = data.feedback[key] || (data.feedback[key] = { mode, heat, q, up: 0, down: 0 });
+    f[v]++; saveData();
+    return json(res, 200, { ok: true });
+  }
+  if (url.pathname === '/feedback' && req.method === 'GET') {
+    if (!ADMIN_KEY || url.searchParams.get('key') !== ADMIN_KEY) return json(res, 403, { error: 'admin key needed' });
+    const list = Object.values(data.feedback).sort((a, b) => (b.down - b.up) - (a.down - a.up));
+    return json(res, 200, { count: list.length, list });
+  }
+  if (url.pathname === '/season') {
+    const crew = url.searchParams.get('crew') || '';
+    if (!slug(crew)) return json(res, 400, { error: 'crew needed' });
+    return json(res, 200, seasonOf(crew));
   }
   if (url.pathname === '/' || url.pathname === '/health') {
     res.writeHead(200, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' });
@@ -109,6 +173,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(404); res.end();
 });
 
+/* ---------- WebSocket ---------- */
 const wss = new WebSocketServer({ server, maxPayload: MAX_MSG });
 wss.on('connection', ws => {
   let r = null, id = null;
@@ -119,25 +184,46 @@ wss.on('connection', ws => {
     if (msg.t === 'hello') {
       const code = String(msg.room || '').toUpperCase();
       if (!/^[A-Z0-9]{4}$/.test(code) || typeof msg.id !== 'string' || msg.id.length > 40) return send(ws, { t: 'error', reason: 'bad hello' });
+      const room = rooms.get(code);
+      if (!room) return send(ws, { t: 'noroom' });
       if (r) r.clients.delete(ws);
-      r = room(code); id = msg.id; r.clients.set(ws, id);
-      send(ws, { t: 'hello-ok', host: r.hostId });
-      if (r.state) send(ws, { t: 'msg', k: 'state', m: viewFor(r.state, id) });
-      if (r.hoststate && id === r.hostId) send(ws, { t: 'msg', k: 'hoststate', m: r.hoststate });
+      r = room; id = msg.id; r.clients.set(ws, id); r.touched = Date.now();
+      const H = r.eng.H; if (H && H.hostId === id) r.hostSeen = Date.now();
+      send(ws, { t: 'hello-ok', host: H && H.hostId });
+      send(ws, { t: 'msg', k: 'state', m: viewFor(r.state, id) });
       return;
     }
     if (!r) return;
     r.touched = Date.now();
-    if (msg.t === 'pub') onPub(ws, r, id, String(msg.k || ''), msg.m);
-    else if (msg.t === 'takeover') onTakeover(ws, r, id);
+    const H = r.eng.H; if (H && H.hostId === id) r.hostSeen = Date.now();
+    if (msg.t === 'pub') {
+      const k = String(msg.k || ''), m = msg.m;
+      if (!m || typeof m !== 'object' || m.id !== id) return;   // players can only speak for themselves
+      if (k === 'cmd') r.eng.cmd(id, String(m.c || ''), m.a);
+      else if (['join', 'vote', 'pick', 'guess'].includes(k)) r.eng.message(k, m);
+    } else if (msg.t === 'takeover') {
+      const hostHere = H && socketsOf(r, H.hostId).length > 0;
+      if (hostHere && Date.now() - r.hostSeen < TAKEOVER_MS) return send(ws, { t: 'takeover-no', reason: 'The host is still connected.' });
+      r.eng.setHost(id);
+    }
   });
   ws.on('close', () => { if (r) r.clients.delete(ws); });
 });
 
-// keep connections alive through proxies, and drop dead ones
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, r] of rooms) {
+    const H = r.eng.H; if (!H) continue;
+    // host gone for a while: hand hosting to someone still here, so the game never gets stuck
+    if (socketsOf(r, H.hostId).length) r.hostSeen = now;
+    else if (now - r.hostSeen > HOST_GONE_MS) {
+      const next = H.players.find(p => socketsOf(r, p.id).length);
+      if (next) { r.eng.setHost(next.id); r.hostSeen = now; }
+    }
+    if (!r.clients.size && now - r.touched > ROOM_TTL_MS) { r.eng.stop(); rooms.delete(code); }
+  }
+}, 10000);
 setInterval(() => { for (const ws of wss.clients) { if (!ws.isAlive) { ws.terminate(); continue; } ws.isAlive = false; try { ws.ping(); } catch {} } }, 25000);
-// forget idle rooms
-setInterval(() => { const now = Date.now(); for (const [code, r] of rooms) if (!r.clients.size && now - r.touched > ROOM_TTL_MS) rooms.delete(code); }, 10 * 60 * 1000);
 
-server.listen(PORT, () => console.log(`Mbogi game server listening on ${PORT}`));
+server.listen(PORT, () => console.log(`Mbogi game server listening on ${PORT} (data in ${DATA_DIR})`));
 module.exports = { viewFor };
