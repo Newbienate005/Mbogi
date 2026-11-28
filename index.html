@@ -113,6 +113,13 @@ details.picker.sub .chips{padding-bottom:12px}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
 .confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(760deg)}}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:10px 0 12px}
+.steps li{flex:1;display:flex;align-items:center;gap:6px;justify-content:center;padding:6px 4px;border-radius:10px;background:var(--chip);font-weight:700;font-size:14px;color:var(--soft)}
+.steps li b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--card);font-size:12px}
+.steps li.on{background:var(--pink);color:#fff}.steps li.on b{background:#fff;color:#e0156b}
+.steps li.done{color:var(--ink)}
+.memecard.peek{display:block;width:100%;text-align:left;border:0;cursor:pointer;font:700 clamp(22px,5vw,30px)/1.2 Rubik,sans-serif}
+.memecard.peek small{display:block;font:500 15px Rubik,sans-serif;margin-top:8px;opacity:.85}
 .switch{border:3px solid var(--pink);border-radius:14px;padding:14px;margin:0 0 16px;background:var(--card)}
 .switch .modes{margin:0}.switch .modes button:disabled{opacity:.45;cursor:not-allowed}
 .rule{background:var(--chip);border-left:5px solid var(--pink);border-radius:8px;padding:10px 12px;margin:0 0 14px;font-weight:500}
@@ -442,7 +449,7 @@ function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q
 function pendingIds(){
   if(!ST||!ST.players)return[];const all=ST.players.map(p=>p.id);
   if(ST.phase==='question'){
-    if(ST.mode==='mole'){const row=(ST.clues||[])[ST.cr]||{};return all.filter(id=>!row[id])}
+    if(ST.mode==='mole')return all.filter(id=>!(ST.cluesIn||[]).includes(id));
     if(ST.mode==='trivia')return all.filter(id=>!(ST.answered||[]).includes(id));
     if(ST.mode==='meme')return all.filter(id=>id!==ST.judge&&!(ST.voted||[]).includes(id));
     return all.filter(id=>!(ST.voted||[]).includes(id));
@@ -468,6 +475,7 @@ function seasonBlock(se){
 }
 function pendingBar(){
   const ids=pendingIds();if(!ids.length)return'';
+  if(ST.mode==='mole'&&ST.phase==='question')return `<div class="pending"><span class="muted">Waiting for ${ids.length} more ${ids.length===1?'clue':'clues'}</span></div>`;
   const names=ids.map(id=>{const p=ST.players.find(x=>x.id===id);return p?`<span class="pend">${dot(id)}${esc(p.id===ME.id?'You':p.name)}</span>`:''}).join('');
   return `<div class="pending"><span class="muted">Waiting for</span>${names}</div>`;
 }
@@ -591,37 +599,48 @@ function cluesBlock(upto){
     h+=`<p class="lbl" style="margin:14px 0 6px">Clue round ${r+1}</p><div class="chips">${ST.players.filter(p=>row[p.id]).map(p=>`<span class="chip"><b>${esc(p.name)}:</b>&nbsp;${esc(row[p.id])}</span>`).join('')}</div>`}
   return h;
 }
+function moleSteps(at){
+  const st=['Clues','Vote','Reveal'];
+  return `<ol class="steps">${st.map((t,i)=>`<li class="${i===at?'on':i<at?'done':''}"><b>${i+1}</b>${t}</li>`).join('')}</ol>`;
+}
 function moleIdCard(){
-  const isM=ST.mole===ME.id;
-  return isM?`<div class="memecard"><span>Your secret</span>You are the Mole${ST.hint?`<div style="font:500 17px Rubik,sans-serif;margin-top:8px;opacity:.85">Category: ${esc(ST.cat)}</div>`:''}</div>
-  <p class="muted" style="margin-top:10px">Blend in. Give clues that sound right without knowing the word. If you get caught, you get one guess to steal the win.</p>`
-  :`<div class="memecard"><span>The secret word · ${esc(ST.cat)}</span>${esc(ST.secret)}</div>
-  <p class="muted" style="margin-top:10px">One player doesn't know this word. Give a clue that proves you know it, without giving it away.</p>`;
+  const isM=ST.mole===ME.id,open=(ui.peek||{})[ST.qi];
+  if(!open)return `<button type="button" class="memecard peek" id="peek"><span>Your secret · keep it hidden</span>Tap to see it<small>Cover your screen first. Tap again to hide.</small></button>`;
+  return `<button type="button" class="memecard peek" id="peek">${isM
+    ?`<span>Your secret</span>You are the Mole${ST.hint&&ST.cat?`<small>Category: ${esc(ST.cat)}</small>`:'<small>You get no hints this time.</small>'}`
+    :`<span>Your secret · ${esc(ST.cat)}</span>${esc(ST.secret)}<small>Tap to hide</small>`}</button>
+  <p class="muted" style="margin-top:10px">${isM
+    ?'Everyone else knows a secret word. You don\'t. Read their clues and give one that sounds like you know it too. If you get voted out, you get one guess at the word to still win.'
+    :'One player is the Mole and doesn\'t know this word. Give a clue that shows you know it, but not so obvious that the Mole can guess the word.'}</p>`;
 }
 function moleQuestion(){
-  const row=(ST.clues||[])[ST.cr]||{},mine=row[ME.id],got=Object.keys(row).length;
-  return `<div class="meta"><span>Mbogi Mole${lvl()?(lvl()===2?' (Wild)':' (Spicy)'):''} · Round ${ST.qi+1} of ${ST.total}</span><span>${got}/${ST.players.length} clues</span></div>
+  const mine=((ST.clues||[])[ST.cr]||{})[ME.id],got=(ST.cluesIn||[]).length,n=ST.players.length;
+  return `<div class="meta"><span>Mbogi Mole${lvl()?(lvl()===2?' (Wild)':' (Spicy)'):''} · Round ${ST.qi+1} of ${ST.total}</span><span>${got}/${n} clues in</span></div>
   <div class="prog"><i style="width:${(ST.qi/ST.total)*100}%"></i></div>
+  ${moleSteps(0)}
   ${moleIdCard()}
-  ${cluesBlock(ST.cr-1)}
-  <p class="lbl" style="margin:16px 0 6px">Clue round ${ST.cr+1} of ${ST.clueRounds}${ST.cr===0?` · <span class="muted" style="font-weight:400">${esc(nameOf(ST.first))} reads theirs out first</span>`:''}</p>
-  ${mine?`<div class="status">Your clue: <b>${esc(mine)}</b>. Waiting for the rest.</div>`
-  :`<form class="row" id="cluef"><input class="inp" id="clue" maxlength="30" autocomplete="off" placeholder="One word or short clue" style="flex:1;margin:0"><button class="btn" type="submit">Send</button></form>`}
+  ${ST.cr>0?`<p class="lbl" style="margin:16px 0 0">Clues so far</p>`+cluesBlock(ST.cr-1):''}
+  <p class="lbl" style="margin:16px 0 6px">Your clue · round ${ST.cr+1} of ${ST.clueRounds}</p>
+  ${mine?`<div class="status">You sent <b>${esc(mine)}</b>. Everyone's clues show up together once all ${n} are in.</div>`
+  :`<form class="row" id="cluef"><input class="inp" id="clue" maxlength="30" autocomplete="off" placeholder="One word, e.g. ${ST.mole===ME.id?'something vague':'something related'}" style="flex:1;margin:0"><button class="btn" type="submit">Send</button></form>
+  <p class="muted small" style="margin-top:6px">One word or a short phrase. Nobody sees it until everyone has sent theirs.</p>`}
   ${isHost()?`<div class="row" style="margin-top:14px"><button class="btn alt" id="reveal">Close clues</button><span class="muted">Moves on without anyone still typing.</span></div>`:''}`;
 }
 function moleVoteView(){
-  const mine=myVotes['m'+ST.qi],got=(ST.votedIds||[]).length;
+  const mine=myVotes['m'+ST.qi],got=(ST.votedIds||[]).length,isM=ST.mole===ME.id;
   return `<div class="meta"><span>Mbogi Mole · Round ${ST.qi+1} of ${ST.total}</span><span>${got}/${ST.players.length} voted</span></div>
+  ${moleSteps(1)}
   <h2 style="margin-top:8px">Who is the Mole?</h2>
+  <p class="muted">${isM?'Vote for someone else to throw them off.':'Look for the clue that doesn\'t quite fit the word.'} The player with the most votes is out. A tie means nobody goes out, and the Mole escapes.</p>
   ${cluesBlock(ST.clueRounds-1)}
-  <p class="lbl" style="margin:16px 0 8px">Vote someone out</p>
+  <p class="lbl" style="margin:16px 0 8px">Your vote</p>
   <div class="names">${ST.players.filter(p=>p.id!==ME.id).map(p=>`<button type="button" data-molevote="${esc(p.id)}" aria-pressed="${mine===p.id}">${esc(p.name)}</button>`).join('')}</div>
-  <div class="status">${mine?'Vote locked in. You can change it until everyone has voted.':'Votes are secret until the reveal. A tie means nobody goes out.'}</div>
+  <div class="status">${mine?'Vote locked in. You can change it until everyone has voted.':'Votes stay secret until the reveal.'}</div>
   ${isHost()?`<div class="row" style="margin-top:14px"><button class="btn alt" id="closevote">Close voting</button></div>`:''}`;
 }
 function moleGuessView(){
   const isM=ST.mole===ME.id;
-  return `<h2>Caught! ${esc(nameOf(ST.mole))} was the Mole</h2>
+  return `${moleSteps(2)}<h2>Caught! ${esc(nameOf(ST.mole))} was the Mole</h2>
   <p>${isM?'You have one guess. Name the secret word to steal the win.':`${esc(nameOf(ST.mole))} gets one guess at the word. If they get it, the Mole still wins.`}</p>
   ${isM?`<form class="row" id="guessf"><input class="inp" id="guess" maxlength="40" autocomplete="off" placeholder="The secret word is…" style="flex:1;margin:0"><button class="btn" type="submit">Guess</button></form>`:'<div class="status">Waiting for the Mole\'s guess…</div>'}`;
 }
@@ -629,6 +648,7 @@ function moleResults(){
   const t=ST.tally||{},moleWon=ST.winner==='mole';
   const head=moleWon?(ST.out===ST.mole?`The Mole guessed "${esc(ST.guess)}" and stole the win!`:ST.out?`Wrong person! ${esc(nameOf(ST.out))} was innocent.`:'A tie. Nobody went out, so the Mole escaped.'):(`The mbogi wins! The Mole guessed "${esc(ST.guess||'nothing')}".`);
   return `<div class="meta"><span>Mbogi Mole · Round ${ST.qi+1} of ${ST.total}</span><span>Results</span></div>
+  ${moleSteps(2)}
   <span class="crown" style="margin-top:8px">${moleWon?'Mole wins':'Mbogi wins'}</span>
   <div class="big" style="font-size:clamp(26px,6vw,40px)">${esc(nameOf(ST.mole))} was the Mole</div>
   <p>${head}</p>
@@ -638,7 +658,7 @@ function moleResults(){
   <p class="lbl" style="margin:10px 0 6px">Scores</p>
   <div class="chips">${(ST.scores||[]).map(x=>`<span class="chip">${esc(x.n)} · ${Number(x.s)||0}</span>`).join('')}</div>
   ${isHost()&&!moleWon&&ST.guess?`<div class="row" style="margin:6px 0 14px"><button class="btn alt" id="override">Count the guess as right</button><span class="muted">For close spellings or nicknames.</span></div>`:''}
-  <p class="muted">Mbogi win: +1 each, +2 if you voted for the Mole. Mole escapes: +3. Mole steals with a guess: +2.</p>
+  <p class="muted"><b>Points:</b> if the mbogi catches the Mole, everyone else gets 1, plus 1 more if they voted for the Mole. If the Mole escapes, the Mole gets 3. If the Mole is caught but guesses the word, the Mole gets 2.</p>
   ${isHost()?`<button class="btn" id="next">${ST.qi+1<ST.total?'Next round':'See the awards'}</button>`:'<div class="status">Waiting for the host…</div>'}`;
 }
 let trivLocal={qi:-1,t0:0};
@@ -805,6 +825,7 @@ app.addEventListener('click',e=>{
     case'shareimg':{const a=curAwards();if(a&&!ui.sharing)shareImage(a)}break;
     case'start':if(isHost())sendCmd('start');break;
     case'override':if(isHost())sendCmd('override');break;
+    case'peek':ui.peek=ui.peek||{};ui.peek[ST.qi]=!ui.peek[ST.qi];render();break;
     case'judgeopen':ui.judgeOpen=true;render();break;
     case'judgeclose':ui.judgeOpen=false;render();break;
     case'customsave':if(isHost()){const t=(document.getElementById('customtext')||{}).value||'',only=!!(document.getElementById('customonly')||{}).checked;

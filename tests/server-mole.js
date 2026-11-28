@@ -15,7 +15,8 @@ const submit=(w,id,val)=>{const f=w.document.getElementById(id);if(!f)return fal
  console.log('round options:',[...A.document.querySelectorAll('[data-count]')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join(' '));
  $(A,'[data-cr="1"]').click();await wait(60);$(A,'[data-count="3"]').click();await wait(30);$(A,'#start').click();await wait(120);
  for(let r=0;r<3;r++){
-  const cards=W.map(w=>$(w,'.memecard').textContent);
+  for(const w of W){if(!/You are the Mole|secret word|Your secret ·.*[a-z]/.test(w.document.querySelector('.memecard')?.textContent||'')||/Tap to see/.test(w.document.querySelector('.memecard')?.textContent||''))w.document.querySelector('#peek')?.click()}await wait(50);
+ const cards=W.map(w=>$(w,'.memecard').textContent);
   const moleIdx=cards.findIndex(c=>c.includes('You are the Mole'));const word=cards.find(c=>!c.includes('Mole'));
   console.log(`R${r+1} mole=${['Nate','Bee','Cee','Dee'][moleIdx]} | word card: ${word} | mole card: ${cards[moleIdx]}`);
   // typing preserved test

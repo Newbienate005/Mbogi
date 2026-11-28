@@ -206,7 +206,8 @@ function lev(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j
 function guessOk(g,w){const a=norm(g),b=norm(w);if(!a)return false;return a===b||(b.length>5&&lev(a,b)<=2)||(b.length>3&&lev(a,b)<=1)}
 function moleRound(){
   const P=H.players;H.M={mole:P[Math.floor(Math.random()*P.length)].id,cr:0,clues:[{}],votes:{},out:null,guess:'',ok:null,winner:null,
-    first:P[Math.floor(Math.random()*P.length)].id};
+    first:null};
+  {const others=P.filter(p=>p.id!==H.M.mole);H.M.first=others.length?others[Math.floor(Math.random()*others.length)].id:null}
   H.phase='question';
 }
 function moleVote(m){
@@ -250,7 +251,7 @@ function moleOverride(){
 }
 function molePublic(s){
   const M=H.M;if(!M)return;const w=H.qs[H.qi]||['',''];
-  s.cat=w[0];s.secret=w[1];s.mole=M.mole;s.first=M.first;s.cr=M.cr;s.clueRounds=H.clueRounds||2;s.hint=H.hint!==false;
+  s.cat=w[0];s.secret=w[1];s.mole=M.mole;s.first=M.first;s.cr=M.cr;s.cluesIn=Object.keys((M.clues[M.cr])||{});if(H.phase!=='results')s.qkey='';s.clueRounds=H.clueRounds||2;s.hint=H.hint!==false;
   s.clues=M.clues;s.votedIds=H.phase==='vote'?Object.keys(M.votes):[];
   if(H.phase==='results'||H.phase==='guess'){const t={};Object.values(M.votes).forEach(id=>t[id]=(t[id]||0)+1);s.tally=t;s.out=M.out}
   if(H.phase==='results'){s.winner=M.winner;s.guess=M.guess;s.ok=M.ok;s.scores=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s)}

@@ -12,6 +12,7 @@ const submit=(w,id,val)=>{const f=w.document.getElementById(id);if(!f)return fal
  // MOLE secrecy
  $(A,'[data-mode="mole"]').click();await wait(200);$(A,'[data-cr="1"]').click();await wait(150);$(A,'#hint').checked=false;$(A,'#hint').dispatchEvent(new A.Event('change',{bubbles:true}));await wait(150);$(A,'[data-count="3"]').click();await wait(50);$(A,'#start').click();await wait(400);
  // inspect raw state received by each guest via their ws: read rendered text + internal ST not accessible -> check DOM and re-request raw by opening a spy socket
+ for(const w of W){if(!/You are the Mole|secret word|Your secret ·.*[a-z]/.test(w.document.querySelector('.memecard')?.textContent||'')||/Tap to see/.test(w.document.querySelector('.memecard')?.textContent||''))w.document.querySelector('#peek')?.click()}await wait(50);
  const cards=W.map(w=>$(w,'.memecard').textContent);console.log('cards:',cards.map((c,i)=>['Nate','Bee','Cee','Dee'][i]+': '+c).join(' || '));
  const WS=require('ws');
  const spy=async id=>new Promise(res=>{const s=new WS('ws://localhost:'+(process.env.TEST_PORT||8099)+'');s.on('open',()=>s.send(JSON.stringify({t:'hello',room:code,id})));s.on('message',d=>{const m=JSON.parse(d);if(m.k==='state'){s.close();res(m.m)}})});

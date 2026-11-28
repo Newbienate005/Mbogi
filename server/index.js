@@ -74,11 +74,20 @@ function viewFor(state, id) {
   if (!state || typeof state !== 'object') return state;
   const s = JSON.parse(JSON.stringify(state));
   const inGame = Array.isArray(s.players) && s.players.some(p => p && p.id === id);
-  if (!inGame) { delete s.secret; delete s.mole; delete s.hands; return s; }   // outsiders (and the TV) see nothing secret
+  if (!inGame) {
+    delete s.secret; delete s.mole; delete s.hands;
+    if (s.mode === 'mole') { delete s.qkey; if (s.phase === 'question' && Array.isArray(s.clues)) s.clues[s.cr] = {}; }
+    return s;
+  }   // outsiders (and the TV) see nothing secret
   if (s.hands && typeof s.hands === 'object') s.hands = s.hands[id] ? { [id]: s.hands[id] } : {};
   if (s.mode === 'mole' && ['question', 'vote', 'guess'].includes(s.phase)) {
     if (s.mole === id) { delete s.secret; if (s.hint === false) delete s.cat; }
     else if (s.phase !== 'guess') delete s.mole;   // the Mole is revealed once caught
+    // clues for the round in progress stay hidden until everyone has sent one (you only get your own)
+    if (s.phase === 'question' && Array.isArray(s.clues) && s.clues[s.cr]) {
+      const row = s.clues[s.cr]; s.clues[s.cr] = row[id] ? { [id]: row[id] } : {};
+    }
+    delete s.qkey;
   }
   return s;
 }

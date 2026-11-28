@@ -96,7 +96,7 @@ nhie:'Tap "I have" or "Never". Names are shown at the reveal, so be honest.',
 takes:'Agree or disagree with each hot take. The reveal shows who the rebels are.',
 rate:'Score each thing from 1 to 5. The reveal shows the group average.',
 meme:'A random judge reads each situation. Everyone else plays their funniest caption, and the judge picks the winner. The judge can hand over judging any time.',
-mole:'Everyone gets the secret word except the Mole. Give a clue, then vote out whoever you think is faking.',
+mole:'Everyone gets the same secret word, except one player: the Mole. 1) Everyone types a one-word clue about the word. 2) Everyone votes on who they think is the Mole. 3) If the Mole is caught, they get one guess at the word to still win.',
 trivia:'Answer before the timer runs out. Right answers score more the faster you tap.'};
 if(Q)for(const k in MODES){const q=Q[k];if(q)for(const p of ['qs','spicy','wild'])if(Array.isArray(q[p])&&q[p].length)MODES[k][p]=q[p]}
 

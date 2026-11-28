@@ -116,7 +116,7 @@ const name=id=>((ST.players||[]).find(p=>p.id===id)||{}).name||'Someone';
 function pending(){
   const all=(ST.players||[]).map(p=>p.id);
   if(ST.phase==='question'){
-    if(ST.mode==='mole'){const row=(ST.clues||[])[ST.cr]||{};return all.filter(id=>!row[id])}
+    if(ST.mode==='mole')return all.filter(id=>!(ST.cluesIn||[]).includes(id));
     if(ST.mode==='trivia')return all.filter(id=>!(ST.answered||[]).includes(id));
     if(ST.mode==='meme')return all.filter(id=>id!==ST.judge&&!(ST.voted||[]).includes(id));
     return all.filter(id=>!(ST.voted||[]).includes(id));
