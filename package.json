@@ -4,7 +4,17 @@
   "private": true,
   "description": "Mbogi party games: WebSocket game server (the website itself is served by GitHub Pages)",
   "main": "server/index.js",
-  "scripts": { "start": "node server/index.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": { "ws": "8.18.0" }
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node tests/run.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "8.18.0"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.3"
+  }
 }

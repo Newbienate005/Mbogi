@@ -19,11 +19,31 @@ Party games for the mbogi: Kenyan campus edition.
 
 Leave `MBOGI_SERVER` empty to go back to the free public relay. On Railway's Free plan the server sleeps when idle, so the first person into a room waits a few seconds while it wakes up.
 
+## How it fits together
+
+- `index.html`: the game on each phone. `tv.html` is the big-screen view, and `charades.html`, `bomb.html` and `local.html` are the one-phone games.
+- `engine.js`: the game rules, in one place. The game server runs every room with it. If `config.js` has no server, the host's phone runs it instead and the game uses the free public relay.
+- `modes.js`, `questions.js`, `meme.js`: the modes and question banks.
+- `server/index.js`: the game server (Railway). It runs the rooms, sends each player only what they're allowed to see, and passes hosting on if the host disappears. It also saves question ratings, crew season leaderboards and which questions each crew has played, in `DATA_DIR`.
+
+**Server settings (Railway variables)**
+
+- `DATA_DIR`: where to save data. Point it at a Railway volume, e.g. `/data`, so the data survives restarts.
+- `ADMIN_KEY`: a secret that unlocks `GET /feedback?key=…`, the list of questions players marked as flops.
+
+**Tests**
+
+Run `npm install` once, then `npm test`. It starts a local game server and plays full games with simulated phones in every mode, over both the server and the public relay. GitHub runs the same tests on every push (`.github/workflows/test.yml`).
+
 ## Using the app
 
 - **Install it**: open the site in Chrome on Android and tap **Install the Mbogi app** on the home screen, or tap Share → **Add to Home Screen** on iPhone. It gets an icon and opens full screen. Charades and Pass the Bomb then work fully offline.
 - **Joining**: friends scan the QR code in the lobby, tap the WhatsApp link, or type the 4-letter code.
 - **Screen stays on** during games, so the host's phone doesn't lock and freeze everyone.
+- **Your own questions**: in the lobby, open *Your own questions* for the selected mode. You can mix them in with the built-in questions or play only yours. They're saved on the host's phone.
+- **Season leaderboard**: set a *Crew name* in the lobby. Every finished game adds points (3 for 1st, 2 for 2nd, 1 for 3rd), and the standings show on the awards screen.
+- **TV mode**: open `tv.html` on a laptop or smart TV and enter the room code. It shows the questions, results and awards big, with who's still answering along the bottom.
+- **Rate questions**: tap *Good one* or *Flop* under any question.
 - **Bored mid-game?** The host taps **Switch game** at the bottom of any screen and picks another mode. Everyone stays in the room and the new game starts straight away. **Back to lobby** is there too.
 - **Host left?** The host can hand over hosting in the lobby. If the host goes quiet for about 35 seconds, everyone else sees a **Take over hosting** button, and the game carries on from where it stopped.
 - The green or red dot in the header shows whether your phone is connected.

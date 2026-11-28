@@ -13,7 +13,7 @@ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const HEAT=['','Spicy 18+','Wild 18+'];
 function heat(){return H?(H.heat!=null?H.heat:(H.spicy?1:0)):0}
 function saveH(){if(env.save)env.save(H)}
-function hostPublish(){if(!H)return;saveH();env.emit(publicState(),H);if(H.phase==='awards'&&!H.seasonDone){H.seasonDone=true;seasonAward()}}
+function hostPublish(){if(!H)return;if(H.phase==='awards'&&!H.seasonDone){H.seasonDone=true;seasonAward()}saveH();env.emit(publicState(),H)}
 function publicState(){
   const s={hostId:H.hostId,code:H.code,mode:H.mode,heat:heat(),spicy:heat()>0,phase:H.phase,players:H.players,qi:H.qi,total:H.qs.length,count:H.count,dur:H.dur||15,clueRounds:H.clueRounds||2,hint:H.hint!==false,crew:H.crew||'',pool:poolNow().length,fresh:freshLeft(),custom:customSummary(),qkey:H.phase==='lobby'?'':qkey(H.qs[H.qi]||'')};
   if(H.phase==='question'||H.phase==='results'||H.phase==='judging'){s.q=H.qs[H.qi];s.voted=Object.keys(H.votes[H.qi]||{})}
@@ -123,7 +123,7 @@ function awards(){
   return{mode:mname,label:'Has done it all',sub:list[0]?'Guilty of '+list[0].h+' out of '+Q:'',
     list:list.map((x,i)=>({n:x.n,line:x.h+'/'+Q+' guilty',detail:i===0&&(!list[1]||x.h>list[1].h)?'Has done it all':i===list.length-1&&list.length>1&&x.h<list[0].h?'Certified innocent (allegedly)':''}))};
 }
-const HAND=7,AUTO_MS=3000;
+const HAND=7,DRUM_MS=1500,AUTO_MS=3000+DRUM_MS;
 const isMeme=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='meme';
 function capPool(){const h=heat();return h===2?CAPS.wild.concat(CAPS.spicy,CAPS.qs):h===1?CAPS.spicy.concat(CAPS.qs):CAPS.qs}
 function draw(n){
@@ -177,7 +177,7 @@ function triviaReveal(){
   const T=H.T;clearTimeout(qTimer);H.scores=H.scores||{};T.pts={};
   Object.entries(T.got).forEach(([id,g])=>{if(g.a===T.ans){const p=Math.round(1000-500*Math.min(1,g.t/(H.dur*1000)));T.pts[id]=p;H.scores[id]=(H.scores[id]||0)+p;H.right[id]=(H.right[id]||0)+1}});
   H.phase='results';clearTimeout(trivAuto);const qi=H.qi;
-  trivAuto=setTimeout(()=>{if(H&&isTrivia()&&H.phase==='results'&&H.qi===qi)hostNext()},6000);
+  trivAuto=setTimeout(()=>{if(H&&isTrivia()&&H.phase==='results'&&H.qi===qi)hostNext()},6000+DRUM_MS);
 }
 function triviaPublic(s){
   const T=H.T;if(!T)return;s.q=H.qs[H.qi][0];s.opts=T.opts;s.dur=H.dur;s.answered=Object.keys(T.got);
@@ -348,7 +348,7 @@ function resume(){
   if(!H)return;
   if(isMeme()&&H.phase==='results')autoNext();
   if(isTrivia()&&H.phase==='question')triviaArm();
-  if(isTrivia()&&H.phase==='results'){const qi=H.qi;trivAuto=setTimeout(()=>{if(H&&H.phase==='results'&&H.qi===qi)hostNext()},6000)}
+  if(isTrivia()&&H.phase==='results'){const qi=H.qi;trivAuto=setTimeout(()=>{if(H&&H.phase==='results'&&H.qi===qi)hostNext()},6000+DRUM_MS)}
 }
 function stop(){clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer)}
 function setHost(id){if(!H)return;if(!H.players.some(p=>p.id===id))return;H.hostId=id;hostPublish()}

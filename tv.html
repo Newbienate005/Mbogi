@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mbogi TV</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the big screen at the party, loud and readable from the sofa
+   IDEA: the matatu's lit-up destination board, filling the TV
+   PICTURE: the current question or result, huge, with who is still thinking along the bottom
+   COLOUR and TYPE: near-black ground, matatu yellow and hot pink; Bungee headlines, Rubik for names
+   LAYOUT: top bar (logo, room, progress), one big stage, bottom strip of players */
+:root{--bg:#120f08;--ink:#fff6d6;--soft:#bfb18a;--y:#ffd21f;--p:#ff4f9a;--card:#1f1a0e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 clamp(16px,1.6vw,26px)/1.4 Rubik,system-ui,sans-serif;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:2vh 3vw;border-bottom:.6vh solid transparent;border-image:repeating-linear-gradient(-45deg,var(--y) 0 18px,var(--p) 18px 36px) 1}
+.logo{display:flex;align-items:center;gap:1vw}.logo svg{width:clamp(40px,4vw,72px);height:auto}
+.logo b{font:400 clamp(28px,3vw,54px)/1 Bungee,Impact,sans-serif;color:var(--y);text-shadow:3px 3px 0 #e0156b}
+.meta{font:400 clamp(16px,1.6vw,28px) Bungee,sans-serif;color:var(--soft);text-align:right}
+.meta em{font-style:normal;color:var(--p)}
+.stage{height:calc(100vh - 22vh);display:flex;flex-direction:column;justify-content:center;padding:2vh 5vw;gap:2.5vh}
+.lead{font:400 clamp(18px,2vw,36px) Bungee,sans-serif;color:var(--p)}
+.q{font:700 clamp(32px,4.6vw,92px)/1.12 Rubik,sans-serif;text-wrap:balance;max-width:85vw}
+.big{font:400 clamp(40px,7vw,150px)/1 Bungee,Impact,sans-serif;color:var(--y)}
+.huge{font:400 clamp(80px,16vw,300px)/1 Bungee,Impact,sans-serif;color:var(--y);letter-spacing:.08em}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.duo div,.opt{background:var(--card);border:.4vw solid var(--y);border-radius:1.4vw;padding:2.5vh 2vw;font:700 clamp(24px,2.6vw,54px)/1.2 Rubik,sans-serif}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.4vw}
+.opt{border:0;color:#fff}.o0{background:#c2185b}.o1{background:#1565c0}.o2{background:#2e7d32}.o3{background:#e65100}
+.opt.no{opacity:.3}.opt.yes{outline:.6vw solid var(--y)}
+.bars{display:grid;gap:1.4vh;max-width:80vw}
+.bar{display:grid;grid-template-columns:minmax(0,22vw) 1fr 6vw;gap:1.4vw;align-items:center;font-weight:700;font-size:clamp(20px,2.2vw,44px)}
+.bar .t{height:clamp(22px,3.6vh,48px);background:#2b2414;border-radius:1vw;overflow:hidden}
+.bar .t i{display:block;height:100%;width:0;background:var(--ink);border-radius:1vw;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar.win .t i{background:var(--p)}.bar .c{text-align:right}
+.bar small{display:block;font-weight:500;font-size:.6em;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--y);color:#15120a;border-radius:1.6vw;padding:3vh 3vw;font:700 clamp(28px,3.6vw,72px)/1.15 Rubik,sans-serif;box-shadow:1vw 1vw 0 #e0156b;max-width:80vw}
+.card span{display:block;font:400 clamp(14px,1.2vw,22px) Bungee,sans-serif;color:#e0156b;margin-bottom:1vh}
+.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(26vw,1fr));gap:1.4vw}
+.caps div{background:var(--card);border:.3vw solid var(--soft);border-radius:1vw;padding:2vh 1.4vw;font-weight:700;font-size:clamp(20px,2vw,40px)}
+.clues{display:grid;grid-template-columns:repeat(auto-fill,minmax(22vw,1fr));gap:1vw}
+.clues div{background:var(--card);border-radius:1vw;padding:1.4vh 1.2vw;font-size:clamp(18px,1.8vw,36px)}.clues b{color:var(--y)}
+.bottom{position:fixed;left:0;right:0;bottom:0;height:9vh;display:flex;align-items:center;gap:1vw;padding:0 3vw;background:#0b0905;overflow:hidden}
+.bottom span{white-space:nowrap;font-weight:700;padding:.6vh 1.2vw;border-radius:99px;background:#2b2414;font-size:clamp(14px,1.4vw,26px)}
+.bottom span.wait{background:var(--p);color:#fff}
+.bottom em{font-style:normal;color:var(--soft);white-space:nowrap;margin-right:.6vw}
+.join{display:grid;grid-template-columns:auto 1fr;gap:4vw;align-items:center}
+.qr{background:#fff;border-radius:1.4vw;padding:1.2vw;width:clamp(180px,22vw,420px)}.qr svg{display:block;width:100%;height:auto}
+.timer{font:400 clamp(60px,9vw,180px)/1 Bungee,sans-serif;color:var(--p)}
+.drum{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;height:100%;text-align:center}
+.drum .roll{font:400 clamp(40px,8vw,160px) Bungee,sans-serif;color:var(--y);animation:shake .12s infinite}
+@keyframes shake{0%{transform:translate(0,0) rotate(-1deg)}50%{transform:translate(4px,-3px) rotate(1deg)}100%{transform:translate(-3px,2px) rotate(0)}}
+.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-4vh;width:1vw;height:2vh;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.start{max-width:900px;margin:12vh auto;padding:0 4vw;display:flex;flex-direction:column;gap:3vh}
+.start input{font:400 clamp(40px,6vw,90px) Bungee,sans-serif;letter-spacing:.2em;text-transform:uppercase;background:var(--card);color:var(--y);border:.4vw solid var(--y);border-radius:1.4vw;padding:2vh 2vw;width:100%}
+.start button{font:400 clamp(22px,2.4vw,40px) Bungee,sans-serif;background:var(--p);color:#fff;border:0;border-radius:1.4vw;padding:2vh 3vw;cursor:pointer;align-self:flex-start}
+.muted{color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script src="mqtt.min.js"></script>
+<script src="qrcode.js"></script>
+<script src="modes.js"></script>
+<script>
+{
+const {MODES,RULES}=MbogiModes.buildModes(null,null);
+const SERVER=String(window.MBOGI_SERVER||'').trim();
+const SITE='newbienate005.github.io/Mbogi';
+const app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=n=>{const c='abcdefghijkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
+const MARK='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 10 Q5 5 10 5 H32 Q37 5 37 10 V26 Q37 31 32 31 H17 L10 38 L12 31 H10 Q5 31 5 26 Z" fill="#e0156b"/><circle cx="14" cy="16" r="3" fill="#ffd21f"/><path d="M9.5 26 Q14 18.5 18.5 26 Z" fill="#ffd21f"/><circle cx="21" cy="14.5" r="3.6" fill="#fff"/><path d="M16 26 Q21 17 26 26 Z" fill="#fff"/><circle cx="28" cy="16" r="3" fill="#ffd21f"/><path d="M23.5 26 Q28 18.5 32.5 26 Z" fill="#ffd21f"/></svg>';
+const ID='tv-'+rid(10);
+let ST=null,ROOM='',ws=null,client=null,retry=0,key='',revealUntil=0,trivT0=0,trivQi=-1;
+
+function connect(code){
+  ROOM=code;try{history.replaceState(null,'','#'+code)}catch(e){}
+  if(SERVER){
+    const open=()=>{ws=new WebSocket(SERVER);
+      ws.onopen=()=>{retry=0;ws.send(JSON.stringify({t:'hello',room:code,id:ID}))};
+      ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}
+        if(d.t==='noroom'){ROOM='';ST=null;startScreen('Room '+code+' was not found.');return}
+        if(d.t==='msg'&&d.k==='state')onState(d.m)};
+      ws.onclose=()=>{if(ROOM===code){retry++;setTimeout(open,Math.min(8000,800*retry))}}};
+    open();
+  }else{
+    client=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'mb_'+ID,clean:true,reconnectPeriod:3000});
+    client.on('connect',()=>client.subscribe('mbogi-ke-v1/'+code+'/state'));
+    client.on('message',(t,b)=>{try{onState(JSON.parse(b.toString()))}catch(e){}});
+  }
+  render();
+}
+function onState(m){
+  const k=m.phase+':'+m.qi;
+  if(k!==key){
+    if((m.phase==='results'||m.phase==='awards')&&key)revealUntil=Date.now()+1800;
+    if(m.phase==='question'&&m.mode==='trivia'){trivT0=Date.now();trivQi=m.qi}
+    key=k;
+  }
+  ST=m;render();
+  if(Date.now()<revealUntil)setTimeout(render,revealUntil-Date.now()+30);
+}
+const name=id=>((ST.players||[]).find(p=>p.id===id)||{}).name||'Someone';
+function pending(){
+  const all=(ST.players||[]).map(p=>p.id);
+  if(ST.phase==='question'){
+    if(ST.mode==='mole'){const row=(ST.clues||[])[ST.cr]||{};return all.filter(id=>!row[id])}
+    if(ST.mode==='trivia')return all.filter(id=>!(ST.answered||[]).includes(id));
+    if(ST.mode==='meme')return all.filter(id=>id!==ST.judge&&!(ST.voted||[]).includes(id));
+    return all.filter(id=>!(ST.voted||[]).includes(id));
+  }
+  if(ST.phase==='vote')return all.filter(id=>!(ST.votedIds||[]).includes(id));
+  return[];
+}
+function qr(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){return''}}
+function bars(rows,max){return `<div class="bars">${rows.map(r=>`<div class="bar ${r.win?'win':''}"><span>${esc(r.n)}${r.sub?`<small>${esc(r.sub)}</small>`:''}</span><span class="t"><i data-w="${max?r.c/max*100:0}"></i></span><span class="c">${esc(r.c)}</span></div>`).join('')}</div>`}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return'';
+  const col=['#ffd21f','#ff4f9a','#fff6d6','#2ecc71','#1565c0'];let h='';
+  for(let i=0;i<90;i++)h+=`<i style="left:${Math.random()*100}vw;background:${col[i%5]};animation-duration:${2.2+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s"></i>`;
+  return `<div class="confetti">${h}</div>`;
+}
+function stage(){
+  const m=MODES[ST.mode]||{name:'',lead:'',kind:''},k=m.kind;
+  if(ST.phase==='lobby'){
+    const link=SITE+'/#'+ST.code;
+    return `<div class="join"><div class="qr">${qr('https://'+link)}</div><div>
+      <div class="lead">Join on your phone</div><div class="huge">${esc(ST.code)}</div>
+      <p class="muted">Scan the code, or open <b style="color:var(--ink)">${esc(SITE)}</b> and enter the room code.</p>
+      <p><span class="lead">${esc(m.name)}</span><br>${esc(RULES[ST.mode]||'')}</p></div></div>`;
+  }
+  if(Date.now()<revealUntil&&(ST.phase==='results'||ST.phase==='awards'))
+    return `<div class="drum"><div class="lead">${ST.phase==='awards'?'And the awards go to':'The results are in'}</div><div class="roll">…</div></div>`;
+  if(ST.phase==='question'){
+    if(k==='meme')return `<div class="lead">Judge: ${esc(name(ST.judge))}</div><div class="card"><span>Situation</span>${esc(ST.q)}</div><p class="muted">Pick your funniest caption on your phone.</p>`;
+    if(k==='mole'){const C=ST.clues||[];let h='';for(let r=0;r<ST.cr;r++){h+=`<div class="clues">${(ST.players||[]).filter(p=>(C[r]||{})[p.id]).map(p=>`<div><b>${esc(p.name)}</b> · ${esc(C[r][p.id])}</div>`).join('')}</div>`}
+      return `<div class="lead">Mbogi Mole · clue round ${ST.cr+1} of ${ST.clueRounds}</div><div class="q">${ST.hint===false?'Secret word in play':'Category: '+esc(ST.cat||'')}</div>${h}<p class="muted">Everyone knows the word except the Mole. Type a clue on your phone.</p>`}
+    if(k==='trivia'){
+      const left=Math.max(0,Math.ceil((ST.dur||15)-(Date.now()-trivT0)/1000));
+      return `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:3vw"><div class="q">${esc(ST.q)}</div><div class="timer" id="tl">${left}</div></div>
+        <div class="opts">${(ST.opts||[]).map((o,i)=>`<div class="opt o${i}">${esc(o)}</div>`).join('')}</div>`}
+    if(k==='choice'){const q=Array.isArray(ST.q)?ST.q:['',''];return `<div class="lead">${esc(m.lead)}</div><div class="duo"><div>${esc(q[0])}</div><div>${esc(q[1])}</div></div>`}
+    const text=k==='take'?'“'+ST.q+'”':ST.q+(k==='people'?'?':k==='rate'?'':'.');
+    return `<div class="lead">${esc(m.lead)}</div><div class="q">${esc(text)}</div>${k==='rate'?'<p class="muted">Score it from 1 to 5 on your phone.</p>':''}`;
+  }
+  if(ST.phase==='judging')return `<div class="lead">${esc(name(ST.judge))} is choosing</div><div class="card"><span>Situation</span>${esc(ST.q)}</div><div class="caps">${(ST.subs||[]).map(c=>`<div>${esc(c)}</div>`).join('')}</div>`;
+  if(ST.phase==='vote'){const C=ST.clues||[];
+    return `<div class="big">Who is the Mole?</div>${C.map((row,r)=>`<div class="clues">${(ST.players||[]).filter(p=>(row||{})[p.id]).map(p=>`<div><b>${esc(p.name)}</b> · ${esc(row[p.id])}</div>`).join('')}</div>`).join('')}<p class="muted">Vote on your phone.</p>`}
+  if(ST.phase==='guess')return `<div class="lead">Caught!</div><div class="big pop">${esc(name(ST.mole))} was the Mole</div><p class="q" style="font-size:clamp(24px,3vw,56px)">One guess at the word to steal the win…</p>`;
+  if(ST.phase==='results')return results(m,k);
+  if(ST.phase==='awards'&&ST.awards){const a=ST.awards,top=a.list[0];
+    return `${confetti()}<div class="lead">${esc(a.mode)} · ${esc(a.label)}</div><div class="big pop">${esc(top?top.n:'')}</div><p class="muted">${esc(a.sub||'')}</p>
+      ${bars(a.list.slice(0,8).map((x,i)=>({n:x.n,c:x.line,sub:x.detail,win:i===0})),0)}
+      ${ST.season&&ST.season.table&&ST.season.table.length?`<p class="lead" style="margin-top:2vh">Season · ${esc(ST.season.name)}: ${esc(ST.season.table[0].n)} leads with ${ST.season.table[0].pts}</p>`:''}`}
+  return `<div class="big">Mbogi</div>`;
+}
+function results(m,k){
+  const r=ST.res||{};
+  if(k==='people'){const max=Math.max(1,r.top||0);return `<div class="lead">${esc(m.lead)}</div><div class="q" style="font-size:clamp(24px,3vw,56px)">${esc(ST.q)}?</div>
+    ${(r.winners||[]).length?`<div class="big pop">${(r.winners||[]).map(esc).join(' &amp; ')}</div>`:''}${bars((r.rows||[]).slice(0,8).map(x=>({n:x.n,c:x.c,win:(r.winners||[]).includes(x.n)})),max)}`}
+  if(k==='meme')return `<div class="card" style="font-size:clamp(20px,2.4vw,44px)"><span>Situation</span>${esc(ST.q)}</div>${r.win?`<div class="big pop" style="font-size:clamp(34px,5vw,100px)">“${esc(r.win.cap)}”</div><div class="lead">${esc(r.win.n)} wins the round · picked by ${esc(r.judge)}</div>`:''}`;
+  if(k==='mole')return `<div class="lead">${ST.winner==='mole'?'The Mole wins':'The mbogi wins'}</div><div class="big pop">${esc(name(ST.mole))} was the Mole</div><div class="card"><span>The word · ${esc(ST.cat)}</span>${esc(ST.secret)}</div>`;
+  if(k==='trivia'){const c=ST.counts||[0,0,0,0];return `<div class="q" style="font-size:clamp(24px,3vw,56px)">${esc(ST.q)}</div>
+    <div class="opts">${(ST.opts||[]).map((o,i)=>`<div class="opt o${i} ${i===ST.ans?'yes pop':'no'}">${i===ST.ans?'✓ ':''}${esc(o)} · ${c[i]}</div>`).join('')}</div>
+    ${bars((ST.board||[]).slice(0,6).map((x,i)=>({n:(i+1)+'. '+x.n,c:x.s,win:i===0})),(ST.board&&ST.board[0]&&ST.board[0].s)||1)}`}
+  const S=r.sides||[],tot=Math.max(1,S.reduce((a,x)=>a+x.count,0)),top=Math.max(0,...S.map(x=>x.count));
+  const qtext=k==='choice'&&Array.isArray(ST.q)?ST.q[0]+' or '+ST.q[1]:k==='take'?'“'+ST.q+'”':ST.q;
+  return `<div class="lead">${esc(m.lead)}</div><div class="q" style="font-size:clamp(22px,2.6vw,48px)">${esc(qtext)}</div>
+    ${k==='rate'&&r.avg!=null?`<div class="big pop">${r.avg} / 5</div>`:''}
+    ${bars(S.map(x=>({n:x.label,c:x.count,sub:(x.names||[]).join(', '),win:x.count===top&&top>0})),tot)}`;
+}
+function render(){
+  if(!ROOM){return}
+  if(!ST){app.innerHTML=`<div class="start"><div class="logo">${MARK}<b>MBOGI TV</b></div><div class="big" style="font-size:5vw">Connecting to room ${esc(ROOM)}…</div><p class="muted">If this is the first game for a while, the server takes a few seconds to wake up.</p></div>`;return}
+  const m=MODES[ST.mode]||{name:''};
+  const pend=pending();
+  app.innerHTML=`<div class="top"><div class="logo">${MARK}<b>MBOGI</b></div><div class="meta">${esc(m.name)}${ST.heat?` · <em>${ST.heat===2?'Wild':'Spicy'} 18+</em>`:''}${ST.qi>=0&&ST.total&&ST.phase!=='awards'?` · ${ST.qi+1} / ${ST.total}`:''}<br>Room <em>${esc(ST.code)}</em></div></div>
+  <div class="stage">${stage()}</div>
+  <div class="bottom">${pend.length?'<em>Waiting for</em>'+pend.map(id=>`<span class="wait">${esc(name(id))}</span>`).join(''):'<em>On board</em>'+(ST.players||[]).map(p=>`<span>${esc(p.name)}</span>`).join('')}</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelectorAll('[data-w]').forEach(b=>b.style.width=b.dataset.w+'%')));
+}
+setInterval(()=>{const el=document.getElementById('tl');if(el&&ST&&ST.phase==='question'){const left=Math.max(0,Math.ceil((ST.dur||15)-(Date.now()-trivT0)/1000));if(String(left)!==el.textContent)el.textContent=left}},250);
+function startScreen(msg){
+  app.innerHTML=`<div class="start"><div class="logo">${MARK}<b>MBOGI TV</b></div>
+    <p>Put the game on a big screen. Open this page on a laptop or smart TV browser, then enter the room code from the host's phone.</p>
+    ${msg?`<p style="color:var(--p)">${esc(msg)}</p>`:''}
+    <form id="f"><input id="code" maxlength="4" autocomplete="off" placeholder="ABCD" aria-label="Room code"></form>
+    <button type="button" id="go">Show the game</button></div>`;
+  const go=()=>{const c=(document.getElementById('code').value||'').trim().toUpperCase();if(/^[A-Z0-9]{4}$/.test(c))connect(c)};
+  document.getElementById('go').onclick=go;document.getElementById('f').onsubmit=e=>{e.preventDefault();go()};
+}
+const h=location.hash.replace('#','').toUpperCase();
+if(/^[A-Z0-9]{4}$/.test(h))connect(h);else startScreen('');
+}
+</script>
+</body>
+</html>

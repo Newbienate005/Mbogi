@@ -71,7 +71,7 @@ label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:
 .hand button:hover{background:var(--chip)}
 .wincap{font:400 clamp(24px,5.5vw,36px)/1.15 Bungee,Impact,sans-serif;margin:4px 0 6px;overflow-wrap:anywhere}
 .autobar{height:10px;background:var(--chip);border-radius:8px;overflow:hidden;margin-top:18px}
-.autobar i{display:block;height:100%;width:100%;background:var(--pink);transform-origin:left;animation:autobar 3s linear forwards}
+.autobar i{display:block;height:100%;width:100%;background:var(--pink);transform-origin:left;animation:autobar 3s linear 1.5s backwards}
 @keyframes autobar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .lbl{font-weight:700;margin:0 0 6px}
 .small{font-size:14px}
@@ -97,6 +97,22 @@ details.picker[open]>summary em{visibility:hidden}
 details.picker .modes{padding:0 12px 12px;margin:0}
 details.picker.sub>*:not(summary){padding:0 14px}
 details.picker.sub .chips{padding-bottom:12px}
+.picker textarea.inp{margin:0 0 10px;font:16px/1.4 Rubik,sans-serif;resize:vertical}
+.rate-q{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.rate-q .chip{min-height:38px;padding:4px 14px}
+.season{border:3px solid var(--line);border-radius:14px;padding:14px;margin:18px 0 6px;background:var(--card)}
+.drum{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.drum .lead{margin:0}
+.drum .roll{font:400 clamp(34px,9vw,64px)/1.05 Bungee,Impact,sans-serif;color:var(--pink);animation:shake .12s infinite;overflow-wrap:anywhere}
+.drum .dots{display:flex;gap:8px}.drum .dots i{width:12px;height:12px;border-radius:50%;background:var(--ink);animation:blink 1s infinite}
+.drum .dots i:nth-child(2){animation-delay:.2s}.drum .dots i:nth-child(3){animation-delay:.4s}
+@keyframes shake{0%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(3px,-2px) rotate(2deg)}100%{transform:translate(-2px,1px) rotate(0)}}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+.card .big,.card .wincap,.card .crown{animation:pop .65s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(760deg)}}
 .switch{border:3px solid var(--pink);border-radius:14px;padding:14px;margin:0 0 16px;background:var(--card)}
 .switch .modes{margin:0}.switch .modes button:disabled{opacity:.45;cursor:not-allowed}
 .rule{background:var(--chip);border-left:5px solid var(--pink);border-radius:8px;padding:10px 12px;margin:0 0 14px;font-weight:500}
@@ -163,7 +179,7 @@ label.tog.plain{border-color:var(--line)}
 .foot{margin-top:22px;font-size:13px;color:var(--soft);text-align:center}
 .foot a{color:inherit}
 @media(max-width:560px){.tiles{grid-template-columns:1fr}.room{gap:10px}.split{grid-template-columns:1fr}.modes{grid-template-columns:1fr 1fr}.modes button{min-height:0}.res .r{grid-template-columns:minmax(0,6.5em) 1fr 2em}.names{grid-template-columns:1fr 1fr}.duo{grid-template-columns:1fr}.duo .or{text-align:center}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--bg)}
 .logo .mark{width:clamp(44px,10vw,58px);height:auto;flex:none;filter:drop-shadow(0 0 0 transparent)}
 .logo .wm{display:flex;flex-direction:column;color:var(--bg);font:inherit;white-space:normal}
@@ -294,7 +310,7 @@ function onMsg(k,m){
     lastPing=Date.now();
     if(iRunIt()&&m.hostId&&m.hostId!==ME.id&&ENG.H.qi===-1&&ENG.H.players.length<=1&&ST===null&&!ENG.H.handed){try{localStorage.removeItem('mbogi-host-'+ENG.H.code)}catch(e){}const c=genCode();ENG.H.code=c;store('mbogi-host-'+c,ENG.H);connect(c);return}
     if(ENG&&m.hostId&&m.hostId!==ME.id){try{localStorage.removeItem('mbogi-host-'+m.code)}catch(e){}dropEngine()}
-    ST=m;ui.screen='game';ui.slow=false;if(window.mbogiAwake)mbogiAwake(true);cue();
+    ST=m;ui.screen='game';ui.slow=false;if(m.hostId===ME.id&&ui.pushedFor!==m.code&&m.phase==='lobby'){ui.pushedFor=m.code;setTimeout(pushSaved,300)}if(window.mbogiAwake)mbogiAwake(true);cue();
     if(!Array.isArray(ST.players))ST.players=[];
     if(!MODES[ST.mode])ST.mode='likely';
     if(!ST.players.some(p=>p.id===ME.id)&&Date.now()-lastJoin>3000)sendJoin();
@@ -308,8 +324,24 @@ function onMsg(k,m){
 let AC=null;
 function tone(f,d,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v||.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const DRUM=1500;
+const calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function drumroll(){
+  const names=(ST.players||[]).map(p=>p.name);
+  return `<div class="drum"><p class="lead">${ST.phase==='awards'?'And the awards go to':'The results are in'}</p>
+  <div class="roll" id="roll">${esc(names[0]||'…')}</div><div class="dots"><i></i><i></i><i></i></div></div>`;
+}
+function confetti(){
+  if(calm())return'';const col=['#ffd21f','#ff4f9a','#e0156b','#2ecc71','#1565c0','#fff6d6'];let h='';
+  for(let i=0;i<70;i++)h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${col[i%6]};animation-duration:${(2+Math.random()*2.2).toFixed(2)}s;animation-delay:${(Math.random()*.9).toFixed(2)}s;transform:rotate(${Math.floor(Math.random()*360)}deg)"></i>`;
+  return `<div class="confetti" aria-hidden="true">${h}</div>`;
+}
+let rollT=0;
+function spinNames(){clearInterval(rollT);const names=(ST&&ST.players||[]).map(p=>p.name);if(!names.length)return;let i=0;
+  rollT=setInterval(()=>{const el=document.getElementById('roll');if(!el){clearInterval(rollT);return}el.textContent=names[(++i)%names.length];tone(300+(i%4)*40,.04,.03)},110)}
 function cue(){
   const key=ST.phase+':'+ST.qi;if(key===prevKey)return;const was=prevKey;prevKey=key;if(!was)return;
+  if((ST.phase==='results'||ST.phase==='awards')&&!calm()){ui.drumUntil=Date.now()+DRUM;ui.confetti=ST.phase==='awards'||(ST.phase==='results'&&['meme','mole'].includes(ST.mode));setTimeout(()=>{render()},DRUM+20);setTimeout(spinNames,30)}
   if(ST.phase==='question'){tone(660,.08);setTimeout(()=>tone(880,.1),90);buzz(30)}
   else if(ST.phase==='results'||ST.phase==='judging'||ST.phase==='vote'){tone(523,.12);setTimeout(()=>tone(784,.16),120);buzz([40,40,60])}
   else if(ST.phase==='awards'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18,.07),i*130));buzz([60,60,60,60,120])}
@@ -420,6 +452,20 @@ function pendingIds(){
   if(ST.phase==='guess'&&ST.mole)return[ST.mole];
   return[];
 }
+const httpBase=()=>SERVER.replace(/^ws/,'http').replace(/\/+$/,'');
+function rateBar(){
+  if(!SERVER||!ST||!ST.qkey)return'';const r=(ui.rated||{})[ST.mode+':'+ST.qkey];
+  return `<div class="rate-q">${r?`<span class="muted small">Thanks, noted${r==='down'?'. We will look at that one':''}.</span>`:`<span class="muted small">Rate this question</span><button type="button" class="chip pick" data-rateq="up">Good one</button><button type="button" class="chip pick" data-rateq="down">Flop</button>`}</div>`;
+}
+function rateQuestion(v){
+  if(!SERVER||!ST||!ST.qkey)return;ui.rated=ui.rated||{};const key=ST.mode+':'+ST.qkey;if(ui.rated[key])return;ui.rated[key]=v;render();
+  try{fetch(httpBase()+'/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode:ST.mode,heat:lvl(),q:ST.qkey,v})}).catch(()=>{})}catch(e){}
+}
+function seasonBlock(se){
+  if(!se||!se.table||!se.table.length)return'';
+  return `<div class="season"><p class="lbl">Season leaderboard · ${esc(se.name)}</p><p class="muted small">${plural(se.games,'game')} played. Winners get 3 points, second 2, third 1.</p>
+  <div class="res">${se.table.slice(0,10).map((x,i)=>`<div class="r ${i===0?'win':''}"><span class="n">${i+1}. ${esc(x.n)}</span><span class="t"><i style="width:0" data-w="${se.table[0].pts?x.pts/se.table[0].pts*100:0}"></i></span><span class="c">${Number(x.pts)||0}</span></div>`).join('')}</div></div>`;
+}
 function pendingBar(){
   const ids=pendingIds();if(!ids.length)return'';
   const names=ids.map(id=>{const p=ST.players.find(x=>x.id===id);return p?`<span class="pend">${dot(id)}${esc(p.id===ME.id?'You':p.name)}</span>`:''}).join('');
@@ -428,6 +474,32 @@ function pendingBar(){
 const isHost=()=>!!(ST&&ST.hostId===ME.id);
 const kind=()=>mode().kind;
 const mode=()=>MODES[(ST&&ST.mode)||'likely'];
+const CUSTOM_HINT={people:'One per line. Write how it ends: get lost going to Kitui',choice:'One per line, two options split by |: Eat at Kenchic | Eat at mama mboga',
+nhie:'One per line: been kicked out of the SEKU library',take:'One per line: Kitui has the best mangoes',rate:'One per line: Our group chat',
+meme:'One situation per line: When Nate says he is 5 minutes away',mole:'One per line, Category | Word (or just the word): Our campus | Library',
+trivia:'One per line: Question | Right answer | Wrong | Wrong | Wrong'};
+const loadCustom=()=>load('mbogi-custom')||{};
+function lobbySeason(){
+  if(!SERVER)return'';const c=ST.crew;
+  if(!ui.season||ui.season.crew!==c||Date.now()-ui.season.at>60000){ui.season={crew:c,at:Date.now(),data:ui.season&&ui.season.crew===c?ui.season.data:null};
+    fetch(httpBase()+'/season?crew='+encodeURIComponent(c),{cache:'no-store'}).then(r=>r.json()).then(d=>{ui.season.data=d;if(ST&&ST.phase==='lobby')render()}).catch(()=>{})}
+  const d=ui.season.data;if(!d||!d.table||!d.table.length)return`<p class="muted small">Season leaderboard for <b>${esc(c)}</b> starts with your first finished game.</p>`;
+  return `<p class="muted small">Season leader · ${esc(c)}: <b>${esc(d.table[0].n)}</b> with ${plural(d.table[0].pts,'point')} after ${plural(d.games,'game')}.</p>`;
+}
+function customBox(){
+  const k=ST.mode,c=loadCustom()[k]||{text:'',only:false},sum=(ST.custom||{})[k];
+  return `<details class="picker sub" id="custombox" ${ui.customOpen?'open':''}><summary><span><small>Inside jokes</small><b>Your own questions${sum?' ('+sum.n+')':''}</b></span><em>${sum?'Edit':'Add'}</em></summary>
+    <p class="muted small">${esc(CUSTOM_HINT[kind()]||'One per line')}. Saved on this phone for next time.</p>
+    <textarea id="customtext" class="inp" rows="5" placeholder="${esc((CUSTOM_HINT[kind()]||'').split(': ').pop())}">${esc(c.text||'')}</textarea>
+    <label class="tog plain"><input type="checkbox" id="customonly" ${c.only?'checked':''}><span><b>Only use our questions</b><br><span class="muted">Off = mix them in with the built-in ones.</span></span></label>
+    <div class="row" style="padding-bottom:12px"><button class="btn" type="button" id="customsave">${ui.customSaved?'Saved':'Save questions'}</button></div></details>
+  <label class="field" for="crew" style="margin-top:12px">Crew name <span class="muted" style="font-weight:400">(keeps a season leaderboard across game nights)</span></label>
+  <div class="row" style="margin-bottom:14px"><input id="crew" class="inp" maxlength="32" autocomplete="off" placeholder="e.g. SEKU Mbogi" value="${esc(ST.crew||load('mbogi-crew')||'')}" style="flex:1;margin:0"><button class="btn alt" type="button" id="crewsave">${ST.crew?'Update':'Set'}</button></div>`;
+}
+function pushSaved(){
+  const all=loadCustom();for(const k in all){const c=all[k];if(c&&c.text)sendCmd('custom',{mode:k,lines:c.text.split('\n'),only:!!c.only})}
+  const crew=load('mbogi-crew');if(crew)sendCmd('crew',crew);
+}
 function lobby(){
   const link=base()+'#'+ST.code;
   const wa='https://wa.me/?text='+encodeURIComponent('Join my Mbogi game 👉 '+link+'  (room code '+ST.code+')');
@@ -444,6 +516,7 @@ function lobby(){
     settings=`<details class="picker" id="picker" ${ui.picker?'open':''}><summary><span><small>Game mode</small><b>${esc(m.name)}</b></span><em>Change</em></summary>
       <div class="modes" role="group" aria-label="Game mode">${Object.entries(MODES).map(([k,x])=>`<button type="button" data-mode="${k}" aria-pressed="${ST.mode===k}"><b>${esc(x.name)}</b><span>${esc(x.blurb)}</span></button>`).join('')}</div></details>
     <p class="rule">${esc(RULES[ST.mode]||'')}</p>
+    ${customBox()}
     ${kind()==='trivia'?'':`<p class="lbl">Heat level</p>
     <div class="seg heat" role="group" aria-label="Heat level">${['Clean','Spicy 18+','Wild 18+'].map((l,i)=>`<button type="button" data-heat="${i}" aria-pressed="${lvl()===i}">${l}</button>`).join('')}</div>
     ${lvl()?`<p class="warn" style="font-weight:400">${lvl()===2?'<b>Wild</b>: frank questions about sex. Sharing the awards is off for Wild games.':'<b>Spicy</b>: flirty questions about dating, exes and hookups.'} Only if everyone is 18+ and up for it.</p>`:''}`}
@@ -461,7 +534,9 @@ function lobby(){
   const dock=host?`<div class="dock"><span>${n} on board</span><button class="btn" id="start" ${n<need?'disabled':''}>${n<need?`Waiting for ${need-n} more`:`Start ${esc(m.name)}`}</button></div>`
     :`<div class="dock"><span>${n} on board</span><b>Waiting for the host to start…</b></div>`;
   return `${roomCard}
+  <p class="muted small" style="margin:12px 0 0">Big screen: open <b>${esc(SITE)}/tv.html</b> on a laptop or smart TV · <a href="tv.html#${esc(ST.code)}" target="_blank" rel="noopener">Open TV view</a></p>
   <p class="lbl" style="margin-top:18px">On board (${n})</p><div class="chips">${chips}</div>
+  ${ST.crew?lobbySeason():''}
   ${settings}
   <p class="muted small" style="margin-top:16px">More games on one phone: <a href="charades.html">Charades</a> · <a href="bomb.html">Pass the Bomb</a></p>
   ${dock}`;
@@ -579,7 +654,7 @@ function triviaResults(){
   ${(ST.roundPts||[]).length?`<p class="lbl">Fastest right answers</p><div class="chips">${ST.roundPts.map(x=>`<span class="chip">${esc(x.n)} +${Number(x.p)||0}</span>`).join('')}</div>`:'<p class="muted">Nobody got this one.</p>'}
   <p class="lbl">Leaderboard</p>
   <div class="res">${(ST.board||[]).slice(0,8).map((x,i)=>`<div class="r ${i===0?'win':''}"><span class="n">${i+1}. ${esc(x.n)}</span><span class="t"><i style="width:0" data-w="${(ST.board[0].s?x.s/ST.board[0].s:0)*100}"></i></span><span class="c">${Number(x.s)||0}</span></div>`).join('')}</div>
-  <div class="autobar" aria-hidden="true"><i style="animation-duration:6s"></i></div>
+  <div class="autobar" aria-hidden="true"><i style="animation-duration:6s;animation-delay:1.5s"></i></div>
   <p class="muted" style="margin:6px 0 0">${ST.qi+1<ST.total?'Next question':'Awards'} in 6 seconds…</p>
   ${isHost()?`<div class="row" style="margin-top:10px"><button class="btn alt" id="next">Skip ahead</button></div>`:''}`;
 }
@@ -636,6 +711,7 @@ function awardsBlock(a,live){
     <a class="btn alt" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>
     <button class="btn alt" id="copyawards">${ui.copied==='awards'?'Link copied':'Copy link'}</button></div>
     <p class="muted" style="margin:10px 0 0;font-weight:400">The image is ready for WhatsApp status or Instagram stories. The link opens these results for anyone, no game needed.</p></div>`}
+  ${live&&ST&&ST.season?seasonBlock(ST.season):''}
   ${live?(isHost()?`<div class="row" style="margin-top:18px"><button class="btn" id="again">Play again</button><span class="muted">Pick the same or a new mode.</span></div>`:'<div class="status">The host can start another round.</div>')
    :`<div class="row" style="margin-top:18px"><a class="btn" href="${esc(base())}">Start your own game</a></div>`}`;
 }
@@ -661,13 +737,15 @@ function home(){
 function render(){
   let h='';
   const keepName=document.getElementById('nm'),keepCode=document.getElementById('jc');
-  const keep={};for(const id of ['clue','guess']){const el=document.getElementById(id);if(el)keep[id]={v:el.value,f:document.activeElement===el}}
+  const keep={},keepMode=ST&&ST.mode;for(const id of ['clue','guess','customtext','crew']){const el=document.getElementById(id);if(el)keep[id]={v:el.value,f:document.activeElement===el}}
   if(keepName)ME.name=keepName.value;if(keepCode)ui.joinCode=keepCode.value;
   if(SHARED)h=awardsBlock(SHARED,false);
   else if(ui.screen==='home')h=home();
   else if(ui.screen==='connecting'||!ST)h=`<h2>${ROOM?'Joining room '+esc(ROOM)+'…':'Creating your room…'}</h2>${ui.err?`<div class="warn">${esc(ui.err)}</div>`:'<p class="muted">Connecting to the game.</p>'}${ui.slow?'<p>Still nothing? Check the room code, or ask the host to keep their game open.</p>':''}<button class="link" id="leave">Back</button>`;
   else{
-    const v=ST.phase==='question'?question():ST.phase==='judging'?memeJudging():ST.phase==='vote'?moleVoteView():ST.phase==='guess'?moleGuessView():ST.phase==='results'?results():ST.phase==='awards'&&ST.awards?awardsBlock(ST.awards,true):lobby();
+    const drum=(ST.phase==='results'||ST.phase==='awards')&&Date.now()<(ui.drumUntil||0);
+    const party=!drum&&ui.confetti&&(ST.phase==='results'||ST.phase==='awards')?(ui.confetti=false,confetti()):'';
+    const v=drum?drumroll():ST.phase==='question'?question():ST.phase==='judging'?memeJudging():ST.phase==='vote'?moleVoteView():ST.phase==='guess'?moleGuessView():ST.phase==='results'?results():ST.phase==='awards'&&ST.awards?awardsBlock(ST.awards,true):lobby();
     const first=ST.phase==='question'&&ST.qi===0&&RULES[ST.mode]?`<p class="rule"><b>${esc(mode().name)}:</b> ${esc(RULES[ST.mode])}</p>`:'';
     const gone=!SERVER&&!iRunIt()&&lastPing&&Date.now()-lastPing>35000;
     const banner=`<div class="warn" id="hostgone" ${gone?'':'hidden'}>The host seems to be offline. <button class="btn alt" id="takeover" style="margin-left:6px;min-height:40px;background:#fff;color:#15120a">Take over hosting</button></div>`;
@@ -678,10 +756,10 @@ function render(){
       <div class="modes">${Object.entries(MODES).filter(([k])=>k!==ST.mode||ST.phase==='awards').map(([k,x])=>{const need=(k==='meme'||k==='mole')?3:2;const off=ST.players.length<need;
         return `<button type="button" data-switch="${k}" ${off?'disabled':''}><b>${esc(x.name)}</b><span>${off?'Needs 3 or more players':esc(x.blurb)}</span></button>`}).join('')}</div>
       <div class="row" style="margin-top:12px"><button class="btn alt" data-switch="lobby">Back to lobby</button><button class="link" id="switchclose">Cancel</button></div></div>`:'';
-    h=(ui.err?`<div class="warn">${esc(ui.err)}</div>`:'')+banner+sw+first+v+(['question','vote','judging','guess'].includes(ST.phase)?pendingBar():'')+`<div class="row" style="margin-top:10px;justify-content:space-between">${canSwitch?`<button class="btn alt" id="switchopen">${ui.switchOpen?'Close':'Switch game'}</button>`:''}<button class="link" id="leave">${armed?'Tap again to leave':'Leave room'}</button></div>`;
+    h=party+(ui.err?`<div class="warn">${esc(ui.err)}</div>`:'')+banner+sw+first+v+(['question','vote','judging','guess'].includes(ST.phase)?pendingBar():'')+(['question','results'].includes(ST.phase)?rateBar():'')+`<div class="row" style="margin-top:10px;justify-content:space-between">${canSwitch?`<button class="btn alt" id="switchopen">${ui.switchOpen?'Close':'Switch game'}</button>`:''}<button class="link" id="leave">${armed?'Tap again to leave':'Leave room'}</button></div>`;
   }
   app.innerHTML=h;
-  for(const id in keep){const el=document.getElementById(id);if(el){el.value=keep[id].v;if(keep[id].f)el.focus({preventScroll:true})}}
+  for(const id in keep){if(id==='customtext'&&keepMode!==(ST&&ST.mode))continue;const el=document.getElementById(id);if(el){el.value=keep[id].v;if(keep[id].f)el.focus({preventScroll:true})}}
   const bars=app.querySelectorAll('[data-w]');
   if(bars.length)requestAnimationFrame(()=>requestAnimationFrame(()=>bars.forEach(b=>b.style.width=b.dataset.w+'%')));
 }
@@ -696,6 +774,7 @@ app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.vote!==undefined){sendVote(b.dataset.vote);return}
   if(b.dataset.pick!==undefined){sendPick(+b.dataset.pick);return}
+  if(b.dataset.rateq){rateQuestion(b.dataset.rateq);return}
   if(b.dataset.ans!==undefined){if(myVotes['t'+ST.qi]!=null)return;myVotes['t'+ST.qi]=+b.dataset.ans;pub('vote',{id:ME.id,qi:ST.qi,target:+b.dataset.ans});render();return}
   if(b.dataset.dur&&isHost()){sendCmd('dur',+b.dataset.dur);return}
   if(b.dataset.molevote!==undefined){myVotes['m'+ST.qi]=b.dataset.molevote;pub('vote',{id:ME.id,qi:ST.qi,target:b.dataset.molevote});render();return}
@@ -717,6 +796,10 @@ app.addEventListener('click',e=>{
     case'shareimg':{const a=curAwards();if(a&&!ui.sharing)shareImage(a)}break;
     case'start':if(isHost())sendCmd('start');break;
     case'override':if(isHost())sendCmd('override');break;
+    case'customsave':if(isHost()){const t=(document.getElementById('customtext')||{}).value||'',only=!!(document.getElementById('customonly')||{}).checked;
+      const all=loadCustom();all[ST.mode]={text:t,only};store('mbogi-custom',all);sendCmd('custom',{mode:ST.mode,lines:t.split('\n'),only});
+      ui.customSaved=true;render();setTimeout(()=>{ui.customSaved=false;render()},1800)}break;
+    case'crewsave':if(isHost()){const v=((document.getElementById('crew')||{}).value||'').trim().slice(0,32);store('mbogi-crew',v);sendCmd('crew',v)}break;
     case'closevote':if(isHost())sendCmd('closevote');break;
     case'reveal':if(isHost())sendCmd('reveal');break;
     case'next':if(isHost())sendCmd('next');break;
@@ -734,7 +817,7 @@ app.addEventListener('submit',e=>{
   if(e.target.id==='guessf'){e.preventDefault();const v=(document.getElementById('guess').value||'').trim();if(v)sendGuess(v)}
 });
 app.addEventListener('change',e=>{if(e.target.id==='hint'&&isHost())sendCmd('hint',e.target.checked)});
-app.addEventListener('toggle',e=>{if(e.target.id==='picker')ui.picker=e.target.open},true);
+app.addEventListener('toggle',e=>{if(e.target.id==='picker')ui.picker=e.target.open;if(e.target.id==='custombox')ui.customOpen=e.target.open},true);
 document.addEventListener('mbogi-installable',()=>{if(ui.screen==='home'&&!ST)render()});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jc'){e.preventDefault();document.getElementById('join').click()}});
 
