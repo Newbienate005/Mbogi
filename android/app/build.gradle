@@ -160,7 +160,8 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled true
+            // Off: shrinking renamed a class that androidbrowserhelper looks up by name, which crashed the app on launch
+            minifyEnabled false
             signingConfig signingConfigs.release
         }
     }
