@@ -124,3 +124,7 @@ These are Apps Script files. Each one builds a Google Form for you automatically
 ## Installing on iPhone
 
 iPhones never show an install prompt for websites, so the home screen shows an **Install on iPhone** button that walks people through Share → Add to Home Screen. It detects Safari, Chrome/Edge and Firefox, and tells people stuck in Instagram, TikTok or Facebook's built-in browser to open the page in Safari first. Send friends `https://newbienate005.github.io/Mbogi/#install` to open the steps straight away.
+
+## Restarts and redeploys
+
+The server saves every live room to `DATA_DIR/mbogi-rooms.json` a few seconds after each change and again when Railway stops it. On startup it restores rooms touched in the last 6 hours. Phones see "The game server is updating. Your game is saved" and reconnect on their own, back on the same question with the votes already cast.

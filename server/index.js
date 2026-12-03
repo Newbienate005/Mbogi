@@ -8,6 +8,7 @@
  *       Cap It!: each player only receives their own hand
  *   - nobody, not even the host's phone, holds the hidden game state
  * Also keeps (in DATA_DIR) question feedback, crew season leaderboards and which questions each crew has played.
+ * Live rooms are saved to DATA_DIR too, so a redeploy or restart doesn't end games in progress.
  */
 const http = require('http');
 const fs = require('fs');
@@ -42,6 +43,7 @@ function saveData() {
   saveTimer = setTimeout(() => {
     try { fs.writeFileSync(DATA_FILE + '.tmp', JSON.stringify(data)); fs.renameSync(DATA_FILE + '.tmp', DATA_FILE); }
     catch (e) { console.error('save failed', e.message); }
+    saveTimer = null;
   }, 2000);
 }
 const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
@@ -93,12 +95,12 @@ function viewFor(state, id) {
 }
 function broadcast(r) { for (const [ws, id] of r.clients) send(ws, { t: 'msg', k: 'state', m: viewFor(r.state, id) }); }
 
-function makeRoom(code, hostId) {
+function makeRoom(code, hostId, saved) {
   const r = { state: null, clients: new Map(), touched: Date.now(), hostSeen: Date.now() };
   const owner = () => { const H = r.eng.H; return H ? (H.crew ? 'crew:' + slug(H.crew) : 'host:' + H.hostId) : 'x'; };
   r.eng = createEngine({
     MODES, CAPS,
-    emit: state => { r.state = state; r.touched = Date.now(); broadcast(r); },
+    emit: state => { r.state = state; r.touched = Date.now(); broadcast(r); saveRoomsSoon(); },
     store: {
       get: k => (k === 'used' ? data.used[owner()] || {} : null),
       set: (k, v) => { if (k === 'used') { data.used[owner()] = v; saveData(); } },
@@ -106,7 +108,8 @@ function makeRoom(code, hostId) {
     season: crew => seasonOf(crew),
     onAwards: (crew, ranking) => addSeason(crew, ranking),
   });
-  r.eng.create({ code, hostId });
+  if (saved) { r.eng.load(saved.H); r.touched = saved.touched || Date.now(); r.eng.resume(); }
+  else r.eng.create({ code, hostId });
   r.state = r.eng.publicState();
   rooms.set(code, r);
   return r;
@@ -120,6 +123,41 @@ function freeCode() {
   }
   return null;
 }
+
+/* ---------- keeping rooms across restarts ---------- */
+const ROOMS_FILE = path.join(DATA_DIR, 'mbogi-rooms.json');
+function saveRoomsNow() {
+  clearTimeout(roomsTimer); roomsTimer = null;
+  const out = {};
+  for (const [code, r] of rooms) if (r.eng.H) out[code] = { H: r.eng.H, touched: r.touched };
+  try { fs.writeFileSync(ROOMS_FILE + '.tmp', JSON.stringify({ at: Date.now(), rooms: out })); fs.renameSync(ROOMS_FILE + '.tmp', ROOMS_FILE); }
+  catch (e) { console.error('room save failed', e.message); }
+}
+let roomsTimer = null;
+function saveRoomsSoon() { if (!roomsTimer) roomsTimer = setTimeout(saveRoomsNow, 3000); }   // also covers crashes, not just clean shutdowns
+function restoreRooms() {
+  let saved; try { saved = JSON.parse(fs.readFileSync(ROOMS_FILE, 'utf8')); } catch { return 0; }
+  let n = 0;
+  for (const [code, s] of Object.entries((saved && saved.rooms) || {})) {
+    if (!/^[A-Z0-9]{4}$/.test(code) || !s || !s.H || Date.now() - (s.touched || 0) > ROOM_TTL_MS) continue;
+    try { makeRoom(code, null, s); n++; } catch (e) { console.error('could not restore room', code, e.message); }
+  }
+  return n;
+}
+function flushData() {
+  if (!saveTimer) return; clearTimeout(saveTimer); saveTimer = null;
+  try { fs.writeFileSync(DATA_FILE + '.tmp', JSON.stringify(data)); fs.renameSync(DATA_FILE + '.tmp', DATA_FILE); } catch (e) { console.error('save failed', e.message); }
+}
+let stopping = false;
+function shutdown(sig) {
+  if (stopping) return; stopping = true;
+  saveRoomsNow(); flushData();
+  console.log(`${sig}: saved ${rooms.size} rooms, shutting down`);
+  for (const ws of wss.clients) { try { ws.close(1012, 'restarting'); } catch {} }   // 1012 = server restarting, phones reconnect
+  server.close(); setTimeout(() => process.exit(0), 500).unref();
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
 
 /* ---------- HTTP ---------- */
 const hits = new Map();
@@ -229,10 +267,12 @@ setInterval(() => {
       const next = H.players.find(p => socketsOf(r, p.id).length);
       if (next) { r.eng.setHost(next.id); r.hostSeen = now; }
     }
-    if (!r.clients.size && now - r.touched > ROOM_TTL_MS) { r.eng.stop(); rooms.delete(code); }
+    if (!r.clients.size && now - r.touched > ROOM_TTL_MS) { r.eng.stop(); rooms.delete(code); saveRoomsSoon(); }
   }
 }, 10000);
 setInterval(() => { for (const ws of wss.clients) { if (!ws.isAlive) { ws.terminate(); continue; } ws.isAlive = false; try { ws.ping(); } catch {} } }, 25000);
 
-server.listen(PORT, () => console.log(`Mbogi game server listening on ${PORT} (data in ${DATA_DIR})`));
+const restored = restoreRooms();
+for (const r of rooms.values()) r.hostSeen = Date.now();   // give hosts time to reconnect before hosting moves on
+server.listen(PORT, () => console.log(`Mbogi game server listening on ${PORT} (data in ${DATA_DIR})${restored ? `, restored ${restored} live rooms` : ''}`));
 module.exports = { viewFor };

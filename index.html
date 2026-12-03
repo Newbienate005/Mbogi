@@ -246,15 +246,15 @@ function wsConnect(code){
   clearTimeout(wsTimer);if(ws){try{ws.onclose=null;ws.close()}catch(e){}}
   let sock;try{sock=new WebSocket(SERVER)}catch(e){ui.err='Cannot reach the game server.';render();return}
   ws=sock;
-  sock.onopen=()=>{wsRetry=0;sock.send(JSON.stringify({t:'hello',room:code,id:ME.id}))};
+  sock.onopen=()=>{wsRetry=0;ui.restarting=false;sock.send(JSON.stringify({t:'hello',room:code,id:ME.id}))};
   sock.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}
     if(d.t==='hello-ok'){afterLinkUp();return}
     if(d.t==='msg'){onMsg(d.k,d.m);return}
     if(d.t==='takeover-ok'&&d.H){adoptHost(d.H);return}
     if(d.t==='takeover-no'){ui.err=d.reason||'Could not take over.';render()}
     if(d.t==='noroom'){ROOM='';ui.screen='home';ui.err='Room '+code+' was not found. Check the code, or ask the host to create a new room.';try{history.replaceState(null,'',location.pathname)}catch(e){}try{sock.onclose=null;sock.close()}catch(e){}ws=null;setNet(false);render()}};
-  sock.onclose=()=>{if(ws!==sock||ROOM!==code)return;setNet(false);wsRetry++;
-    ui.err=wsRetry<=2&&!ST?'Waking up the game server… this can take a few seconds.':'Connection lost. Reconnecting…';render();
+  sock.onclose=ev=>{if(ws!==sock||ROOM!==code)return;setNet(false);wsRetry++;if(ev&&ev.code===1012)ui.restarting=true;
+    ui.err=ui.restarting&&ST?'The game server is updating. Your game is saved, reconnecting…':wsRetry<=2&&!ST?'Waking up the game server… this can take a few seconds.':'Connection lost. Reconnecting…';render();
     wsTimer=setTimeout(()=>{if(ROOM===code)wsConnect(code)},Math.min(8000,800*wsRetry))};
 }
 function sendJoin(){lastJoin=Date.now();pub('join',{id:ME.id,name:ME.name})}
