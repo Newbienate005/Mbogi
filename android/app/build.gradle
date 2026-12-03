@@ -46,7 +46,7 @@ def twaManifest = [
     // The fallback strategy for when Trusted Web Activity is not available. Possible values are
     // 'customtabs' and 'webview'.
     fallbackType: 'customtabs',
-    enableSiteSettingsShortcut: 'false',
+    enableSiteSettingsShortcut: 'true',
     orientation: 'default',
 ]
 
@@ -160,7 +160,7 @@ android {
     }
     buildTypes {
         release {
-            // Off: shrinking renamed a class that androidbrowserhelper looks up by name, which crashed the app on launch
+            // Off for now: the 1.0.0 launch crash came from a class missing from the manifest, which shrinking hid. Keeping it simple.
             minifyEnabled false
             signingConfig signingConfigs.release
         }
