@@ -21,7 +21,8 @@ function publicState(){
     if(H.phase==='judging')s.subs=(H.order[H.qi]||[]).map(id=>H.votes[H.qi][id]);}
   if(isMole()&&H.phase!=='lobby'&&H.phase!=='awards')molePublic(s);
   if(isTrivia()&&(H.phase==='question'||H.phase==='results'))triviaPublic(s);
-  if(H.phase==='results'&&!isMole()&&!isTrivia())s.res=isMeme()?memeTally(H.qi):tally(H.qi);
+  if(isTod()&&(H.phase==='question'||H.phase==='results'))todPublic(s);
+  if(H.phase==='results'&&!isMole()&&!isTrivia()&&!isTod())s.res=isMeme()?memeTally(H.qi):tally(H.qi);
   if(H.phase==='awards'){s.awards=awards();if(H.crew&&env.season)s.season=env.season(H.crew)}
   return s;
 }
@@ -30,6 +31,7 @@ function hostJoin(m){
   const name=String(m.name||'').trim().slice(0,24)||'Player';
   const p=H.players.find(x=>x.id===m.id);
   if(p)p.name=name;else{if(H.players.length>=30)return;H.players.push({id:m.id,name})}
+  if(isTod()&&H.rot&&!H.rot.includes(m.id))H.rot.push(m.id);
   if(isMeme()&&H.phase!=='lobby'&&H.hands&&!H.hands[m.id]&&m.id!==H.sessionJudge){H.hands[m.id]=draw(HAND);H.scores[m.id]=H.scores[m.id]||0}
   hostPublish();
 }
@@ -44,6 +46,7 @@ function validTarget(t){
 function hostVote(m){
   if(isMole()){moleVote(m);return}
   if(isTrivia()){triviaAnswer(m);return}
+  if(isTod()){todVote(m);return}
   if(H.phase!=='question'||m.qi!==H.qi)return;
   if(isMeme()){
     const hand=H.hands[m.id];if(!hand||m.id===H.judges[H.qi]||H.votes[H.qi][m.id])return;
@@ -81,6 +84,13 @@ function awards(){
     const list=P.map(p=>({n:p.name,s:(H.scores||{})[p.id]||0,r:(H.right||{})[p.id]||0})).sort((a,b)=>b.s-a.s);
     return{mode:mname.replace(/ \(.*\)$/,''),label:'Trivia champion',sub:list[0]?list[0].s+' points · '+list[0].r+' of '+Q+' right':'',
       list:list.map((x,i)=>({n:x.n,line:x.s+' pts',detail:x.r+' of '+Q+' right'+(i===list.length-1&&list.length>1&&x.s<list[0].s?' · Needs to read more Taifa Leo':'')}))};
+  }
+  if(m.kind==='tod'){
+    const st=H.todStats||{},g=id=>st[id]||{t:0,d:0,c:0};
+    const list=P.map(p=>({n:p.name,s:(H.scores||{})[p.id]||0,x:g(p.id)})).sort((a,b)=>b.s-a.s);
+    const most=Math.max(0,...list.map(x=>x.x.c));
+    return{mode:mname,label:'Fearless',sub:list[0]?plural(list[0].s,'point')+' · '+plural(list[0].x.d,'dare')+' done':'',
+      list:list.map(x=>({n:x.n,line:plural(x.s,'point'),detail:[x.x.d?plural(x.x.d,'dare')+' done':'',x.x.t?plural(x.x.t,'truth')+' told':'',x.x.c?'chickened out '+plural(x.x.c,'time'):''].filter(Boolean).join(' · ')+(most>0&&x.x.c===most?' · Kuku wa mbogi 🐔':'')}))};
   }
   if(m.kind==='mole'){
     const list=P.map(p=>({n:p.name,s:(H.scores||{})[p.id]||0,w:(H.moleWins||{})[p.id]||0})).sort((a,b)=>b.s-a.s);
@@ -164,7 +174,7 @@ function hostPick(m){
 let autoTimer=0;
 function autoNext(){
   clearTimeout(autoTimer);const qi=H.qi;
-  autoTimer=setTimeout(()=>{if(H&&isMeme()&&H.phase==='results'&&H.qi===qi)hostNext()},AUTO_MS);
+  autoTimer=setTimeout(()=>{if(H&&(isMeme()||isTod())&&H.phase==='results'&&H.qi===qi)hostNext()},AUTO_MS);
 }
 function memeTally(i){
   const v=H.votes[i]||{},w=H.picks[i];
@@ -256,6 +266,53 @@ function molePublic(s){
   if(H.phase==='results'||H.phase==='guess'){const t={};Object.values(M.votes).forEach(id=>t[id]=(t[id]||0)+1);s.tally=t;s.out=M.out}
   if(H.phase==='results'){s.winner=M.winner;s.guess=M.guess;s.ok=M.ok;s.scores=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s)}
 }
+const isTod=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='tod';
+function todTurn(){
+  const ids=H.players.map(p=>p.id);H.rot=(H.rot||[]).filter(id=>ids.includes(id));ids.forEach(id=>{if(!H.rot.includes(id))H.rot.push(id)});
+  if(!H.rot.length){H.D=null;return}
+  H.rp=(H.rp||0)%H.rot.length;H.D={p:H.rot[H.rp],choice:null,text:'',votes:{},out:null,forfeit:'',pts:0};H.rp=(H.rp+1)%H.rot.length;H.qs[H.qi]=null;
+}
+function todDraw(t){
+  for(const type of [t,t==='truth'?'dare':'truth']){
+    if(!H.deck[type]||!H.deck[type].length)H.deck[type]=shuffle(poolNow().filter(q=>q[0]===type));
+    if(H.deck[type].length)return H.deck[type].shift();
+  }
+  return null;
+}
+function todChoose(t){
+  const D=H.D;if(!D||D.choice||H.phase!=='question')return;
+  if(t==='random')t=Math.random()<.5?'truth':'dare';if(t!=='truth'&&t!=='dare')return;
+  const q=todDraw(t);if(!q)return;
+  D.choice=q[0];D.text=q[1];H.qs[H.qi]=q;
+  const used=env.store.get('used')||{},pk=H.mode+':'+heat(),seen=Array.isArray(used[pk])?used[pk]:[];
+  if(!seen.includes(qkey(q))){seen.push(qkey(q));used[pk]=seen;env.store.set('used',used)}
+}
+function todVote(m){
+  const D=H.D;if(!D||H.phase!=='question'||m.qi!==H.qi||!H.players.some(p=>p.id===m.id))return;
+  if(!D.choice){if(m.id===D.p)todChoose(m.target);hostPublish();return}
+  if(m.id===D.p){if(m.target==='chicken'){D.out='chicken';todScore()}hostPublish();return}
+  if(m.target!=='yes'&&m.target!=='no')return;
+  D.votes[m.id]=m.target;
+  if(H.players.every(p=>p.id===D.p||D.votes[p.id]))todResolve();
+  hostPublish();
+}
+function todResolve(){
+  const D=H.D;if(!D||!D.choice||D.out)return;
+  const v=Object.values(D.votes),yes=v.filter(x=>x==='yes').length;
+  D.out=yes>=v.length-yes?'done':'nope';todScore();
+}
+function todScore(){
+  const D=H.D;H.scores=H.scores||{};H.todStats=H.todStats||{};const st=H.todStats[D.p]=H.todStats[D.p]||{t:0,d:0,c:0};
+  if(D.out==='done'){D.pts=D.choice==='dare'?2:1;H.scores[D.p]=(H.scores[D.p]||0)+D.pts;if(D.choice==='dare')st.d++;else st.t++}
+  else{D.pts=0;st.c++;const f=MODES[H.mode].forfeits||[];D.forfeit=f.length?f[Math.floor(Math.random()*f.length)]:''}
+  H.phase='results';autoNext();
+}
+function todPublic(s){
+  const D=H.D;if(!D)return;
+  s.tod={p:D.p,choice:D.choice,text:D.text,voted:Object.keys(D.votes)};
+  if(H.phase==='results'){const v=Object.values(D.votes);Object.assign(s.tod,{out:D.out,forfeit:D.forfeit,pts:D.pts,yes:v.filter(x=>x==='yes').length,no:v.filter(x=>x==='no').length});
+    s.scores=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s)}
+}
 const qkey=q=>Array.isArray(q)?q.join('|'):String(q);
 function basePool(){const md=MODES[H.mode];return (md.kind==='trivia'?md.qs:((heat()===2&&md.wild)||(heat()===1&&md.spicy)||md.qs))}
 function poolNow(){const c=(H.custom||{})[H.mode];const mine=c&&Array.isArray(c.list)?c.list:[];if(mine.length&&c.only)return mine;return mine.length?basePool().concat(mine):basePool()}
@@ -271,6 +328,15 @@ function hostSwitch(k){
   hostStart();
 }
 function hostStart(){
+  if(isTod()){
+    const n=Math.max(1,Math.min(200,H.count==='all'?30:+H.count||15));
+    const used=env.store.get('used')||{},seen=new Set(Array.isArray(used[H.mode+':'+heat()])?used[H.mode+':'+heat()]:[]);
+    const pool=poolNow(),deck=shuffle(pool.filter(q=>!seen.has(qkey(q)))).concat(shuffle(pool.filter(q=>seen.has(qkey(q)))));
+    H.deck={truth:deck.filter(q=>q[0]==='truth'),dare:deck.filter(q=>q[0]==='dare')};
+    H.qs=Array(n).fill(null);H.votes=H.qs.map(()=>({}));H.qi=0;H.phase='question';H.seasonDone=false;
+    H.scores={};H.todStats={};H.players.forEach(p=>H.scores[p.id]=0);H.rot=shuffle(H.players.map(p=>p.id));H.rp=0;todTurn();
+    hostPublish();return;
+  }
   const pool=poolNow(),n=H.count==='all'?pool.length:Math.min(H.count,pool.length);
   const used=env.store.get('used')||{},pk=H.mode+':'+heat();let seen=new Set(Array.isArray(used[pk])?used[pk]:[]);
   let fresh=pool.filter(q=>!seen.has(qkey(q)));
@@ -291,6 +357,7 @@ function hostNext(){
     if(isMeme()){setJudge();dealRound()}
     if(isMole())moleRound();
     if(isTrivia())triviaQuestion();
+    if(isTod())todTurn();
   }else H.phase='awards';
   hostPublish();
 }
@@ -304,6 +371,7 @@ function cleanCustom(kind,lines){
     if(kind==='choice'){const p=t.split('|').map(x=>x.trim()).filter(Boolean);if(p.length===2)out.push(p);continue}
     if(kind==='trivia'){const p=t.split('|').map(x=>x.trim()).filter(Boolean);if(p.length===5)out.push(p);continue}
     if(kind==='mole'){const p=t.split('|').map(x=>x.trim()).filter(Boolean);if(p.length===2)out.push(p);else if(p.length===1)out.push(['Our crew',p[0]]);continue}
+    if(kind==='tod'){const mt=t.match(/^(t|truth|d|dare)\s*[:\-]\s*(.+)$/i);out.push(mt?[/^d/i.test(mt[1])?'dare':'truth',mt[2].trim()]:['truth',t]);continue}
     if(kind==='people')out.push(t.replace(/^who is most likely to\s*/i,'').replace(/\?$/,''));
     else if(kind==='nhie')out.push(t.replace(/^never have i ever\s*/i,'').replace(/\.$/,''));
     else out.push(t);
@@ -349,8 +417,11 @@ function cmd(from,c,a){
       if(isTrivia()){if(H.phase==='question')triviaReveal()}
       else if(isMole()){if(H.phase==='question')moleAfterClues()}
       else if(isMeme()){if(H.phase==='question')toJudging()}
+      else if(isTod()){if(H.phase==='question'&&H.D&&H.D.choice)todResolve();else return false}
       else if(H.phase==='question')H.phase='results';
       break;
+    case 'tod': if(isTod()&&H.phase==='question'&&H.D&&!H.D.choice)todChoose(a);else return false;break;
+    case 'skipturn': if(isTod()&&H.phase==='question'){todTurn()}else return false;break;
     case 'closevote': if(isMole()&&H.phase==='vote')moleTally();break;
     case 'override': if(isMole())moleOverride();break;
     case 'pick': hostPick({id:from,qi:H.qi,idx:+a});return true;
@@ -364,7 +435,7 @@ function create(o){H={code:o.code,hostId:o.hostId,mode:'likely',players:o.name?[
 function load(h){H=h;return H}
 function resume(){
   if(!H)return;
-  if(isMeme()&&H.phase==='results')autoNext();
+  if((isMeme()||isTod())&&H.phase==='results')autoNext();
   if(isTrivia()&&H.phase==='question')triviaArm();
   if(isTrivia()&&H.phase==='results'){const qi=H.qi;trivAuto=setTimeout(()=>{if(H&&H.phase==='results'&&H.qi===qi)hostNext()},6000+DRUM_MS)}
 }

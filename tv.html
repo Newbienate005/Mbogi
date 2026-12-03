@@ -119,6 +119,7 @@ function pending(){
     if(ST.mode==='mole')return all.filter(id=>!(ST.cluesIn||[]).includes(id));
     if(ST.mode==='trivia')return all.filter(id=>!(ST.answered||[]).includes(id));
     if(ST.mode==='meme')return all.filter(id=>id!==ST.judge&&!(ST.voted||[]).includes(id));
+    if(ST.mode==='tod'){const T=ST.tod||{};if(!T.choice)return T.p?[T.p]:[];return all.filter(id=>id!==T.p&&!(T.voted||[]).includes(id))}
     return all.filter(id=>!(ST.voted||[]).includes(id));
   }
   if(ST.phase==='vote')return all.filter(id=>!(ST.votedIds||[]).includes(id));
@@ -147,6 +148,7 @@ function stage(){
     if(k==='meme')return `<div class="lead">Judge: ${esc(name(ST.judge))}</div><div class="card"><span>Situation</span>${esc(ST.q)}</div><p class="muted">Pick your funniest caption on your phone.</p>`;
     if(k==='mole'){const C=ST.clues||[];let h='';for(let r=0;r<ST.cr;r++){h+=`<div class="clues">${(ST.players||[]).filter(p=>(C[r]||{})[p.id]).map(p=>`<div><b>${esc(p.name)}</b> · ${esc(C[r][p.id])}</div>`).join('')}</div>`}
       return `<div class="lead">Mbogi Mole · clue round ${ST.cr+1} of ${ST.clueRounds}</div><div class="q">${ST.hint===false?'Secret word in play':'Category: '+esc(ST.cat||'')}</div>${h}<p class="muted">Everyone knows the word except the Mole. Type a clue on your phone.</p>`}
+    if(k==='tod'){const T=ST.tod||{};return T.choice?`<div class="lead">${esc(name(T.p))} · ${T.choice==='dare'?'Dare':'Truth'}</div><div class="card"><span>${T.choice==='dare'?'Dare':'Truth'}</span>${esc(T.text)}</div><p class="muted">${T.choice==='dare'?'Did they do it? Vote on your phone.':'Do you believe them? Vote on your phone.'}</p>`:`<div class="lead">Hot seat</div><div class="big pop">${esc(name(T.p))}</div><p class="q" style="font-size:clamp(24px,3vw,56px)">Truth or dare?</p>`}
     if(k==='trivia'){
       const left=Math.max(0,Math.ceil((ST.dur||15)-(Date.now()-trivT0)/1000));
       return `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:3vw"><div class="q">${esc(ST.q)}</div><div class="timer" id="tl">${left}</div></div>
@@ -171,6 +173,7 @@ function results(m,k){
   if(k==='people'){const max=Math.max(1,r.top||0);return `<div class="lead">${esc(m.lead)}</div><div class="q" style="font-size:clamp(24px,3vw,56px)">${esc(ST.q)}?</div>
     ${(r.winners||[]).length?`<div class="big pop">${(r.winners||[]).map(esc).join(' &amp; ')}</div>`:''}${bars((r.rows||[]).slice(0,8).map(x=>({n:x.n,c:x.c,win:(r.winners||[]).includes(x.n)})),max)}`}
   if(k==='meme')return `<div class="card" style="font-size:clamp(20px,2.4vw,44px)"><span>Situation</span>${esc(ST.q)}</div>${r.win?`<div class="big pop" style="font-size:clamp(34px,5vw,100px)">“${esc(r.win.cap)}”</div><div class="lead">${esc(r.win.n)} wins the round · picked by ${esc(r.judge)}</div>`:''}`;
+  if(k==='tod'){const T=ST.tod||{};return `<div class="card" style="font-size:clamp(20px,2.4vw,44px)"><span>${T.choice==='dare'?'Dare':'Truth'} · ${esc(name(T.p))}</span>${esc(T.text)}</div><div class="big pop">${T.out==='done'?esc(name(T.p))+' +'+T.pts:T.out==='chicken'?'Chickened out 🐔':'The mbogi says no'}</div>${T.forfeit?`<div class="lead">Forfeit: ${esc(T.forfeit)}</div>`:''}${bars((ST.scores||[]).slice(0,6).map((x,i)=>({n:x.n,c:x.s,win:i===0})),(ST.scores&&ST.scores[0]&&ST.scores[0].s)||1)}`}
   if(k==='mole')return `<div class="lead">${ST.winner==='mole'?'The Mole wins':'The mbogi wins'}</div><div class="big pop">${esc(name(ST.mole))} was the Mole</div><div class="card"><span>The word · ${esc(ST.cat)}</span>${esc(ST.secret)}</div>`;
   if(k==='trivia'){const c=ST.counts||[0,0,0,0];return `<div class="q" style="font-size:clamp(24px,3vw,56px)">${esc(ST.q)}</div>
     <div class="opts">${(ST.opts||[]).map((o,i)=>`<div class="opt o${i} ${i===ST.ans?'yes pop':'no'}">${i===ST.ans?'✓ ':''}${esc(o)} · ${c[i]}</div>`).join('')}</div>

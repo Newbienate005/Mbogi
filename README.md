@@ -61,6 +61,7 @@ Run `npm install` once, then `npm test`. It starts a local game server and plays
 | **Hot Takes** | Agree or disagree with Kenyan hot takes | *Mbogi mind* and *Lone wolf* |
 | **Rate It** | Score things from 1 to 5 | *Hardest to impress* and *Easiest to please* |
 | **Kenya Trivia Rush** | Kahoot-style. Everyone answers the same multiple-choice question against a 10–30 s timer. Right answers score 500–1,000 points, faster scores more. Live leaderboard, and it moves on automatically. 117 questions | *Trivia champion* |
+| **Truth or Dare** | Players take turns in the hot seat and pick truth (1 point) or dare (2 points). Everyone else votes on whether it counts. Chicken out and you get a random forfeit. Clean 60+60, Spicy 50+50, Wild 50+50 | *Fearless* (most chickens: *Kuku wa mbogi*) |
 | **Mbogi Mole** | Everyone gets the same secret word except one random Mole. You tap to see your secret (hidden by default, so neighbours can't peek). Each player types a one-word clue; clues show up together once all are in (1–3 rounds). Then everyone votes on who the Mole is. If the Mole is caught, they get one guess at the word to steal the win. 3+ players, 285 words (Clean 165, Spicy 60, Wild 60) | *Top detective* and *Got away as the Mole* |
 | **Cap It!** | Kenyan *What Do You Meme*. A random player becomes the judge, and can hand judging to someone else (or a random player) at any point. The host can change the judge too. Every round, the judge reveals a situation, everyone else gets a fresh random hand of 7 captions and plays their funniest, and the judge picks the winner. The next round starts automatically 3 seconds later. 3+ players | *Cap Lord* and *Needs more data bundles* |
 
@@ -118,3 +119,8 @@ These are Apps Script files. Each one builds a Google Form for you automatically
 2. Paste the file in, then edit the top section.
 3. Click **Save**, then **Run**, then approve the permissions.
 4. Copy the share link from the **Execution log**.
+
+
+## Installing on iPhone
+
+iPhones never show an install prompt for websites, so the home screen shows an **Install on iPhone** button that walks people through Share → Add to Home Screen. It detects Safari, Chrome/Edge and Firefox, and tells people stuck in Instagram, TikTok or Facebook's built-in browser to open the page in Safari first. Send friends `https://newbienate005.github.io/Mbogi/#install` to open the steps straight away.

@@ -63,6 +63,7 @@ label.tog{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;cursor
 label.tog input{width:22px;height:22px;margin-top:2px;accent-color:#e0156b;flex:none}
 .seg.heat button[aria-pressed=true][data-heat="2"],.seg.heat button[aria-pressed=true][data-heat="1"]{background:var(--pink);color:#fff}
 .modetag.hot{background:var(--pink);color:#fff;border-color:var(--pink)}
+.installtile{display:grid;gap:6px;margin-top:14px;border-color:var(--pink)}.installtile .btn{justify-self:start;margin-top:4px}
 .memecard{background:var(--ink);color:var(--bg);border-radius:14px;padding:22px 20px;font:700 clamp(21px,4.4vw,28px)/1.25 Rubik,sans-serif;margin:10px 0 4px;text-wrap:balance;box-shadow:6px 6px 0 var(--pink)}
 .memecard span{display:block;font:400 13px Bungee,sans-serif;color:var(--pink);margin-bottom:8px}
 .hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
@@ -348,7 +349,7 @@ function spinNames(){clearInterval(rollT);const names=(ST&&ST.players||[]).map(p
   rollT=setInterval(()=>{const el=document.getElementById('roll');if(!el){clearInterval(rollT);return}el.textContent=names[(++i)%names.length];tone(300+(i%4)*40,.04,.03)},110)}
 function cue(){
   const key=ST.phase+':'+ST.qi;if(key===prevKey)return;const was=prevKey;prevKey=key;if(!was)return;
-  if((ST.phase==='results'||ST.phase==='awards')&&!calm()){ui.drumUntil=Date.now()+DRUM;ui.confetti=ST.phase==='awards'||(ST.phase==='results'&&['meme','mole'].includes(ST.mode));setTimeout(()=>{render()},DRUM+20);setTimeout(spinNames,30)}
+  if((ST.phase==='results'||ST.phase==='awards')&&!calm()){ui.drumUntil=Date.now()+DRUM;ui.confetti=ST.phase==='awards'||(ST.phase==='results'&&(['meme','mole'].includes(ST.mode)||(ST.mode==='tod'&&ST.tod&&ST.tod.out==='done')));setTimeout(()=>{render()},DRUM+20);setTimeout(spinNames,30)}
   if(ST.phase==='question'){tone(660,.08);setTimeout(()=>tone(880,.1),90);buzz(30)}
   else if(ST.phase==='results'||ST.phase==='judging'||ST.phase==='vote'){tone(523,.12);setTimeout(()=>tone(784,.16),120);buzz([40,40,60])}
   else if(ST.phase==='awards'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18,.07),i*130));buzz([60,60,60,60,120])}
@@ -452,6 +453,7 @@ function pendingIds(){
     if(ST.mode==='mole')return all.filter(id=>!(ST.cluesIn||[]).includes(id));
     if(ST.mode==='trivia')return all.filter(id=>!(ST.answered||[]).includes(id));
     if(ST.mode==='meme')return all.filter(id=>id!==ST.judge&&!(ST.voted||[]).includes(id));
+    if(ST.mode==='tod'){const T=ST.tod||{};if(!T.choice)return T.p?[T.p]:[];return all.filter(id=>id!==T.p&&!(T.voted||[]).includes(id))}
     return all.filter(id=>!(ST.voted||[]).includes(id));
   }
   if(ST.phase==='vote')return all.filter(id=>!(ST.votedIds||[]).includes(id));
@@ -485,7 +487,8 @@ const mode=()=>MODES[(ST&&ST.mode)||'likely'];
 const CUSTOM_HINT={people:'One per line. Write how it ends: get lost going to Kitui',choice:'One per line, two options split by |: Eat at Kenchic | Eat at mama mboga',
 nhie:'One per line: been kicked out of the SEKU library',take:'One per line: Kitui has the best mangoes',rate:'One per line: Our group chat',
 meme:'One situation per line: When Nate says he is 5 minutes away',mole:'One per line, Category | Word (or just the word): Our campus | Library',
-trivia:'One per line: Question | Right answer | Wrong | Wrong | Wrong'};
+trivia:'One per line: Question | Right answer | Wrong | Wrong | Wrong',
+tod:'One per line, start with T: or D:. Example: D: Call Nate and sing him happy birthday'};
 const loadCustom=()=>load('mbogi-custom')||{};
 function lobbySeason(){
   if(!SERVER)return'';const c=ST.crew;
@@ -512,7 +515,7 @@ function lobby(){
   const link=base()+'#'+ST.code;
   const wa='https://wa.me/?text='+encodeURIComponent('Join my Mbogi game 👉 '+link+'  (room code '+ST.code+')');
   const host=isHost(),need=(ST.mode==='meme'||ST.mode==='mole')?3:2,n=ST.players.length,m=mode();
-  const counts=kind()==='mole'?[3,5,8,10]:[10,15,20,30,'all'];
+  const counts=kind()==='mole'?[3,5,8,10]:kind()==='tod'?[10,15,20,30]:[10,15,20,30,'all'];
   const chips=ST.players.map(p=>`<span class="chip ${p.id===ME.id?'me':''}">${dot(p.id)}${esc(p.name)}${p.id===ST.hostId?' <small>host</small>':''}${host&&p.id!==ME.id?`<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ui.kickArm===p.id?'Remove?':'×'}</button>`:''}</span>`).join('');
   const roomCard=`<div class="room">
     <div><p class="muted" style="margin:0">Room code</p><div class="roomcode">${esc(ST.code)}</div>
@@ -528,7 +531,7 @@ function lobby(){
     ${kind()==='trivia'?'':`<p class="lbl">Heat level</p>
     <div class="seg heat" role="group" aria-label="Heat level">${['Clean','Spicy 18+','Wild 18+'].map((l,i)=>`<button type="button" data-heat="${i}" aria-pressed="${lvl()===i}">${l}</button>`).join('')}</div>
     ${lvl()?`<p class="warn" style="font-weight:400">${lvl()===2?'<b>Wild</b>: frank questions about sex. Sharing the awards is off for Wild games.':'<b>Spicy</b>: flirty questions about dating, exes and hookups.'} Only if everyone is 18+ and up for it.</p>`:''}`}
-    <p class="lbl">${kind()==='mole'?'Rounds':'Questions'}</p>
+    <p class="lbl">${kind()==='mole'?'Rounds':kind()==='tod'?'Turns':'Questions'}</p>
     <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${ST.count===c}">${c==='all'?'All '+ST.pool:c}</button>`).join('')}</div>
     ${kind()==='trivia'?`<p class="lbl">Seconds per question</p><div class="seg" role="group" aria-label="Seconds per question">${[10,15,20,30].map(n=>`<button type="button" data-dur="${n}" aria-pressed="${ST.dur===n}">${n}s</button>`).join('')}</div>`:''}
     ${kind()==='mole'?`<p class="lbl">Clue rounds before voting</p><div class="seg" role="group" aria-label="Clue rounds">${[1,2,3].map(n=>`<button type="button" data-cr="${n}" aria-pressed="${ST.clueRounds===n}">${n}</button>`).join('')}</div>
@@ -661,6 +664,45 @@ function moleResults(){
   <p class="muted"><b>Points:</b> if the mbogi catches the Mole, everyone else gets 1, plus 1 more if they voted for the Mole. If the Mole escapes, the Mole gets 3. If the Mole is caught but guesses the word, the Mole gets 2.</p>
   ${isHost()?`<button class="btn" id="next">${ST.qi+1<ST.total?'Next round':'See the awards'}</button>`:'<div class="status">Waiting for the host…</div>'}`;
 }
+function todHead(label){return `<div class="meta"><span>Truth or Dare${lvl()?(lvl()===2?' (Wild)':' (Spicy)'):''} · Turn ${ST.qi+1} of ${ST.total}</span><span>${label}</span></div>`}
+function todQuestion(){
+  const T=ST.tod||{},me=T.p===ME.id,who=nameOf(T.p),host=isHost();
+  if(!T.choice){
+    return `${todHead('Choosing')}<div class="prog"><i style="width:${(ST.qi/ST.total)*100}%"></i></div>
+    <span class="crown" style="margin-top:6px">Hot seat</span><div class="big" style="font-size:clamp(30px,8vw,52px)">${me?'You':esc(who)}</div>
+    ${me?`<p class="muted" style="margin:6px 0 10px">Truth = 1 point. Dare = 2 points. Chicken out and you get a forfeit.</p>
+      <div class="duo"><button type="button" data-tod="truth">Truth</button><span class="or">or</span><button type="button" data-tod="dare">Dare</button></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn alt" data-tod="random">Let the mbogi decide</button></div>`
+    :`<div class="status"><b>${esc(who)}</b> is choosing truth or dare…</div>`}
+    ${host&&!me?`<div class="switch" style="margin-top:14px"><p class="lbl">Host: ${esc(who)}'s phone asleep?</p><div class="chips"><button type="button" class="chip pick" data-todhost="truth">Pick truth</button><button type="button" class="chip pick" data-todhost="dare">Pick dare</button><button type="button" class="chip pick" id="skipturn">Skip their turn</button></div></div>`:''}`;
+  }
+  const mine=myVotes['y'+ST.qi],others=Math.max(0,ST.players.length-1),got=(T.voted||[]).length;
+  return `${todHead(got+'/'+others+' verdicts')}<div class="prog"><i style="width:${(ST.qi/ST.total)*100}%"></i></div>
+  <p class="lead">${me?'You picked':esc(who)+' picked'} ${T.choice==='dare'?'a dare':'truth'}</p>
+  <div class="memecard"><span>${T.choice==='dare'?'Dare':'Truth'} · for ${esc(me?'you':who)}</span>${esc(T.text)}</div>
+  ${me?`<div class="status">${T.choice==='dare'?'Do it now. The mbogi votes on whether it counts.':'Answer out loud, honestly. The mbogi votes on whether they believe you.'}</div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn alt" data-tod="chicken">Chicken out 🐔</button><span class="muted">You get a forfeit instead.</span></div>`
+  :`<p class="muted" style="margin:14px 0 8px">${T.choice==='dare'?`Did ${esc(who)} really do it?`:`Do you believe ${esc(who)}?`}</p>
+    <div class="duo"><button type="button" data-todv="yes" aria-pressed="${mine==='yes'}">${T.choice==='dare'?'Did it ✓':'Believe ✓'}</button><span class="or">or</span><button type="button" data-todv="no" aria-pressed="${mine==='no'}">${T.choice==='dare'?'Doesn\'t count ✗':'Cap ✗'}</button></div>
+    <div class="status">${mine?'Verdict in. You can change it until everyone votes.':'Ties go to the player.'}</div>`}
+  ${host?`<div class="row" style="margin-top:14px"><button class="btn alt" id="reveal">Close the verdict</button><button type="button" class="link" id="skipturn">Skip turn</button></div>`:''}`;
+}
+function todResults(){
+  const T=ST.tod||{},who=nameOf(T.p),me=T.p===ME.id;
+  const head=T.out==='done'?`<span class="crown" style="background:#1f9d55">+${Number(T.pts)||0} ${T.pts===1?'point':'points'}</span><div class="big" style="font-size:clamp(26px,6vw,40px)">${esc(me?'You':who)} ${T.choice==='dare'?'did the dare':'told the truth'}</div>`
+    :T.out==='chicken'?`<span class="crown">Kuku alert 🐔</span><div class="big" style="font-size:clamp(26px,6vw,40px)">${esc(me?'You':who)} chickened out</div>`
+    :`<span class="crown">The mbogi says no</span><div class="big" style="font-size:clamp(26px,6vw,40px)">${T.choice==='dare'?'That dare doesn\'t count':'Nobody believes '+esc(me?'you':who)}</div>`;
+  return `${todHead('Verdict')}
+  <div class="memecard"><span>${T.choice==='dare'?'Dare':'Truth'} · ${esc(who)}</span>${esc(T.text)}</div>
+  ${head}
+  ${T.out!=='chicken'&&(T.yes||T.no)?`<p class="muted">${Number(T.yes)||0} said yes · ${Number(T.no)||0} said no</p>`:''}
+  ${T.forfeit?`<div class="status"><b>Forfeit for ${esc(me?'you':who)}:</b> ${esc(T.forfeit)}</div>`:''}
+  <p class="lbl" style="margin:16px 0 6px">Scores</p>
+  <div class="chips">${(ST.scores||[]).map(x=>`<span class="chip">${esc(x.n)} · ${Number(x.s)||0}</span>`).join('')}</div>
+  <div class="autobar" aria-hidden="true"><i></i></div>
+  <p class="muted" style="margin:6px 0 0">${ST.qi+1<ST.total?'Next turn':'Awards'} in 3 seconds…</p>
+  ${isHost()?`<div class="row" style="margin-top:10px"><button class="btn alt" id="next">${ST.qi+1<ST.total?'Skip to next turn':'See the awards'}</button></div>`:''}`;
+}
 let trivLocal={qi:-1,t0:0};
 function triviaQuestionView(){
   if(trivLocal.qi!==ST.qi){trivLocal={qi:ST.qi,t0:Date.now()}}
@@ -690,6 +732,7 @@ setInterval(()=>{const el=document.getElementById('tleft');if(!el||!ST||ST.phase
   const left=Math.max(0,Math.ceil(ST.dur-(Date.now()-trivLocal.t0)/1000));if(String(left)!==el.textContent){el.textContent=left;if(left>0&&left<=3)tone(1000,.05);if(left===0)render()}},250);
 function question(){
   if(mode().kind==='trivia')return triviaQuestionView();
+  if(mode().kind==='tod')return todQuestion();
   if(mode().kind==='mole')return moleQuestion();
   if(mode().kind==='meme')return memeQuestion();
   const m=mode(),voted=(ST.voted||[]).length,n=ST.players.length,mine=myVotes[ST.qi];
@@ -708,6 +751,7 @@ function question(){
 }
 function results(){
   if(mode().kind==='trivia')return triviaResults();
+  if(mode().kind==='tod')return todResults();
   if(mode().kind==='mole')return moleResults();
   if(mode().kind==='meme')return memeResults();
   const m=mode(),r=ST.res||{};let body;
@@ -744,9 +788,10 @@ function awardsBlock(a,live){
    :`<div class="row" style="margin-top:18px"><a class="btn" href="${esc(base())}">Start your own game</a></div>`}`;
 }
 function home(){
-  const install=window.mbogiStandalone&&!mbogiStandalone()?(window.mbogiCanInstall&&mbogiCanInstall()?`<button class="btn alt" id="install">Install the Mbogi app</button>`:(window.mbogiIOS&&mbogiIOS()?`<p class="muted small">Install it: tap Share, then <b>Add to Home Screen</b>.</p>`:'')):'';
+  const ios=window.mbogiIOS&&mbogiIOS(),canPrompt=window.mbogiCanInstall&&mbogiCanInstall();
+  const install=window.mbogiStandalone&&!mbogiStandalone()&&(canPrompt||ios)?`<div class="tile installtile"><b>Get the Mbogi app</b><span>Opens full screen from your home screen. No app store needed.</span><button class="btn" id="${canPrompt?'install':'iosinstall'}">${ios?'Install on iPhone':'Install the app'}</button></div>`:'';
   return `<div class="tile main">
-    <h2>Play together</h2><p class="muted">Everyone on their own phone. Eight modes, from Most Likely To to Mbogi Mole and Trivia Rush.</p>
+    <h2>Play together</h2><p class="muted">Everyone on their own phone. Nine modes, from Most Likely To to Mbogi Mole and Truth or Dare.</p>
     <label class="field" for="nm">Your name</label>
     <input class="inp" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Nate" value="${esc(ME.name)}">
     <div class="split">
@@ -756,11 +801,12 @@ function home(){
     </div>
     ${ui.err?`<div class="warn" style="margin-top:14px">${esc(ui.err)}</div>`:''}
   </div>
+  ${install}
   <div class="tiles">
     <a class="tile" href="charades.html"><b>Charades</b><span>Phone on your forehead. Tilt down for correct, up to pass.</span><em>One phone</em></a>
     <a class="tile" href="bomb.html"><b>Pass the Bomb</b><span>Name it, pass it, don't be holding it when it blows.</span><em>One phone</em></a>
   </div>
-  ${install?`<div class="row" style="margin-top:16px">${install}</div>`:''}`;
+`;
 }
 function render(){
   let h='';
@@ -801,6 +847,9 @@ const curAwards=()=>SHARED||(ST&&ST.awards);
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.vote!==undefined){sendVote(b.dataset.vote);return}
+  if(b.dataset.tod!==undefined){pub('vote',{id:ME.id,qi:ST.qi,target:b.dataset.tod});return}
+  if(b.dataset.todv!==undefined){myVotes['y'+ST.qi]=b.dataset.todv;pub('vote',{id:ME.id,qi:ST.qi,target:b.dataset.todv});render();return}
+  if(b.dataset.todhost!==undefined&&isHost()){sendCmd('tod',b.dataset.todhost);return}
   if(b.dataset.pick!==undefined){sendPick(+b.dataset.pick);return}
   if(b.dataset.rateq){rateQuestion(b.dataset.rateq);return}
   if(b.dataset.judge){ui.judgeOpen=false;sendCmd('judge',b.dataset.judge);return}
@@ -832,6 +881,7 @@ app.addEventListener('click',e=>{
       const all=loadCustom();all[ST.mode]={text:t,only};store('mbogi-custom',all);sendCmd('custom',{mode:ST.mode,lines:t.split('\n'),only});
       ui.customSaved=true;render();setTimeout(()=>{ui.customSaved=false;render()},1800)}break;
     case'crewsave':if(isHost()){const v=((document.getElementById('crew')||{}).value||'').trim().slice(0,32);store('mbogi-crew',v);sendCmd('crew',v)}break;
+    case'skipturn':if(isHost())sendCmd('skipturn');break;
     case'closevote':if(isHost())sendCmd('closevote');break;
     case'reveal':if(isHost())sendCmd('reveal');break;
     case'next':if(isHost())sendCmd('next');break;
@@ -841,6 +891,7 @@ app.addEventListener('click',e=>{
     case'leave':if(ST&&Date.now()-ui.leaveArm>3000){ui.leaveArm=Date.now();render();setTimeout(render,3100)}else{ui.leaveArm=0;leave()}break;
     case'takeover':if(SERVER){if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'takeover'}))}else if(HS&&!iRunIt()){adoptHost(HS)}else if(!HS){ui.err='Could not find the game to take over. Ask the host to reopen the page.';render()}break;
     case'install':if(window.mbogiInstall)mbogiInstall().then(render);break;
+    case'iosinstall':if(window.mbogiInstallSheet)mbogiInstallSheet();break;
   }
 });
 

@@ -10,5 +10,59 @@
   window.mbogiCanInstall=()=>!!deferred;
   window.mbogiInstall=async()=>{if(!deferred)return false;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;return true};
   window.mbogiStandalone=()=>(!!window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-  window.mbogiIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+  window.mbogiIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+
+  /* iPhones never offer an install prompt, so we show the steps ourselves */
+  const UA=navigator.userAgent;
+  const inApp=()=>/FBAN|FBAV|Instagram|Snapchat|TikTok|musical_ly|BytedanceWebview|LinkedInApp|Twitter|Line\//i.test(UA);
+  const app=()=>/Instagram/i.test(UA)?'Instagram':/FBAN|FBAV/i.test(UA)?'Facebook':/Snapchat/i.test(UA)?'Snapchat':/TikTok|musical_ly|Bytedance/i.test(UA)?'TikTok':'this app';
+  const SHARE='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+  const DOTS='<b style="letter-spacing:1px">•••</b>';
+  function steps(){
+    if(inApp())return {t:'Open it in Safari first',s:[
+      'You are inside '+app()+'\'s browser. It can\'t install apps.',
+      'Tap '+DOTS+' (top or bottom corner), then <b>Open in browser</b> or <b>Open in Safari</b>. Or tap <b>Copy link</b> below and paste it into Safari.',
+      'In Safari, tap <b>Install on iPhone</b> again.'],copy:true};
+    if(/CriOS|EdgiOS/.test(UA))return {t:'Install from '+(/EdgiOS/.test(UA)?'Edge':'Chrome'),s:[
+      'Tap the Share button '+SHARE+' next to the address bar at the top.',
+      'Scroll down and tap <b>Add to Home Screen</b>.',
+      'Keep <b>Open as Web App</b> on, then tap <b>Add</b>.'],note:'Don\'t see it? Open this page in Safari and install from there.',copy:true};
+    if(/FxiOS/.test(UA))return {t:'Install from Firefox',s:[
+      'Tap the menu ☰ at the bottom.','Tap <b>Share</b>, then <b>Add to Home Screen</b>.','Tap <b>Add</b>.'],note:'Don\'t see it? Open this page in Safari and install from there.',copy:true};
+    return {t:'Install Mbogi on your iPhone',s:[
+      'Tap '+DOTS+' at the bottom of Safari. On older iPhones, tap the Share button '+SHARE+' instead.',
+      'Tap <b>Share</b> if you see it, then scroll down and tap <b>Add to Home Screen</b>.',
+      'Keep <b>Open as Web App</b> on, then tap <b>Add</b>.'],arrow:true};
+  }
+  function css(){
+    if(document.getElementById('mb-sheet-css'))return;
+    const st=document.createElement('style');st.id='mb-sheet-css';
+    st.textContent='.mb-sheet{position:fixed;inset:0;z-index:9999;background:rgba(10,8,4,.6);display:flex;align-items:flex-end;justify-content:center;font-family:Rubik,system-ui,sans-serif}'
+      +'.mb-sheet>div{background:#fff6d6;color:#15120a;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));border-top:4px solid #ffd21f;max-height:90vh;overflow:auto}'
+      +'.mb-sheet h2{font:400 22px Bungee,system-ui,sans-serif;margin:0 0 6px}.mb-sheet ol{padding:0;margin:14px 0;list-style:none;counter-reset:s}'
+      +'.mb-sheet li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;margin:0 0 14px;font-size:17px;line-height:1.4}'
+      +'.mb-sheet li:before{content:counter(s);width:30px;height:30px;border-radius:50%;background:#15120a;color:#ffd21f;display:grid;place-items:center;font:400 15px Bungee,system-ui,sans-serif}'
+      +'.mb-sheet button{min-height:48px;border-radius:12px;border:3px solid #15120a;background:#ffd21f;color:#15120a;font:700 16px Rubik,system-ui,sans-serif;padding:0 18px;cursor:pointer}'
+      +'.mb-sheet .alt{background:transparent}.mb-sheet .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.mb-sheet p{margin:6px 0;color:#4a4330}'
+      +'.mb-arrow{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10000;font-size:34px;color:#ffd21f;text-shadow:0 2px 0 #15120a;animation:mbb 1s ease-in-out infinite;pointer-events:none}'
+      +'@keyframes mbb{50%{transform:translate(-50%,8px)}}@media(prefers-reduced-motion:reduce){.mb-arrow{animation:none}}';
+    document.head.appendChild(st);
+  }
+  window.mbogiInstallSheet=function(){
+    css();const x=steps(),url=location.origin+location.pathname;
+    const el=document.createElement('div');el.className='mb-sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',x.t);
+    el.innerHTML='<div><h2>'+x.t+'</h2><p>Mbogi then opens full screen from your home screen, like any app.</p><ol>'+x.s.map(t=>'<li><span>'+t+'</span></li>').join('')+'</ol>'
+      +(x.note?'<p>'+x.note+'</p>':'')
+      +'<div class="row">'+(x.copy?'<button type="button" class="alt" data-mb="copy">Copy link</button>':'')+'<button type="button" data-mb="close">Got it</button></div></div>';
+    let arrow=null;
+    if(x.arrow){arrow=document.createElement('div');arrow.className='mb-arrow';arrow.textContent='↓'}
+    const close=()=>{el.remove();if(arrow)arrow.remove();document.removeEventListener('keydown',esc)};
+    const esc=e=>{if(e.key==='Escape')close()};
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(e.target===el||(b&&b.dataset.mb==='close'))close();
+      else if(b&&b.dataset.mb==='copy'){try{navigator.clipboard.writeText(url).then(()=>{b.textContent='Copied'})}catch(err){b.textContent=url}}});
+    document.addEventListener('keydown',esc);document.body.appendChild(el);if(arrow)document.body.appendChild(arrow);
+    const btn=el.querySelector('[data-mb=close]');if(btn)btn.focus();
+  };
+  /* shareable link: …/Mbogi/#install opens the steps straight away */
+  window.addEventListener('load',()=>{if(location.hash==='#install'&&!window.mbogiStandalone()){if(window.mbogiIOS())window.mbogiInstallSheet();else if(!deferred)setTimeout(()=>{if(!deferred)window.mbogiInstallSheet()},1500)}});
 })();
