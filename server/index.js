@@ -46,11 +46,27 @@ function saveData() {
     saveTimer = null;
   }, 2000);
 }
+/* Season tables match players regardless of capitals and spacing: "Nate", "nate " and "NATE" are one person. */
+const pkey = n => String(n || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase().slice(0, 24);
+function mergeSeasonNames() {
+  let merged = 0;
+  for (const c of Object.values(data.season || {})) {
+    const out = {};
+    for (const [k, p] of Object.entries(c.players || {})) {
+      const name = p.name || k, key = pkey(name); if (!key) continue;
+      const o = out[key];
+      if (o) { o.pts += p.pts || 0; o.wins += p.wins || 0; o.games += p.games || 0; merged++; }
+      else out[key] = { name: String(name).trim().replace(/\s+/g, ' '), pts: p.pts || 0, wins: p.wins || 0, games: p.games || 0 };
+    }
+    c.players = out;
+  }
+  return merged;
+}
 const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 function seasonOf(crew) {
   const c = data.season[slug(crew)];
   if (!c) return { name: crew, games: 0, table: [] };
-  const table = Object.entries(c.players).map(([n, p]) => ({ n, pts: p.pts, wins: p.wins, games: p.games }))
+  const table = Object.entries(c.players).map(([k, p]) => ({ n: p.name || k, pts: p.pts, wins: p.wins, games: p.games }))
     .sort((a, b) => b.pts - a.pts || b.wins - a.wins).slice(0, 30);
   return { name: c.name, games: c.games, table };
 }
@@ -59,8 +75,9 @@ function addSeason(crew, ranking) {
   const c = data.season[k] || (data.season[k] = { name: crew, games: 0, players: {} });
   c.games++;
   for (const r of ranking) {
-    const name = String(r.n || '').slice(0, 24); if (!name) continue;
-    const p = c.players[name] || (c.players[name] = { pts: 0, wins: 0, games: 0 });
+    const name = String(r.n || '').trim().replace(/\s+/g, ' ').slice(0, 24), key = pkey(name); if (!key) continue;
+    const p = c.players[key] || (c.players[key] = { name, pts: 0, wins: 0, games: 0 });
+    p.name = name;   // show the latest spelling
     p.pts += r.pts || 0; p.wins += r.win || 0; p.games++;
   }
   saveData();
@@ -123,6 +140,33 @@ function freeCode() {
   }
   return null;
 }
+
+{ // keep an untouched copy before the first merge, just in case
+  const before = JSON.stringify(data), m = mergeSeasonNames();
+  if (m) {
+    try { fs.mkdirSync(path.join(DATA_DIR, 'backups'), { recursive: true }); const f = path.join(DATA_DIR, 'backups', 'before-name-merge.json'); if (!fs.existsSync(f)) fs.writeFileSync(f, before); } catch (e) {}
+    console.log(`season tables: merged ${m} duplicate names`); saveData();
+  }
+}
+
+/* ---------- daily backups ----------
+   One copy of the data file per day in DATA_DIR/backups, newest 14 kept. Covers a bad update or a corrupted file.
+   For a copy off the server, download GET /backup?key=ADMIN_KEY now and then. */
+const BACKUP_DIR = path.join(DATA_DIR, 'backups');
+function dailyBackup() {
+  try {
+    fs.mkdirSync(BACKUP_DIR, { recursive: true });
+    const f = path.join(BACKUP_DIR, 'mbogi-data-' + new Date().toISOString().slice(0, 10) + '.json');
+    if (!fs.existsSync(f)) {
+      fs.writeFileSync(f, JSON.stringify(data));
+      const old = fs.readdirSync(BACKUP_DIR).filter(x => /^mbogi-data-\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().slice(0, -14);
+      for (const x of old) fs.unlinkSync(path.join(BACKUP_DIR, x));
+      console.log('backup saved', path.basename(f));
+    }
+  } catch (e) { console.error('backup failed', e.message); }
+}
+dailyBackup();
+setInterval(dailyBackup, 60 * 60 * 1000);
 
 /* ---------- keeping rooms across restarts ---------- */
 const ROOMS_FILE = path.join(DATA_DIR, 'mbogi-rooms.json');
@@ -230,6 +274,11 @@ const server = http.createServer(async (req, res) => {
     if (!ADMIN_KEY || url.searchParams.get('key') !== ADMIN_KEY) return json(res, 403, { error: 'admin key needed' });
     const list = Object.values(data.feedback).sort((a, b) => (b.down - b.up) - (a.down - a.up));
     return json(res, 200, { count: list.length, list });
+  }
+  if (url.pathname === '/backup') {
+    if (!ADMIN_KEY || url.searchParams.get('key') !== ADMIN_KEY) return json(res, 403, { error: 'admin key needed' });
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'content-disposition': 'attachment; filename="mbogi-data-' + new Date().toISOString().slice(0, 10) + '.json"' });
+    return res.end(JSON.stringify(data));
   }
   if (url.pathname === '/season') {
     const crew = url.searchParams.get('crew') || '';

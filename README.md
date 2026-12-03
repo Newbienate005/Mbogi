@@ -128,3 +128,9 @@ iPhones never show an install prompt for websites, so the home screen shows an *
 ## Restarts and redeploys
 
 The server saves every live room to `DATA_DIR/mbogi-rooms.json` a few seconds after each change and again when Railway stops it. On startup it restores rooms touched in the last 6 hours. Phones see "The game server is updating. Your game is saved" and reconnect on their own, back on the same question with the votes already cast.
+
+## Backups
+
+Railway volume backups need the paid Pro plan, so the server makes its own: one copy of the data file per day in `/data/backups` (newest 14 kept). For a copy off the server, open `https://mbogi-production.up.railway.app/backup?key=ADMIN_KEY` now and then and keep the downloaded file.
+
+Season tables treat names that differ only by capitals or spacing as one player.
