@@ -58,7 +58,7 @@ jobs:
           keytool -list -keystore "$RUNNER_TEMP/mbogi.keystore" -storepass "$KEYSTORE_PASSWORD" -alias mbogi >/dev/null 2>&1 || { echo "::error::The key or its password doesn't match. Check both secrets against mbogi-android-key.txt (key size $(wc -c < "$RUNNER_TEMP/mbogi.keystore") bytes, expected 2630)."; exit 1; }
           export KEYSTORE_PATH="$RUNNER_TEMP/mbogi.keystore"
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease bundleRelease
+          ./gradlew --no-daemon --stacktrace assembleRelease bundleRelease
           mkdir -p ../out
           cp app/build/outputs/apk/release/app-release.apk ../out/mbogi.apk
           cp app/build/outputs/bundle/release/app-release.aab ../out/mbogi.aab

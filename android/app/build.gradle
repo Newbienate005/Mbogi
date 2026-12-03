@@ -58,8 +58,10 @@ android {
         minSdkVersion 24
         targetSdkVersion 36
         // CI sets these from the release tag: v1.2.3 -> versionName 1.2.3, versionCode = workflow run number
-        versionCode (System.getenv("VERSION_CODE") ?: "1").toInteger()
-        versionName System.getenv("VERSION_NAME") ?: "1.0.0"
+        def envCode = System.getenv("VERSION_CODE")
+        def envName = System.getenv("VERSION_NAME")
+        versionCode = (envCode ? envCode : "1") as Integer
+        versionName = envName ? envName : "1.0.0"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
@@ -149,10 +151,11 @@ android {
     signingConfigs {
         release {
             // The key itself never goes in the repo. GitHub Actions writes it from secrets before building.
-            storeFile file(System.getenv("KEYSTORE_PATH") ?: "../mbogi-upload.keystore")
-            storePassword System.getenv("KEYSTORE_PASSWORD")
-            keyAlias System.getenv("KEY_ALIAS") ?: "mbogi"
-            keyPassword System.getenv("KEY_PASSWORD")
+            def ksPath = System.getenv("KEYSTORE_PATH")
+            storeFile = file(ksPath ? ksPath : "../mbogi-upload.keystore")
+            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
+            keyAlias = System.getenv("KEY_ALIAS") ?: "mbogi"
+            keyPassword = System.getenv("KEY_PASSWORD") ?: ""
         }
     }
     buildTypes {
