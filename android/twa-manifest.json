@@ -1,0 +1,41 @@
+{
+  "packageId": "io.github.newbienate005.mbogi",
+  "host": "newbienate005.github.io",
+  "name": "Mbogi Party Games",
+  "launcherName": "Mbogi",
+  "display": "standalone",
+  "themeColor": "#15120A",
+  "themeColorDark": "#15120A",
+  "navigationColor": "#15120A",
+  "navigationColorDark": "#15120A",
+  "navigationDividerColor": "#15120A",
+  "navigationDividerColorDark": "#15120A",
+  "backgroundColor": "#FFD21F",
+  "enableNotifications": false,
+  "startUrl": "/Mbogi/",
+  "iconUrl": "http://localhost:8765/icons/icon-512.png",
+  "maskableIconUrl": "http://localhost:8765/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./mbogi-upload.keystore",
+    "alias": "mbogi"
+  },
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": false,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://newbienate005.github.io/Mbogi/",
+  "minSdkVersion": 24,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "displayOverride": []
+}

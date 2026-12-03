@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.newbienate005.mbogi",
+    "sha256_cert_fingerprints": ["B1:F2:79:C0:C6:58:5E:B6:86:BA:A4:45:5B:69:AF:0D:61:D5:91:80:BB:6B:1C:FA:F6:65:72:99:0A:80:B8:8A"]
+  }
+}]

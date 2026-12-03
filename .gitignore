@@ -1,2 +1,9 @@
 node_modules/
 data/
+# Android signing key: never commit it
+*.keystore
+*.jks
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
