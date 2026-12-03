@@ -135,7 +135,11 @@ function saveRoomsNow() {
 }
 let roomsTimer = null;
 function saveRoomsSoon() { if (!roomsTimer) roomsTimer = setTimeout(saveRoomsNow, 3000); }   // also covers crashes, not just clean shutdowns
+let roomsMtime = 0;
+const BOOT = Date.now();
+const fileMtime = () => { try { return fs.statSync(ROOMS_FILE).mtimeMs; } catch { return 0; } };
 function restoreRooms() {
+  roomsMtime = fileMtime();
   let saved; try { saved = JSON.parse(fs.readFileSync(ROOMS_FILE, 'utf8')); } catch { return 0; }
   let n = 0;
   for (const [code, s] of Object.entries((saved && saved.rooms) || {})) {
@@ -143,6 +147,25 @@ function restoreRooms() {
     try { makeRoom(code, null, s); n++; } catch (e) { console.error('could not restore room', code, e.message); }
   }
   return n;
+}
+/* Railway starts the new server a moment before it stops the old one, and the old one saves on its way out.
+   So for a couple of minutes after starting, pick up any newer save of a room nobody has played here yet. */
+function refreshFromDisk() {
+  if (Date.now() - BOOT > 120000) return;
+  const m = fileMtime(); if (!m || m <= roomsMtime) return;
+  roomsMtime = m;
+  let saved; try { saved = JSON.parse(fs.readFileSync(ROOMS_FILE, 'utf8')); } catch { return; }
+  for (const [code, sv] of Object.entries((saved && saved.rooms) || {})) {
+    if (!/^[A-Z0-9]{4}$/.test(code) || !sv || !sv.H || Date.now() - (sv.touched || 0) > ROOM_TTL_MS) continue;
+    const old = rooms.get(code);
+    if (old && (old.dirty || old.touched >= (sv.touched || 0))) continue;
+    try {
+      if (old) old.eng.stop();
+      const r = makeRoom(code, null, sv);
+      if (old) { r.clients = old.clients; broadcast(r); }
+      r.hostSeen = Date.now();
+    } catch (e) { console.error('could not refresh room', code, e.message); }
+  }
 }
 function flushData() {
   if (!saveTimer) return; clearTimeout(saveTimer); saveTimer = null;
@@ -231,6 +254,7 @@ wss.on('connection', ws => {
     if (msg.t === 'hello') {
       const code = String(msg.room || '').toUpperCase();
       if (!/^[A-Z0-9]{4}$/.test(code) || typeof msg.id !== 'string' || msg.id.length > 40) return send(ws, { t: 'error', reason: 'bad hello' });
+      refreshFromDisk();
       const room = rooms.get(code);
       if (!room) return send(ws, { t: 'noroom' });
       if (r) r.clients.delete(ws);
@@ -246,12 +270,13 @@ wss.on('connection', ws => {
     if (msg.t === 'pub') {
       const k = String(msg.k || ''), m = msg.m;
       if (!m || typeof m !== 'object' || m.id !== id) return;   // players can only speak for themselves
+      if (k !== 'join') r.dirty = true;   // played here now, so a save from an older server can't overwrite it
       if (k === 'cmd') r.eng.cmd(id, String(m.c || ''), m.a);
       else if (['join', 'vote', 'pick', 'guess'].includes(k)) r.eng.message(k, m);
     } else if (msg.t === 'takeover') {
       const hostHere = H && socketsOf(r, H.hostId).length > 0;
       if (hostHere && Date.now() - r.hostSeen < TAKEOVER_MS) return send(ws, { t: 'takeover-no', reason: 'The host is still connected.' });
-      r.eng.setHost(id);
+      r.dirty = true; r.eng.setHost(id);
     }
   });
   ws.on('close', () => { if (r) r.clients.delete(ws); });
