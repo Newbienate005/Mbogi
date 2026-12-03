@@ -266,6 +266,7 @@ function molePublic(s){
   if(H.phase==='results'||H.phase==='guess'){const t={};Object.values(M.votes).forEach(id=>t[id]=(t[id]||0)+1);s.tally=t;s.out=M.out}
   if(H.phase==='results'){s.winner=M.winner;s.guess=M.guess;s.ok=M.ok;s.scores=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s)}
 }
+const TRUTH_MAX=2;
 const isTod=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='tod';
 function todTurn(){
   const ids=H.players.map(p=>p.id);H.rot=(H.rot||[]).filter(id=>ids.includes(id));ids.forEach(id=>{if(!H.rot.includes(id))H.rot.push(id)});
@@ -281,9 +282,11 @@ function todDraw(t){
 }
 function todChoose(t){
   const D=H.D;if(!D||D.choice||H.phase!=='question')return;
-  if(t==='random')t=Math.random()<.5?'truth':'dare';if(t!=='truth'&&t!=='dare')return;
+  const runs=H.truthRun=H.truthRun||{},must=(runs[D.p]||0)>=TRUTH_MAX;
+  if(t==='random')t=must?'dare':Math.random()<.5?'truth':'dare';if(t!=='truth'&&t!=='dare')return;
+  if(t==='truth'&&must)return;   // max 2 truths in a row, then it has to be a dare
   const q=todDraw(t);if(!q)return;
-  D.choice=q[0];D.text=q[1];H.qs[H.qi]=q;
+  D.choice=q[0];D.text=q[1];H.qs[H.qi]=q;runs[D.p]=D.choice==='truth'?(runs[D.p]||0)+1:0;
   const used=env.store.get('used')||{},pk=H.mode+':'+heat(),seen=Array.isArray(used[pk])?used[pk]:[];
   if(!seen.includes(qkey(q))){seen.push(qkey(q));used[pk]=seen;env.store.set('used',used)}
 }
@@ -309,7 +312,7 @@ function todScore(){
 }
 function todPublic(s){
   const D=H.D;if(!D)return;
-  s.tod={p:D.p,choice:D.choice,text:D.text,voted:Object.keys(D.votes)};
+  s.tod={p:D.p,choice:D.choice,text:D.text,voted:Object.keys(D.votes),mustDare:!D.choice&&((H.truthRun||{})[D.p]||0)>=TRUTH_MAX};
   if(H.phase==='results'){const v=Object.values(D.votes);Object.assign(s.tod,{out:D.out,forfeit:D.forfeit,pts:D.pts,yes:v.filter(x=>x==='yes').length,no:v.filter(x=>x==='no').length});
     s.scores=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s)}
 }
@@ -334,7 +337,7 @@ function hostStart(){
     const pool=poolNow(),deck=shuffle(pool.filter(q=>!seen.has(qkey(q)))).concat(shuffle(pool.filter(q=>seen.has(qkey(q)))));
     H.deck={truth:deck.filter(q=>q[0]==='truth'),dare:deck.filter(q=>q[0]==='dare')};
     H.qs=Array(n).fill(null);H.votes=H.qs.map(()=>({}));H.qi=0;H.phase='question';H.seasonDone=false;
-    H.scores={};H.todStats={};H.players.forEach(p=>H.scores[p.id]=0);H.rot=shuffle(H.players.map(p=>p.id));H.rp=0;todTurn();
+    H.scores={};H.todStats={};H.truthRun={};H.players.forEach(p=>H.scores[p.id]=0);H.rot=shuffle(H.players.map(p=>p.id));H.rp=0;todTurn();
     hostPublish();return;
   }
   const pool=poolNow(),n=H.count==='all'?pool.length:Math.min(H.count,pool.length);
