@@ -51,6 +51,9 @@ jobs:
           CLEAN=$(printf %s "$KS" | tr -d ' \r\n\t')
           BAD=$(printf %s "$CLEAN" | tr -d 'A-Za-z0-9+/=' | wc -c)
           echo "Key text: ${#CLEAN} characters (expected 3508), ${BAD} characters that don't belong in it, password ${#KEYSTORE_PASSWORD} characters (expected 24)"
+          # if extra lines from the key file were pasted too, keep only the key itself (the long run ending in =)
+          CLEAN=$(printf %s "$CLEAN" | grep -oE '[A-Za-z0-9+/]{1000,}={0,2}' | head -1)
+          echo "Key part used: ${#CLEAN} characters"
           printf %s "$CLEAN" | base64 -d > "$RUNNER_TEMP/mbogi.keystore" || { echo "::error::ANDROID_KEYSTORE_B64 is not valid. Paste the long line from mbogi-android-key.txt again, all of it."; exit 1; }
           keytool -list -keystore "$RUNNER_TEMP/mbogi.keystore" -storepass "$KEYSTORE_PASSWORD" -alias mbogi >/dev/null 2>&1 || { echo "::error::The key or its password doesn't match. Check both secrets against mbogi-android-key.txt (key size $(wc -c < "$RUNNER_TEMP/mbogi.keystore") bytes, expected 2630)."; exit 1; }
           export KEYSTORE_PATH="$RUNNER_TEMP/mbogi.keystore"
