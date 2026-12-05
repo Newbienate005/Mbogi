@@ -104,6 +104,28 @@ label.tog input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#e0
 .fuseset{margin:-4px 0 16px}.fuseset label{display:block;font-weight:600;margin-bottom:6px}
 .fuseset input[type=range]{width:100%;accent-color:#e0156b;height:32px}
 .mi{display:inline-grid;place-items:center;color:#fff;flex:none;margin-right:10px;vertical-align:middle;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}.mi svg{width:58%;height:58%}
+/* ===== Polish layer: matches the main game (soft borders, one radius scale) ===== */
+:root{--surface:light-dark(#ffffff,#1e1a0e);--surface2:light-dark(#fff9e0,#2a2412);--hair:light-dark(rgba(21,18,10,.12),rgba(255,246,214,.14));--hair2:light-dark(rgba(21,18,10,.22),rgba(255,246,214,.26));--shadow:0 1px 2px rgba(21,18,10,.06),0 8px 24px -8px rgba(21,18,10,.18)}
+.board{border-radius:20px 20px 0 0;padding:14px 18px;align-items:center}
+.stripes{height:6px;background:repeating-linear-gradient(-45deg,#15120a 0 12px,var(--acc) 12px 24px)}
+.card{background:var(--surface);border:0;border-radius:0 0 20px 20px;box-shadow:var(--shadow)}
+h2{font:800 clamp(22px,5vw,30px)/1.15 Rubik,sans-serif;letter-spacing:-.01em}
+.btn{border:0;border-radius:14px;font:700 17px Rubik,sans-serif;box-shadow:0 6px 16px -6px rgba(21,18,10,.45)}
+.btn:active{transform:translateY(1px) scale(.99);box-shadow:0 2px 6px -2px rgba(21,18,10,.4)}
+.btn.alt{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--hair2)}
+.seg{border:0;background:var(--surface2);box-shadow:inset 0 0 0 1.5px var(--hair);border-radius:14px;padding:4px;gap:4px}
+.seg button{border-radius:10px;font-weight:600}
+.seg button[aria-pressed=true]{box-shadow:0 2px 8px -2px rgba(21,18,10,.35)}
+:root{--acc:#d84315}
+.tog{border:1.5px solid var(--hair);border-radius:14px;background:var(--surface2)}
+/* play: the bomb glows hotter as the fuse burns */
+#play{background:#1f1512;--heat:0}
+#bomb{filter:drop-shadow(0 0 calc(10px + var(--heat)*40px) rgba(255,90,40,calc(.35 + var(--heat)*.55)))}
+#play::before{content:"";position:absolute;left:50%;top:30%;width:min(80vw,420px);height:min(80vw,420px);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,80,40,calc(.12 + var(--heat)*.45)),rgba(255,80,40,0) 65%);pointer-events:none}
+#play>*{position:relative}
+.mid small{color:#ffab91}
+#pass{width:min(100%,560px);min-height:clamp(96px,18vh,140px);border:0;border-radius:28px;background:#ffd21f;color:#15120a;font:400 clamp(34px,9vw,52px) Bungee,Impact,sans-serif;box-shadow:0 10px 0 #b8940f,0 18px 40px -10px rgba(255,210,31,.55);cursor:pointer}
+#pass:active{transform:translateY(6px);box-shadow:0 4px 0 #b8940f}
 </style>
 </head>
 <body>
@@ -173,6 +195,7 @@ function tickLoop(){
   const gap=Math.max(110,650-frac*560);
   tone(frac>.8?1400:1100,.05,'square',.06);
   bomb.classList.toggle('shake',frac>.75);
+  play.style.setProperty('--heat',frac.toFixed(2));
   S.tickT=setTimeout(tickLoop,gap);
 }
 function startRound(){

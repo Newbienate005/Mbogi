@@ -85,6 +85,33 @@ p{margin:0 0 14px}.muted{color:var(--soft);font-size:15px}
 .logo .wm small{font:400 clamp(11px,2.6vw,13px)/1.2 Bungee,sans-serif;letter-spacing:.22em;color:var(--pink);margin-top:4px}
 .board h1 .mark{width:1.1em;height:1.1em;vertical-align:-.15em;margin-right:.3em}
 .mi{display:inline-grid;place-items:center;color:#fff;flex:none;margin-right:10px;vertical-align:middle;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}.mi svg{width:58%;height:58%}
+/* ===== Polish layer: matches the main game (soft borders, one radius scale) ===== */
+:root{--surface:light-dark(#ffffff,#1e1a0e);--surface2:light-dark(#fff9e0,#2a2412);--hair:light-dark(rgba(21,18,10,.12),rgba(255,246,214,.14));--hair2:light-dark(rgba(21,18,10,.22),rgba(255,246,214,.26));--shadow:0 1px 2px rgba(21,18,10,.06),0 8px 24px -8px rgba(21,18,10,.18)}
+.board{border-radius:20px 20px 0 0;padding:14px 18px;align-items:center}
+.stripes{height:6px;background:repeating-linear-gradient(-45deg,#15120a 0 12px,var(--acc) 12px 24px)}
+.card{background:var(--surface);border:0;border-radius:0 0 20px 20px;box-shadow:var(--shadow)}
+h2{font:800 clamp(22px,5vw,30px)/1.15 Rubik,sans-serif;letter-spacing:-.01em}
+.btn{border:0;border-radius:14px;font:700 17px Rubik,sans-serif;box-shadow:0 6px 16px -6px rgba(21,18,10,.45)}
+.btn:active{transform:translateY(1px) scale(.99);box-shadow:0 2px 6px -2px rgba(21,18,10,.4)}
+.btn.alt{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--hair2)}
+.seg{border:0;background:var(--surface2);box-shadow:inset 0 0 0 1.5px var(--hair);border-radius:14px;padding:4px;gap:4px}
+.seg button{border-radius:10px;font-weight:600}
+.seg button[aria-pressed=true]{box-shadow:0 2px 8px -2px rgba(21,18,10,.35)}
+:root{--acc:#3949ab}
+.cats button{border:1.5px solid var(--hair);border-radius:14px;background:var(--surface)}
+.cats button b{font:800 15px/1.2 Rubik,sans-serif}
+.cats button[aria-pressed=true]{border-color:#3949ab;background:#3949ab;color:#fff}.cats button.hot{border-color:var(--pink)}
+.how div{background:var(--surface2);border-radius:14px}.how b{font:800 14px Rubik,sans-serif;color:#3949ab}
+/* countdown: Weka kwa paji! */
+#play.count{background:#3949ab;color:#fff}
+#play.count #word{width:min(56vw,56vh,220px);height:min(56vw,56vh,220px);border-radius:50%;display:grid;place-items:center;color:#ffd21f;box-shadow:inset 0 0 0 10px #ffd21f,0 0 0 10px rgba(255,255,255,.15);font-size:clamp(60px,18vw,120px);animation:pulse 1s ease-in-out infinite}
+#play.count #word.ready{font-size:clamp(22px,5vw,34px);box-shadow:none;width:auto;height:auto;border-radius:0;animation:none}
+#play.count #sub{opacity:1;font-weight:600;max-width:520px}#play.count #sub b{display:block;font:400 clamp(24px,6vw,38px)/1.1 Bungee,Impact,sans-serif;margin-bottom:8px;color:#fff}
+#play.count .taps{opacity:1;gap:10px;padding:0 16px;bottom:max(env(safe-area-inset-bottom),16px)}
+#play.count .taps span{flex:1;text-align:center;border-radius:16px;padding:12px 8px;font:700 14px Rubik,sans-serif;background:rgba(255,255,255,.14)}
+#play.count .taps span:last-child{background:#2e9d4f}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){#play.count #word{animation:none}}
 </style>
 </head>
 <body>
@@ -98,7 +125,7 @@ p{margin:0 0 14px}.muted{color:var(--soft);font-size:15px}
   <div class="hud"><span id="time">60</span><span id="pts">0</span></div>
   <button id="quit" type="button">End</button>
   <div id="word"></div><div id="sub"></div>
-  <div class="taps"><span>Tap left: pass</span><span>Tap right: correct</span></div>
+  <div class="taps"><span>Tilt up or tap left: pass</span><span>Tilt down or tap right: got it</span></div>
 </section>
 <script src="pwa.js"></script>
 <script>
@@ -187,12 +214,12 @@ async function goFull(){try{if(document.documentElement.requestFullscreen&&!docu
 async function start(){
   await askSensor();await goFull();
   if(window.mbogiAwake)mbogiAwake(true);S.screen='count';S.log=[];S.deck=freshDeck();ptsEl.textContent='0';timeEl.textContent=S.secs;play.className='on';
-  subEl.textContent='Hold the phone on your forehead, screen facing your friends';
-  let n=3;const tick=()=>{if(S.screen!=='count')return;if(n===0){begin();return}wordEl.textContent=n;beep(500,.08);n--;setTimeout(tick,1000)};
-  wordEl.textContent='Get ready';setTimeout(tick,1200);
+  play.className='on count';subEl.innerHTML='<b>Weka kwa paji!</b>Put the phone on your forehead, screen facing the mbogi.';
+  let n=3;const tick=()=>{if(S.screen!=='count')return;if(n===0){begin();return}wordEl.classList.remove('ready');wordEl.textContent=n;beep(500,.08);n--;setTimeout(tick,1000)};
+  wordEl.classList.add('ready');wordEl.textContent='Get ready';setTimeout(tick,1200);
 }
 function begin(){
-  S.screen='play';S.ready=false;S.lockUntil=Date.now()+600;S.t0=Date.now();nextWord();beep(990,.15);
+  S.screen='play';play.className='on';wordEl.classList.remove('ready');S.ready=false;S.lockUntil=Date.now()+600;S.t0=Date.now();nextWord();beep(990,.15);
   clearInterval(S.timer);S.timer=setInterval(()=>{
     const left=Math.max(0,S.secs-Math.floor((Date.now()-S.t0)/1000));timeEl.textContent=left;
     if(left<=5&&left>0)beep(660,.05);
