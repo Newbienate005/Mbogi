@@ -91,12 +91,12 @@ There are 9 categories with 938 words: Kenyan Food, Sheng & Slang, Places in Ken
 
 ## 3. Pass the Bomb (one phone)
 
-`bomb.html`: a Kenyan hot-potato game. A ticking bomb with a hidden fuse gives prompts like "Name a Kenyan county". Shout an answer, tap **Pass**, and hand the phone on. The ticking speeds up, and whoever holds it when it explodes takes a strike.
+`bomb.html`: a Kenyan hot-potato game. A ticking bomb with a hidden fuse gives prompts like "Name a Kenyan county". Shout an answer, tap **Pass**, and hand the phone on. The ticking speeds up, and whoever holds it when it explodes loses the round. Fuse length is Short, Normal, Long or a Custom time.
 
 - Fuse lengths: Short 10–25 s, Normal 20–45 s, Long 35–70 s
 - **Letter twist**: adds a starting letter ("a Kenyan food starting with M")
 - New prompt on every pass, or one prompt per round
-- 310 prompts: Clean (110), Spicy 18+ (100), Wild 18+ (100)
+- 680 prompts: Clean (359), Spicy 18+ (181), Wild 18+ (140), with lots of Sheng ones
 - Optional player names to track strikes
 
 ## 4. Who's Most Likely To…? (one phone)
