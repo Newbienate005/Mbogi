@@ -76,6 +76,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 clamp(16px,1.6vw,26
 .start button{font:400 clamp(22px,2.4vw,40px) Bungee,sans-serif;background:var(--p);color:#fff;border:0;border-radius:1.4vw;padding:2vh 3vw;cursor:pointer;align-self:flex-start}
 .muted{color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mi{display:inline-grid;place-items:center;color:#fff;flex:none;vertical-align:middle}.mi svg{width:58%;height:58%}
 </style>
 </head>
 <body>
@@ -83,6 +84,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 clamp(16px,1.6vw,26
 <script src="config.js"></script>
 <script src="mqtt.min.js"></script>
 <script src="qrcode.js"></script>
+<script src="icons.js"></script>
 <script src="modes.js"></script>
 <script>
 {
@@ -151,7 +153,7 @@ function stage(){
     return `<div class="join"><div class="qr">${qr('https://'+link)}</div><div>
       <div class="lead">Join on your phone</div><div class="huge">${esc(ST.code)}</div>
       <p class="muted">Scan the code, or open <b style="color:var(--ink)">${esc(SITE)}</b> and enter the room code.</p>
-      <p><span class="lead">${esc(m.name)}</span><br>${esc(RULES[ST.mode]||'')}</p></div></div>`;
+      <p><span class="lead" style="display:inline-flex;align-items:center;gap:.4em">${window.mbogiIcon?mbogiIcon(ST.mode,48):''}${esc(m.name)}</span><br>${esc(RULES[ST.mode]||'')}</p></div></div>`;
   }
   if(Date.now()<revealUntil&&(ST.phase==='results'||ST.phase==='awards'))
     return `<div class="drum"><div class="lead">${ST.phase==='awards'?'And the awards go to':'The results are in'}</div><div class="roll">…</div></div>`;

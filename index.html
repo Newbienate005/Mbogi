@@ -281,6 +281,13 @@ label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var
 .status b{color:var(--ink)}
 .seg button{white-space:nowrap;padding:0 6px}
 .res .bar,.res i{border-radius:999px}
+.mi{display:inline-grid!important;place-items:center;color:#fff!important;flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.mi svg{width:58%;height:58%}
+.withicon{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.meta .withicon{gap:7px}.meta .mi{border-radius:7px!important}
+.modetag.withicon{gap:6px;padding:4px 12px 4px 4px}
+.modes button .mi{margin-bottom:8px}
+.tiles .tile .mi{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -296,6 +303,7 @@ label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var
 <script src="qrcode.js"></script>
 <script src="questions.js"></script>
 <script src="meme.js"></script>
+<script src="icons.js"></script>
 <script src="modes.js"></script>
 <script src="engine.js"></script>
 <script>
@@ -611,8 +619,8 @@ function lobby(){
   </div>`;
   let settings='';
   if(host){
-    settings=`<details class="picker" id="picker" ${ui.picker?'open':''}><summary><span><small>Game mode</small><b>${esc(m.name)}</b></span><em>Change</em></summary>
-      <div class="modes" role="group" aria-label="Game mode">${Object.entries(MODES).map(([k,x])=>`<button type="button" data-mode="${k}" aria-pressed="${ST.mode===k}"><b>${esc(x.name)}</b><span>${esc(x.blurb)}</span></button>`).join('')}</div></details>
+    settings=`<details class="picker" id="picker" ${ui.picker?'open':''}><summary><span class="withicon">${mbogiIcon(ST.mode,40)}<span><small>Game mode</small><b>${esc(m.name)}</b></span></span><em>Change</em></summary>
+      <div class="modes" role="group" aria-label="Game mode">${Object.entries(MODES).map(([k,x])=>`<button type="button" data-mode="${k}" aria-pressed="${ST.mode===k}">${mbogiIcon(k,34)}<b>${esc(x.name)}</b><span>${esc(x.blurb)}</span></button>`).join('')}</div></details>
     <p class="rule">${esc(RULES[ST.mode]||'')}</p>
     ${customBox()}
     ${kind()==='trivia'?'':`<p class="lbl">Heat level</p>
@@ -627,7 +635,7 @@ function lobby(){
     ${n>1?`<details class="picker sub"><summary><span><small>Leaving early?</small><b>Hand over hosting</b></span><em>Open</em></summary>
       <p class="muted small">The new host's phone runs the game from here.</p><div class="chips">${ST.players.filter(p=>p.id!==ME.id).map(p=>`<button type="button" class="chip pick" data-handover="${esc(p.id)}">${dot(p.id)}${esc(p.name)}</button>`).join('')}</div></details>`:''}`;
   }else{
-    settings=`<div class="picker static"><span><small>Game mode</small><b>${esc(m.name)}</b></span>${spicyTag()}</div><p class="rule">${esc(RULES[ST.mode]||'')}</p>`;
+    settings=`<div class="picker static"><span class="withicon">${mbogiIcon(ST.mode,40)}<span><small>Game mode</small><b>${esc(m.name)}</b></span></span>${spicyTag()}</div><p class="rule">${esc(RULES[ST.mode]||'')}</p>`;
   }
   const dock=host?`<div class="dock"><span>${n} on board</span><button class="btn" id="start" ${n<need?'disabled':''}>${n<need?`Waiting for ${need-n} more`:`Start ${esc(m.name)}`}</button></div>`
     :`<div class="dock"><span>${n} on board</span><b>Waiting for the host to start…</b></div>`;
@@ -829,7 +837,7 @@ function question(){
   else if(m.kind==='take')opts=`<div class="duo"><button type="button" data-vote="agree" aria-pressed="${mine==='agree'}">Agree</button><span class="or">or</span><button type="button" data-vote="disagree" aria-pressed="${mine==='disagree'}">Disagree</button></div>`;
   else if(m.kind==='rate')opts=`<div class="rate" role="group" aria-label="Rating">${['1','2','3','4','5'].map(n=>`<button type="button" data-vote="${n}" aria-pressed="${mine===n}">${n}</button>`).join('')}</div><div class="meta" style="margin-top:6px"><span>1 = trash</span><span>5 = elite</span></div>`;
   else opts=`<div class="duo"><button type="button" data-vote="have" aria-pressed="${mine==='have'}">I have</button><span class="or">or</span><button type="button" data-vote="never" aria-pressed="${mine==='never'}">Never</button></div>`;
-  return `<div class="meta"><span>${esc(m.name)}${lvl()?(lvl()===2?' (Wild)':' (Spicy)'):''} · ${ST.qi+1} of ${ST.total}</span><span>${voted}/${n} answered</span></div>
+  return `<div class="meta"><span class="withicon">${mbogiIcon(ST.mode,22)}<span>${esc(m.name)}${lvl()?(lvl()===2?' (Wild)':' (Spicy)'):''} · ${ST.qi+1} of ${ST.total}</span></span><span>${voted}/${n} answered</span></div>
   <div class="prog"><i style="width:${(ST.qi/ST.total)*100}%"></i></div>
   <p class="lead">${esc(m.lead)}</p><div class="q">${qText()}</div>
   ${opts}
@@ -853,7 +861,7 @@ function results(){
       :(s.length===2&&s[0].count===s[1].count?'<span class="crown">Split down the middle</span>':'');
     body=`${head}<div class="split2">${s.map(x=>`<div class="side ${x.count===top&&top>0?'win':''}"><div class="top"><span>${esc(x.label)}</span><span>${Number(x.count)||0}</span></div><div class="t"><i style="width:0" data-w="${((x.count||0)/tot)*100}"></i></div><small>${(x.names||[]).length?(x.names||[]).map(esc).join(', '):'Nobody'}</small></div>`).join('')}</div>`;
   }
-  return `<div class="meta"><span>${esc(m.name)}${lvl()?(lvl()===2?' (Wild)':' (Spicy)'):''} · ${ST.qi+1} of ${ST.total}</span><span>Results</span></div>
+  return `<div class="meta"><span class="withicon">${mbogiIcon(ST.mode,22)}<span>${esc(m.name)}${lvl()?(lvl()===2?' (Wild)':' (Spicy)'):''} · ${ST.qi+1} of ${ST.total}</span></span><span>Results</span></div>
   <div class="prog"><i style="width:${((ST.qi+1)/ST.total)*100}%"></i></div>
   <p class="lead">${esc(m.lead)}</p><div class="q">${qText()||(Array.isArray(ST.q)?esc(ST.q[0])+' <span class="muted">or</span> '+esc(ST.q[1]):'')}</div>
   ${body}
@@ -862,7 +870,7 @@ function results(){
 function awardsBlock(a,live){
   const top=a.list[0];
   const wa='https://wa.me/?text='+encodeURIComponent(shareText(a));
-  return `<h2>Mbogi awards</h2><span class="modetag">${esc(a.mode)}</span><br>
+  return `<h2>Mbogi awards</h2><span class="modetag withicon">${mbogiIcon(ST&&ST.mode||(Object.entries(MODES).find(([,x])=>x.name===a.mode)||[])[0],20)}${esc(a.mode)}</span><br>
   ${top?`<span class="crown">${esc(a.label)}</span><div class="big">${esc(top.n)}</div><p class="muted">${esc(a.sub)}</p>`:''}
   ${a.list.map(x=>`<div class="award"><b>${esc(x.n)}</b> <span class="muted">· ${esc(x.line)}</span>${x.detail?`<small>${esc(x.detail)}</small>`:''}</div>`).join('')}
   ${live&&lvl()===2?'<div class="sharebar"><p>Sharing is off for Wild games</p><p class="muted" style="margin:0;font-weight:400">What happens in the mbogi stays in the mbogi.</p></div>':`<div class="sharebar"><p>Share the awards</p><div class="row">
@@ -892,8 +900,8 @@ function home(){
   </div>
   ${install}
   <div class="tiles">
-    <a class="tile" href="charades.html"><b>Charades</b><span>Phone on your forehead. Tilt down for correct, up to pass.</span><em>One phone</em></a>
-    <a class="tile" href="bomb.html"><b>Pass the Bomb</b><span>Name it, pass it, don't be holding it when it blows.</span><em>One phone</em></a>
+    <a class="tile" href="charades.html">${mbogiIcon('charades',40)}<b>Charades</b><span>Phone on your forehead. Tilt down for correct, up to pass.</span><em>One phone</em></a>
+    <a class="tile" href="bomb.html">${mbogiIcon('bomb',40)}<b>Pass the Bomb</b><span>Name it, pass it, don't be holding it when it blows.</span><em>One phone</em></a>
   </div>
 `;
 }
@@ -917,7 +925,7 @@ function render(){
     const sw=canSwitch&&ui.switchOpen?`<div class="switch"><p class="lbl">Bored? Switch to another game</p>
       <p class="muted small">Everyone stays in the room. Scores for this game are dropped.</p>
       <div class="modes">${Object.entries(MODES).filter(([k])=>k!==ST.mode||ST.phase==='awards').map(([k,x])=>{const need=(k==='meme'||k==='mole')?3:2;const off=ST.players.length<need;
-        return `<button type="button" data-switch="${k}" ${off?'disabled':''}><b>${esc(x.name)}</b><span>${off?'Needs 3 or more players':esc(x.blurb)}</span></button>`}).join('')}</div>
+        return `<button type="button" data-switch="${k}" ${off?'disabled':''}>${mbogiIcon(k,34)}<b>${esc(x.name)}</b><span>${off?'Needs 3 or more players':esc(x.blurb)}</span></button>`}).join('')}</div>
       <div class="row" style="margin-top:12px"><button class="btn alt" data-switch="lobby">Back to lobby</button><button class="link" id="switchclose">Cancel</button></div></div>`:'';
     h=party+(ui.err?`<div class="warn">${esc(ui.err)}</div>`:'')+banner+sw+first+v+(['question','vote','judging','guess'].includes(ST.phase)?pendingBar():'')+(['question','results'].includes(ST.phase)?rateBar():'')+`<div class="row" style="margin-top:10px;justify-content:space-between">${canSwitch?`<button class="btn alt" id="switchopen">${ui.switchOpen?'Close':'Switch game'}</button>`:''}<button class="link" id="leave">${armed?'Tap again to leave':'Leave room'}</button></div>`;
   }
