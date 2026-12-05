@@ -15,9 +15,9 @@ const submit=(w,id,val)=>{const f=w.document.getElementById(id);if(!f)return fal
  console.log('round options:',[...A.document.querySelectorAll('[data-count]')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join(' '));
  $(A,'[data-cr="1"]').click();await wait(60);$(A,'[data-count="3"]').click();await wait(30);$(A,'#start').click();await wait(120);
  for(let r=0;r<3;r++){
-  for(const w of W){if(!/You are the Mole|secret word|Your secret ·.*[a-z]/.test(w.document.querySelector('.memecard')?.textContent||'')||/Tap to see/.test(w.document.querySelector('.memecard')?.textContent||''))w.document.querySelector('#peek')?.click()}await wait(50);
- const cards=W.map(w=>$(w,'.memecard').textContent);
-  const moleIdx=cards.findIndex(c=>c.includes('You are the Mole'));const word=cards.find(c=>!c.includes('Mole'));
+  for(const w of W){if(!/You are the Mole|secret word|Your secret ·.*[a-z]/.test(w.document.querySelector('#peek')?.textContent||'')||/Tap to see/.test(w.document.querySelector('#peek')?.textContent||''))w.document.querySelector('#peek')?.click()}await wait(50);
+ const cards=W.map(w=>$(w,'#peek').textContent);
+  const moleIdx=cards.findIndex(c=>c.includes('You are the Mole'));const word=cards.find(c=>!c.includes('Mole'));const wordOnly=(W.map(w=>$(w,'.dslot b')?.textContent).find(x=>x&&!/Mole|Secret word/i.test(x))||'').trim();
   console.log(`R${r+1} mole=${['Nate','Bee','Cee','Dee'][moleIdx]} | word card: ${word} | mole card: ${cards[moleIdx]}`);
   // typing preserved test
   W[1].document.getElementById('clue').value='half-typed';
@@ -28,7 +28,7 @@ const submit=(w,id,val)=>{const f=w.document.getElementById(id);if(!f)return fal
   const target=r===1?(moleIdx+1)%4:moleIdx;
   for(const [i,w] of W.entries()){const t=['Nate','Bee','Cee','Dee'][i===target?(target+1)%4:target];const b=[...w.document.querySelectorAll('[data-molevote]')].find(x=>x.textContent===t);b.click();await wait(40)}
   await wait(120);
-  if($(W[moleIdx],'#guessf')){const secret=$(A,'.memecard')?.textContent;submit(W[moleIdx],'guessf',r===2?word.replace(/^The secret word · [^A-Z]*/, '').slice(-40):'wrong guess');await wait(120)}
+  if($(W[moleIdx],'#guessf')){const secret=$(A,'.memecard')?.textContent;submit(W[moleIdx],'guessf',r===2?wordOnly:'wrong guess');await wait(120)}
   console.log('  result:',$(W[2],'.crown')?.textContent,'|',$(W[2],'p')?.textContent,'| scores',[...W[2].document.querySelectorAll('.chips')][1]?.textContent);
   $(A,'#next').click();await wait(120);
  }

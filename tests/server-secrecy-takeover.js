@@ -12,8 +12,8 @@ const submit=(w,id,val)=>{const f=w.document.getElementById(id);if(!f)return fal
  // MOLE secrecy
  $(A,'[data-mode="mole"]').click();await wait(200);$(A,'[data-cr="1"]').click();await wait(150);$(A,'#hint').checked=false;$(A,'#hint').dispatchEvent(new A.Event('change',{bubbles:true}));await wait(150);$(A,'[data-count="3"]').click();await wait(50);$(A,'#start').click();await wait(400);
  // inspect raw state received by each guest via their ws: read rendered text + internal ST not accessible -> check DOM and re-request raw by opening a spy socket
- for(const w of W){if(!/You are the Mole|secret word|Your secret ·.*[a-z]/.test(w.document.querySelector('.memecard')?.textContent||'')||/Tap to see/.test(w.document.querySelector('.memecard')?.textContent||''))w.document.querySelector('#peek')?.click()}await wait(50);
- const cards=W.map(w=>$(w,'.memecard').textContent);console.log('cards:',cards.map((c,i)=>['Nate','Bee','Cee','Dee'][i]+': '+c).join(' || '));
+ for(const w of W){if(!/You are the Mole|secret word|Your secret ·.*[a-z]/.test(w.document.querySelector('#peek')?.textContent||'')||/Tap to see/.test(w.document.querySelector('#peek')?.textContent||''))w.document.querySelector('#peek')?.click()}await wait(50);
+ const cards=W.map(w=>$(w,'#peek').textContent);console.log('cards:',cards.map((c,i)=>['Nate','Bee','Cee','Dee'][i]+': '+c).join(' || '));
  const WS=require('ws');
  const spy=async id=>new Promise(res=>{const s=new WS('ws://localhost:'+(process.env.TEST_PORT||8099)+'');s.on('open',()=>s.send(JSON.stringify({t:'hello',room:code,id})));s.on('message',d=>{const m=JSON.parse(d);if(m.k==='state'){s.close();res(m.m)}})});
  const ids=W.map(w=>w.localStorage.getItem('mbogi-me')&&JSON.parse(w.localStorage.getItem('mbogi-me')).id);
@@ -21,7 +21,7 @@ const submit=(w,id,val)=>{const f=w.document.getElementById(id);if(!f)return fal
  const stranger=await spy('stranger123');console.log('raw state for an outsider: secret=',stranger.secret,'mole=',stranger.mole===undefined?'HIDDEN':'LEAK');
  // fake state from non-host should be ignored
  await new Promise(res=>{const s=new WS('ws://localhost:'+(process.env.TEST_PORT||8099)+'');s.on('open',()=>{s.send(JSON.stringify({t:'hello',room:code,id:ids[1]}));setTimeout(()=>{s.send(JSON.stringify({t:'pub',k:'state',m:{hostId:ids[1],phase:'lobby',players:[]}}));setTimeout(()=>{s.close();res()},300)},200)})});
- await wait(200);console.log('after fake state from Bee, host still runs game:',!!$(A,'.memecard'),'| Bee sees phase still question:',!!$(W[1],'.memecard'));
+ await wait(200);console.log('after fake state from Bee, host still runs game:',!!($(A,'.memecard')||$(A,'#peek')),'| Bee sees phase still question:',!!($(W[1],'.memecard')||$(W[1],'#peek')));
  // play the round
  for(const w of W){submit(w,'cluef','clue');await wait(80)}await wait(300);
  for(const w of W){w.document.querySelector('[data-molevote]')?.click();await wait(80)}await wait(400);
@@ -40,5 +40,5 @@ const submit=(w,id,val)=>{const f=w.document.getElementById(id);if(!f)return fal
  C.document.getElementById('hostgone').hidden=false;
  // server refuses before 30s quiet? host disconnected => allowed immediately
  $(C,'#takeover').click();await wait(800);
- console.log('after host left, Cee took over:',!!C.document.querySelector('.memecard'),'| Cee is host (has Judge now / Skip btn):',!!$(C,'#reveal')||!!$(C,'#next'),'| err:',$(C,'.warn:not([hidden])')?.textContent||'none');
+ console.log('after host left, Cee took over:',!!(C.document.querySelector('.memecard')||C.document.querySelector('#peek')),'| Cee is host (has Judge now / Skip btn):',!!$(C,'#reveal')||!!$(C,'#next'),'| err:',$(C,'.warn:not([hidden])')?.textContent||'none');
  console.log('errors',errs);process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});

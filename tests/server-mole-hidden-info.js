@@ -10,11 +10,11 @@ const spy=(code,id)=>new Promise(res=>{const s=new WS('ws://localhost:'+PORT);s.
  const code=$(A,'.roomcode').textContent;const W=[A];for(const nm of ['Bee','Cee','Dee']){const w=mk('https://x.io/Mbogi/#'+code);await wait(100);$(w,'#nm').value=nm;$(w,'#join').click();await wait(350);W.push(w)}
  $(A,'[data-mode="mole"]').click();await wait(200);$(A,'[data-count="3"]').click();await wait(150);$(A,'#start').click();await wait(500);
  const ids=W.map(w=>JSON.parse(w.localStorage.getItem('mbogi-me')).id);
- if(!W.every(w=>/Tap to see it/.test($(w,'.memecard').textContent)))fail('secret card not hidden at start');
+ if(!W.every(w=>/Tap to see it/.test($(w,'#peek').textContent)))fail('secret card not hidden at start');
  for(const w of W)w.document.querySelector('#peek').click();await wait(50);
- const mi=W.findIndex(w=>/You are the Mole/.test($(w,'.memecard').textContent));const word=$(W[(mi+1)%4],'.memecard').textContent.split('·').pop().replace(/^[A-Z][a-z ]+?(?=[A-Z])/,'').replace('Tap to hide','');
- console.log('mole:',mi,'| a player sees:',$(W[(mi+1)%4],'.memecard').textContent);
- if(W[mi].document.body.textContent.includes(word.trim()))fail('word visible on the Mole page');
+ const mi=W.findIndex(w=>/You are the Mole/.test($(w,'#peek').textContent));const word=$(W[(mi+1)%4],'.dslot b').textContent.trim();
+ console.log('mole:',mi,'| a player sees:',$(W[(mi+1)%4],'#peek').textContent);
+ {const bt=W[mi].document.getElementById('app').textContent,ix=bt.indexOf(word.trim());if(ix>=0){console.log('LEAK CONTEXT:',JSON.stringify(bt.slice(Math.max(0,ix-120),ix+60)));fail('word visible on the Mole page')}}
  const sm=await spy(code,ids[mi]);if(sm.secret||sm.qkey)fail('Mole raw state has the word');
  // the Mole is never chosen to go first
  const st0=await spy(code,ids[0]);if(st0.first===ids[mi])fail('Mole went first');

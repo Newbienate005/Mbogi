@@ -14,7 +14,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));const $=(w,s)=>w.document.queryS
    $(A,`[data-mode="${mode}"]`).click();await wait(80);$(A,'[data-count="10"]').click();await wait(20);
    console.log('\n==',mode,'| C sees tag:',$(C,'.modetag')?.textContent);$(A,'#start').click();await wait(100);
    for(let i=0;i<10;i++){
-     if(i===0)console.log('Q:',$(B,'.lead').textContent,$(B,'.q').textContent,'| opts:',[...B.document.querySelectorAll('[data-vote]')].map(b=>b.textContent).join(' / '));
+     if(i===0)console.log('Q:',$(B,'.lead')?.textContent,$(B,'.q')?.textContent||$(B,'.wyr')?.textContent,'| opts:',[...B.document.querySelectorAll('[data-vote]')].map(b=>b.textContent).join(' / '));
      let k=0;for(const w of [A,B,C]){const bs=w.document.querySelectorAll('[data-vote]');bs[(i+k++)%bs.length].click();await wait(30)}
      await wait(100);
      if(i===0)console.log('R:',$(C,'.crown')?.textContent,'|',$(C,'.big')?.textContent||'','|',[...C.document.querySelectorAll('.side,.res .r')].map(r=>r.textContent.replace(/\s+/g,' ')).join(' || '));
