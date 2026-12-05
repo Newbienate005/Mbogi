@@ -428,6 +428,10 @@ function cmd(from,c,a){
     case 'closevote': if(isMole()&&H.phase==='vote')moleTally();break;
     case 'override': if(isMole())moleOverride();break;
     case 'pick': hostPick({id:from,qi:H.qi,idx:+a});return true;
+    case 'replay': {   // same game, same settings, straight into round 1
+      if(H.phase!=='awards'||H.players.length<((isMeme()||isMole())?3:2))return false;
+      H.seasonDone=false;hostStart();return true;
+    }
     case 'again': H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];H.seasonDone=false;break;
     case 'switch': if(H.phase==='lobby'&&a!=='lobby'){if(MODES[a])H.mode=a;break}hostSwitch(a);return true;
     default: return false;

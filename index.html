@@ -871,7 +871,9 @@ function awardsBlock(a,live){
     <button class="btn alt" id="copyawards">${ui.copied==='awards'?'Link copied':'Copy link'}</button></div>
     <p class="muted" style="margin:10px 0 0;font-weight:400">The image is ready for WhatsApp status or Instagram stories. The link opens these results for anyone, no game needed.</p></div>`}
   ${live&&ST&&ST.season?seasonBlock(ST.season):''}
-  ${live?(isHost()?`<div class="row" style="margin-top:18px"><button class="btn" id="again">Play again</button><span class="muted">Pick the same or a new mode.</span></div>`:'<div class="status">The host can start another round.</div>')
+  ${live?(isHost()?`<div class="row" style="margin-top:18px"><button class="btn hot" id="replay"${ST.players.length<((ST.mode==='meme'||ST.mode==='mole')?3:2)?' disabled':''}>Play again</button><button class="btn alt" id="again">Change game</button></div>
+     <p class="muted small" style="margin:8px 0 0">Play again runs ${esc(mode().name)} with the same settings and fresh ${ST.mode==='mole'?'words':ST.mode==='tod'?'prompts':'questions'}.</p>`
+     :'<div class="status">Waiting for the host to play again or pick a new game…</div>')
    :`<div class="row" style="margin-top:18px"><a class="btn" href="${esc(base())}">Start your own game</a></div>`}`;
 }
 function home(){
@@ -973,6 +975,7 @@ app.addEventListener('click',e=>{
     case'reveal':if(isHost())sendCmd('reveal');break;
     case'next':if(isHost())sendCmd('next');break;
     case'again':if(isHost())sendCmd('again');break;
+    case'replay':if(isHost())sendCmd('replay');break;
     case'switchopen':ui.switchOpen=!ui.switchOpen;render();if(ui.switchOpen)window.scrollTo(0,0);break;
     case'switchclose':ui.switchOpen=false;render();break;
     case'leave':if(ST&&Date.now()-ui.leaveArm>3000){ui.leaveArm=Date.now();render();setTimeout(render,3100)}else{ui.leaveArm=0;leave()}break;

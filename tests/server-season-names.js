@@ -14,5 +14,5 @@ let log='';
   const b=fs.readdirSync(path.join(DATA,'backups'));console.log('backups:',b.join(', '));
   if(!b.includes('before-name-merge.json')||!b.some(x=>/^mbogi-data-\d{4}/.test(x)))throw new Error('missing backups');
   console.log('backup with key:',(await fetch(`http://localhost:${PORT}/backup?key=k`)).status,'| without:',(await fetch(`http://localhost:${PORT}/backup`)).status);
-  s.kill();fs.rmSync(DATA,{recursive:true,force:true});console.log('errors',[]);process.exit(0);
+  s.kill();try{fs.rmSync(DATA,{recursive:true,force:true})}catch{};console.log('errors',[]);process.exit(0);
 })().catch(e=>{console.error(e);console.error(log);process.exit(1)});

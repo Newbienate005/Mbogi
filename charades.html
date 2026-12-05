@@ -219,7 +219,8 @@ function render(){
     app.innerHTML=`<h2>Time's up!</h2><span class="muted">${esc(CATS[S.cat].name)}</span>
     <div class="score">${got}</div><p>${got===1?'correct answer':'correct answers'} · ${S.log.length-got} passed</p>
     <div class="res">${S.log.map(x=>`<div><span class="${x.ok?'ok':'no'}">${esc(x.w)}</span><span>${x.ok?'Got it':'Passed'}</span></div>`).join('')||'<p class="muted">No words played.</p>'}</div>
-    <div class="row"><button class="btn" id="again">Next player</button><button class="btn alt" id="setup">Change category</button></div>`;
+    <div class="row"><button class="btn" id="again">Play again</button><button class="btn alt" id="setup">Change category</button></div>
+    <p class="muted" style="margin:10px 0 0">Same category, new words. Pass the phone to the next player first.</p>`;
     return;
   }
   const c=CATS[S.cat],needsAdult=!!c.hot;

@@ -24,5 +24,6 @@ function phone(port,code,id,name){return new Promise(res=>{const ws=new WebSocke
   if(C2.st.voted.length!==2)throw new Error('lost the vote cast during the overlap');
   C2.send('vote',{qi:0,target:'h'});await wait(300);
   console.log('round finishes:',C2.st.phase);
-  N.kill();fs.rmSync(DATA,{recursive:true,force:true});console.log('errors',[]);process.exit(0);
+  {const gone=new Promise(r=>N.on('exit',r));N.kill();await gone}
+  try{fs.rmSync(DATA,{recursive:true,force:true})}catch{}console.log('errors',[]);process.exit(0);
 })().catch(e=>{console.error(e);console.error(log);process.exit(1)});

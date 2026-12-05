@@ -31,6 +31,6 @@ async function stop(){const done=new Promise(r=>srv.on('exit',r));srv.kill('SIGT
   $(W[2],'[data-vote]').click();await wait(500);
   console.log('carries on to results:',!!$(A,'.res'),'| host still host:',!!$(A,'#next'));
   if(!$(A,'.res'))throw new Error('no results after restart');
-  await stop();fs.rmSync(DATA,{recursive:true,force:true});
+  await stop();try{fs.rmSync(DATA,{recursive:true,force:true})}catch{};
   console.log('errors',errs);process.exit(0);
 })().catch(e=>{console.error(e);console.error(log);try{srv.kill()}catch{}process.exit(1)});
