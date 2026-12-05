@@ -314,6 +314,37 @@ label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var
 #reactfly .fly b{font:400 18px Bungee,sans-serif}#reactfly .fly small{font:600 11px Rubik,sans-serif;color:#fff;opacity:.8}
 @keyframes flyup{0%{transform:translateY(20px) scale(.6);opacity:0}12%{transform:translateY(0) scale(1.05);opacity:1}80%{opacity:1}100%{transform:translateY(-55vh) scale(.9);opacity:0}}
 @media(prefers-reduced-motion:reduce){#reactfly .fly{animation:fade 1.6s forwards}@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}}
+/* ===== Home, lobby ticket, avatars, podium ===== */
+.hero .hi{font:400 clamp(28px,8vw,40px)/1.05 Bungee,Impact,sans-serif;margin:0 0 6px}
+.btn.big{width:100%;min-height:56px;font-size:18px;border-radius:16px;box-shadow:0 10px 22px -10px rgba(224,21,107,.85)}
+.joinrow{display:flex;gap:10px;align-items:stretch}.joinrow .inp{margin:0;flex:1}.joinrow .btn{min-width:96px}
+.inp.code.boxes{font:400 26px Bungee,sans-serif;letter-spacing:.55em;text-indent:.55em;text-align:center;background:light-dark(#fff9e0,#2a2412)}
+.gamegrid{margin-top:14px;background:var(--surface);border:0;box-shadow:var(--shadow)}
+.kicker{font:800 12px Rubik,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--pink);margin-bottom:12px}
+.ggrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 4px}
+.ggrid button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;font:700 11px/1.15 Rubik,sans-serif;color:var(--ink);text-align:center;min-height:44px}
+.ggrid button:active .mi{transform:scale(.92)}.ggrid .mi{transition:transform .12s}
+.tiles .tile.row1{display:flex;align-items:center;gap:12px;padding:14px}.tiles .tile.row1 .mi{margin:0}
+.tiles .tile.row1 b{font:800 16px Rubik,sans-serif;margin:0}.tiles .tile.row1 em{display:block;margin-top:2px}
+@media(max-width:380px){.ggrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.room.ticket{background:#15120a;color:#ffd21f;border-radius:var(--r3);padding:18px;box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+.room.ticket .muted{color:rgba(255,210,31,.75);font:700 11px Rubik,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.room.ticket .roomcode{color:#ffd21f;margin:2px 0 12px}
+.room.ticket .btn{background:#e0156b;color:#fff;box-shadow:none}.room.ticket .btn.alt{background:rgba(255,255,255,.12);color:#ffd21f}
+.room.ticket .qr{box-shadow:none}
+.chip.ava{padding:4px 12px 4px 4px;gap:8px;background:var(--surface);border-color:var(--hair)}
+.chip.ava .face,.face{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#fff;font:800 14px Rubik,sans-serif;font-style:normal;flex:none}
+.chip.ava b{font-weight:700}.chip.ava small{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pink);opacity:1}
+.chip.ava.me{background:var(--surface);color:var(--ink);border-color:var(--pink)}
+.winline{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.winline b{font:400 clamp(22px,6vw,32px)/1.1 Bungee,Impact,sans-serif;color:var(--acc)}
+.podium{display:flex;align-items:flex-end;gap:8px;margin:14px 0 16px}
+.pod{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.pod .face{width:44px;height:44px;font-size:17px;box-shadow:0 0 0 3px var(--surface)}.pod.p1 .face{width:56px;height:56px;font-size:21px}
+.pod b{font-weight:800;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .step{width:100%;border-radius:14px 14px 0 0;background:#15120a;color:#ffd21f;display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:2px}
+.pod.p1 .step{height:130px;background:var(--acc);color:#fff}.pod.p2 .step{height:96px}.pod.p3 .step{height:70px}
+.pod .step span{font:400 20px Bungee,sans-serif}.pod .step small{font-size:12px;font-weight:700;opacity:.85}
+.res.compact{gap:6px}.res.compact .r{font-size:14px}
 </style>
 </head>
 <body>
@@ -443,6 +474,7 @@ function onMsg(k,m){
     if(!Array.isArray(ST.players))ST.players=[];
     if(!MODES[ST.mode])ST.mode='likely';
     if(!ST.players.some(p=>p.id===ME.id)&&Date.now()-lastJoin>3000)sendJoin();
+    if(ui.startMode&&m.hostId===ME.id&&m.phase==='lobby'){const g=ui.startMode;ui.startMode='';if(MODES[g]&&m.mode!==g)setTimeout(()=>sendCmd('mode',g),50)}
     render();return;
   }
   if(k==='react'){if(typeof m.w==='string'&&typeof m.name==='string')showReact(m);return}
@@ -666,8 +698,8 @@ function lobby(){
   const wa='https://wa.me/?text='+encodeURIComponent('Join my Mbogi game 👉 '+link+'  (room code '+ST.code+')');
   const host=isHost(),need=(ST.mode==='meme'||ST.mode==='mole')?3:2,n=ST.players.length,m=mode();
   const counts=kind()==='mole'?[3,5,8,10]:kind()==='tod'?[10,15,20,30]:[10,15,20,30,'all'];
-  const chips=ST.players.map(p=>`<span class="chip ${p.id===ME.id?'me':''}">${dot(p.id)}${esc(p.name)}${p.id===ST.hostId?' <small>host</small>':''}${host&&p.id!==ME.id?`<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ui.kickArm===p.id?'Remove?':'×'}</button>`:''}</span>`).join('');
-  const roomCard=`<div class="room">
+  const chips=ST.players.map(p=>`<span class="chip ava ${p.id===ME.id?'me':''}"><i class="face" style="background:hsl(${hue(p.id)} 70% 46%)">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</i><b>${esc(p.id===ME.id?'You':p.name)}</b>${p.id===ST.hostId?'<small>host</small>':''}${host&&p.id!==ME.id?`<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ui.kickArm===p.id?'Remove?':'×'}</button>`:''}</span>`).join('');
+  const roomCard=`<div class="room ticket">
     <div><p class="muted" style="margin:0">Room code</p><div class="roomcode">${esc(ST.code)}</div>
       <div class="row"><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn alt" id="copy">${ui.copied==='room'?'Copied':'Copy link'}</button></div></div>
     <div class="qr" aria-label="QR code to join this room">${qrSvg(link)}<span>Scan to join</span></div>
@@ -907,8 +939,11 @@ function results(){
   const m=mode(),r=ST.res||{};let body;
   if(m.kind==='people'){
     const rows=r.rows||[],w=r.winners||[],max=Math.max(r.top||0,1);
-    body=`${w.length?`<span class="crown">${w.length>1?'Tie':'Winner'}</span><div class="big" style="font-size:clamp(28px,7vw,46px)">${w.map(esc).join(' &amp; ')}</div>`:'<p class="muted">No votes for this one.</p>'}
-    <div class="res">${rows.map(x=>`<div class="r ${w.includes(x.n)?'win':''}"><span class="n">${esc(x.n)}</span><span class="t"><i style="width:0" data-w="${(x.c/max)*100}"></i></span><span class="c">${Number(x.c)||0}</span></div>`).join('')}</div>`;
+    const top3=rows.filter(x=>x.c>0).slice(0,3),ord=[top3[1],top3[0],top3[2]].filter(Boolean),place=x=>top3.indexOf(x);
+    const podium=top3.length?`<div class="podium">${ord.map(x=>{const i=place(x),pl=ST.players.find(p=>p.name===x.n);return `<div class="pod p${i+1}"><i class="face" style="background:${pl?`hsl(${hue(pl.id)} 70% 46%)`:'#e0156b'}">${esc(x.n.charAt(0).toUpperCase())}</i><b>${esc(x.n)}</b><div class="step"><span>${['1st','2nd','3rd'][i]}</span><small>${plural(Number(x.c)||0,'vote')}</small></div></div>`}).join('')}</div>`:'';
+    body=`${w.length?`<div class="winline"><span class="crown">${w.length>1?'Tie':'Winner'}</span> <b>${w.map(esc).join(' &amp; ')}</b></div>`:'<p class="muted">No votes for this one.</p>'}
+    ${podium}
+    <div class="res compact">${rows.map(x=>`<div class="r ${w.includes(x.n)?'win':''}"><span class="n">${esc(x.n)}</span><span class="t"><i style="width:0" data-w="${(x.c/max)*100}"></i></span><span class="c">${Number(x.c)||0}</span></div>`).join('')}</div>`;
   }else{
     const s=r.sides||[],tot=Math.max(1,s.reduce((a,x)=>a+(x.count||0),0)),top=Math.max(...s.map(x=>x.count||0),0);
     const head=m.kind==='nhie'?(s[0]&&s[0].count?`<span class="crown">Guilty</span><div class="big" style="font-size:clamp(26px,6vw,40px)">${(s[0].names||[]).map(esc).join(', ')}</div>`:'<span class="crown">All innocent</span><p>Nobody has done this one. Allegedly.</p>')
@@ -942,21 +977,21 @@ function awardsBlock(a,live){
 function home(){
   const ios=window.mbogiIOS&&mbogiIOS(),canPrompt=window.mbogiCanInstall&&mbogiCanInstall();
   const install=window.mbogiStandalone&&!mbogiStandalone()&&(canPrompt||ios)?`<div class="tile installtile"><b>Get the Mbogi app</b><span>Opens full screen from your home screen. No app store needed.</span><button class="btn" id="${canPrompt?'install':'iosinstall'}">${ios?'Install on iPhone':'Install the app'}</button></div>`:'';
-  return `<div class="tile main">
-    <h2>Play together</h2><p class="muted">Everyone on their own phone. Nine modes, from Most Likely To to Mbogi Mole and Truth or Dare.</p>
+  return `<div class="tile main hero">
+    <h2 class="hi">Sasa mbogi!</h2><p class="muted">Party games where everyone plays on their own phone.</p>
     <label class="field" for="nm">Your name</label>
-    <input class="inp" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Nate" value="${esc(ME.name)}">
-    <div class="split">
-      <div class="box"><h3>Host</h3><p class="muted small">Get a room code and a QR code for the group.</p><button class="btn" id="host">Create room</button></div>
-      <div class="box"><h3>Join</h3><label class="field" for="jc">Room code</label>
-        <input class="inp code" id="jc" maxlength="4" autocomplete="off" value="${esc(ui.joinCode)}" placeholder="ABCD"><button class="btn" id="join">Join</button></div>
-    </div>
+    <input class="inp" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Wanjiru" value="${esc(ME.name)}">
+    <button class="btn hot big" id="host">Start a game</button>
+    <label class="field" for="jc" style="margin-top:16px">Got a room code?</label>
+    <div class="joinrow"><input class="inp code boxes" id="jc" maxlength="4" autocomplete="off" inputmode="text" value="${esc(ui.joinCode)}" placeholder="ABCD" aria-label="Room code"><button class="btn" id="join">Join</button></div>
     ${ui.err?`<div class="warn" style="margin-top:14px">${esc(ui.err)}</div>`:''}
   </div>
+  <div class="tile gamegrid"><p class="lbl kicker">9 room games · tap one to start it</p>
+    <div class="ggrid">${['likely','wyr','nhie','takes','rate','meme','trivia','mole','tod'].map(k=>`<button type="button" data-start="${k}">${mbogiIcon(k,46)}<span>${esc(MODES[k].name.replace('Kenya ',''))}</span></button>`).join('')}</div></div>
   ${install}
   <div class="tiles">
-    <a class="tile" href="charades.html">${mbogiIcon('charades',40)}<b>Charades</b><span>Phone on your forehead. Tilt down for correct, up to pass.</span><em>One phone</em></a>
-    <a class="tile" href="bomb.html">${mbogiIcon('bomb',40)}<b>Pass the Bomb</b><span>Name it, pass it, don't be holding it when it blows.</span><em>One phone</em></a>
+    <a class="tile row1" href="charades.html">${mbogiIcon('charades',40)}<span><b>Charades</b><em>One phone</em></span></a>
+    <a class="tile row1" href="bomb.html">${mbogiIcon('bomb',40)}<span><b>Pass the Bomb</b><em>One phone</em></span></a>
   </div>
 `;
 }
@@ -1000,6 +1035,7 @@ app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.vote!==undefined){sendVote(b.dataset.vote);return}
   if(b.dataset.react!==undefined){sendReact(b.dataset.react);return}
+  if(b.dataset.start!==undefined){if(!needName())return;ui.startMode=b.dataset.start;createRoom();return}
   if(b.dataset.tod!==undefined){pub('vote',{id:ME.id,qi:ST.qi,target:b.dataset.tod});return}
   if(b.dataset.todv!==undefined){myVotes['y'+ST.qi]=b.dataset.todv;pub('vote',{id:ME.id,qi:ST.qi,target:b.dataset.todv});render();return}
   if(b.dataset.todhost!==undefined&&isHost()){sendCmd('tod',b.dataset.todhost);return}
@@ -1018,7 +1054,7 @@ app.addEventListener('click',e=>{
   if(b.dataset.kick!==undefined&&isHost()&&ui.kickArm!==b.dataset.kick){ui.kickArm=b.dataset.kick;render();setTimeout(()=>{if(ui.kickArm===b.dataset.kick){ui.kickArm='';render()}},3000);return}
   if(b.dataset.kick!==undefined&&isHost()){ui.kickArm='';sendCmd('kick',b.dataset.kick);return}
   switch(b.id){
-    case'host':if(!needName())return;createRoom();break;
+    case'host':if(!needName())return;ui.startMode='';createRoom();break;
     case'join':{if(!needName())return;const c=((document.getElementById('jc')||{}).value||'').trim().toUpperCase();
       if(!/^[A-Z0-9]{4}$/.test(c)){ui.err='Room codes are 4 letters or numbers.';render();return}
       dropEngine();if(!SERVER){const saved=load('mbogi-host-'+c);if(saved&&saved.hostId===ME.id){ENG=makeLocalEngine();ENG.load(saved);ENG.resume()}}connect(c)}break;
