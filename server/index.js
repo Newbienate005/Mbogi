@@ -319,6 +319,14 @@ wss.on('connection', ws => {
     if (msg.t === 'pub') {
       const k = String(msg.k || ''), m = msg.m;
       if (!m || typeof m !== 'object' || m.id !== id) return;   // players can only speak for themselves
+      if (k === 'react') {   // quick reactions: passed straight to everyone in the room, never stored
+        const W = ['Wueh!', 'Moto', 'Nimekufa', 'Cap'];
+        if (!W.includes(m.w) || Date.now() - (ws.lastReact || 0) < 700) return;
+        ws.lastReact = Date.now();
+        const p = H && H.players.find(x => x.id === id); if (!p) return;
+        for (const [c] of r.clients) send(c, { t: 'msg', k: 'react', m: { id, name: p.name, w: m.w } });
+        return;
+      }
       if (k !== 'join') r.dirty = true;   // played here now, so a save from an older server can't overwrite it
       if (k === 'cmd') r.eng.cmd(id, String(m.c || ''), m.a);
       else if (['join', 'vote', 'pick', 'guess'].includes(k)) r.eng.message(k, m);
