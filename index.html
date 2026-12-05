@@ -23,7 +23,7 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: loud, playful, Nairobi party-night banter
    IDEA: a matatu signboard — the route board is the game board, everyone rides together
@@ -204,6 +204,83 @@ label.tog.plain{border-color:var(--line)}
 .logo .wm b{font:400 clamp(32px,8vw,50px)/1 Bungee,Impact,sans-serif;text-shadow:3px 3px 0 #e0156b;letter-spacing:.01em}
 .logo .wm small{font:400 clamp(11px,2.6vw,13px)/1.2 Bungee,sans-serif;letter-spacing:.22em;color:var(--pink);margin-top:4px}
 .board h1 .mark{width:1.1em;height:1.1em;vertical-align:-.15em;margin-right:.3em}
+/* ===== Polish layer (Dec 2026) =====
+   Same matatu soul, calmer finish: soft hairline borders instead of 3px black outlines,
+   one shadow style, one radius scale, Bungee kept for the logo, codes and big reveals only. */
+:root{
+--surface:light-dark(#ffffff,#1e1a0e);--surface2:light-dark(#fff9e0,#2a2412);
+--hair:light-dark(rgba(21,18,10,.12),rgba(255,246,214,.14));--hair2:light-dark(rgba(21,18,10,.22),rgba(255,246,214,.26));
+--shadow:0 1px 2px rgba(21,18,10,.06),0 8px 24px -8px rgba(21,18,10,.18);
+--r1:10px;--r2:14px;--r3:20px}
+body{font-size:16px;-webkit-font-smoothing:antialiased}
+.board{border-radius:var(--r3) var(--r3) 0 0;padding:14px 18px}
+.stripes{height:6px}
+.card{background:var(--surface);border:0;border-radius:0 0 var(--r3) var(--r3);box-shadow:var(--shadow);padding:clamp(20px,4.5vw,32px)}
+h2{font:800 clamp(24px,5.2vw,32px)/1.15 Rubik,sans-serif;letter-spacing:-.01em}
+.q{font-weight:800;letter-spacing:-.01em}
+.lead{font:700 13px/1.3 Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
+.meta{font-size:13px;font-weight:500}
+.prog{height:6px}
+/* buttons */
+.btn{min-height:50px;border:0;border-radius:var(--r2);background:var(--ink);color:var(--bg);font:700 16px Rubik,sans-serif;letter-spacing:.01em;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 16px -6px rgba(21,18,10,.45);transition:transform .12s,box-shadow .12s,background .12s}
+.btn:active{transform:translateY(1px) scale(.99);box-shadow:0 2px 6px -2px rgba(21,18,10,.4)}
+.btn.alt{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--hair2)}
+.btn.alt:active{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.dock .btn,.btn.hot{background:var(--pink);color:#fff}
+a{color:inherit;text-decoration-color:var(--hair2);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+.link{font-weight:500}
+/* fields */
+.field{font-weight:600;font-size:15px}
+.inp{border:1.5px solid var(--hair2);border-radius:var(--r2);background:var(--surface);min-height:52px;transition:border-color .12s,box-shadow .12s}
+.inp:focus{outline:0;border-color:var(--pink);box-shadow:0 0 0 4px light-dark(rgba(224,21,107,.15),rgba(255,79,154,.22))}
+.inp::placeholder{color:var(--soft);opacity:.7}
+.inp.code{letter-spacing:.3em}
+/* containers: no more dashed boxes or thick outlines */
+.box,.tile,.season,.switch,details.picker,.picker.static,label.tog{border:1.5px solid var(--hair);border-radius:var(--r2);background:var(--surface2)}
+details.picker.sub{border:1.5px solid var(--hair);background:transparent}
+.box h3{font:800 18px Rubik,sans-serif;letter-spacing:-.01em}
+.split{gap:12px}
+.tile{padding:16px 18px;transition:transform .12s,border-color .12s}
+.tile:hover{border-color:var(--hair2)}
+.tiles .tile b{font:800 18px Rubik,sans-serif;letter-spacing:-.01em}
+.tiles .tile em{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.installtile{border-color:var(--pink);background:light-dark(#fff0f6,#2c1420)}
+label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var(--pink)}
+.switch{border-color:var(--pink)}
+.picker b{font:800 17px Rubik,sans-serif}
+.rule{background:var(--surface2);border-left:3px solid var(--pink);border-radius:var(--r1);font-weight:400;font-size:15px;color:var(--soft)}
+.rule b{color:var(--ink)}
+/* choices */
+.chip{border:1.5px solid var(--hair);background:var(--surface2);font-weight:500}
+.chip.me{border-color:transparent}
+.seg{border:0;background:var(--surface2);box-shadow:inset 0 0 0 1.5px var(--hair);border-radius:var(--r2);padding:4px;gap:4px}
+.seg button{border-radius:var(--r1);font-weight:600;min-height:42px}
+.seg button[aria-pressed=true]{box-shadow:0 2px 8px -2px rgba(21,18,10,.35)}
+.modes button{border:1.5px solid var(--hair);border-radius:var(--r2);background:var(--surface);transition:border-color .12s,transform .12s}
+.modes button:hover{border-color:var(--hair2)}
+.modes button b{font:800 15px/1.2 Rubik,sans-serif}
+.modes button[aria-pressed=true]{border-color:var(--ink)}
+.modetag{border:0;background:var(--surface2);font:700 12px Rubik,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px}
+.names button,.duo button,.rate button{border:1.5px solid var(--hair2);border-radius:var(--r2);background:var(--surface);font-weight:700;box-shadow:0 2px 0 var(--hair);transition:transform .1s,border-color .1s,background .1s}
+.names button:active,.duo button:active,.rate button:active{transform:translateY(1px)}
+.names button[aria-pressed=true],.duo button[aria-pressed=true],.rate button[aria-pressed=true]{border-color:var(--pink);box-shadow:0 6px 16px -6px rgba(224,21,107,.6)}
+.rate button{font:800 24px Rubik,sans-serif}
+.hand button,.hand .cap{border:1.5px solid var(--hair2);border-radius:var(--r2);background:var(--surface);font-weight:600}
+.hand button:hover{border-color:var(--ink);background:var(--surface)}
+.opts button{border-radius:var(--r2);box-shadow:0 6px 14px -6px rgba(0,0,0,.45)}
+.memecard{border-radius:var(--r3);box-shadow:var(--shadow);padding:24px 22px}
+.memecard span{font:700 12px Rubik,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.steps li{border-radius:999px;font-weight:600;font-size:13px}
+.pend{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--hair)}
+.dock{border-radius:var(--r3);box-shadow:0 12px 32px -8px rgba(0,0,0,.45)}
+.qr{border-radius:var(--r2);box-shadow:inset 0 0 0 1.5px var(--hair)}
+.roomcode{letter-spacing:.14em}
+.foot{opacity:.85}
+.status{background:none;border:0;padding:0;margin:14px 0 0;color:var(--soft);font-size:14px;font-weight:500}
+.status b{color:var(--ink)}
+.seg button{white-space:nowrap;padding:0 6px}
+.res .bar,.res i{border-radius:999px}
 </style>
 </head>
 <body>
