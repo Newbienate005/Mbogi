@@ -90,6 +90,7 @@ MODES.trivia={name:'Kenya Trivia Rush',kind:'trivia',blurb:'Fastest right answer
 MODES.mole={name:'Mbogi Mole',kind:'mole',blurb:'Everyone knows the word except the Mole. Find them.',lead:'',qs:[['Kenyan food','Chapati']],spicy:[['Dating and romance','First date']],wild:[['After dark','Walk of shame']]};
 const CAPS={qs:['Wueh.','Niko njiani.','Hii ni Kenya.','Ata mimi sijui.','Pole kwa hiyo.','Sawa basi.','Haiya!','Tulia.'],spicy:[],wild:[]};
 if(MEME){const M=MEME;for(const p of ['qs','spicy','wild']){if(M.sit&&Array.isArray(M.sit[p])&&M.sit[p].length)MODES.meme[p]=M.sit[p];if(M.cap&&Array.isArray(M.cap[p]))CAPS[p]=M.cap[p]}}
+MODES.bible={name:'Holier than Thou',kind:'trivia',award:'Holier than thou',roast:'Back to Sunday school',blurb:'Bible trivia. Fastest right answer scores most.',lead:'',qs:[]};
 MODES.tod={name:'Truth or Dare',kind:'tod',blurb:'Your turn: spill it or do it. The mbogi judges.',lead:'Truth or dare?',qs:[],spicy:[],wild:[]};
 MODES.tod.forfeits=['Do 15 push-ups','Let the mbogi post one thing on your WhatsApp status','Speak only Sheng until your next turn','Sing the chorus of any song, loudly','Do your best matatu tout call for passengers','No phone until your next turn','Let the mbogi pick your new nickname for the night','Do 20 squats','Answer the next truth the mbogi asks you, no dodging','Compliment everyone here, one by one'];
 const RULES={likely:'Read the line and vote for the friend it fits best. Votes stay secret until the reveal.',
@@ -100,6 +101,7 @@ rate:'Score each thing from 1 to 5. The reveal shows the group average.',
 meme:'A random judge reads each situation. Everyone else plays their funniest caption, and the judge picks the winner. The judge can hand over judging any time.',
 mole:'Everyone gets the same secret word, except one player: the Mole. 1) Everyone types a one-word clue about the word. 2) Everyone votes on who they think is the Mole. 3) If the Mole is caught, they get one guess at the word to still win.',
 trivia:'Answer before the timer runs out. Right answers score more the faster you tap.',
+bible:'Bible trivia, Old and New Testament. Answer before the timer runs out; faster right answers score more.',
 tod:'Players take turns in the hot seat. Pick truth (1 point) or dare (2 points), but no more than 2 truths in a row. Everyone else votes on whether you really did it. Chicken out and you get a forfeit instead.'};
 if(Q)for(const k in MODES){const q=Q[k];if(q)for(const p of ['qs','spicy','wild'])if(Array.isArray(q[p])&&q[p].length)MODES[k][p]=q[p]}
 

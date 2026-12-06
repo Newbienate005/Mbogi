@@ -82,8 +82,8 @@ function awards(){
   const m=MODES[H.mode],P=H.players,Q=H.qs.length,mname=m.name+(heat()?' ('+HEAT[heat()]+')':'');
   if(m.kind==='trivia'){
     const list=P.map(p=>({n:p.name,s:(H.scores||{})[p.id]||0,r:(H.right||{})[p.id]||0})).sort((a,b)=>b.s-a.s);
-    return{mode:mname.replace(/ \(.*\)$/,''),label:'Trivia champion',sub:list[0]?list[0].s+' points · '+list[0].r+' of '+Q+' right':'',
-      list:list.map((x,i)=>({n:x.n,line:x.s+' pts',detail:x.r+' of '+Q+' right'+(i===list.length-1&&list.length>1&&x.s<list[0].s?' · Needs to read more Taifa Leo':'')}))};
+    return{mode:mname.replace(/ \(.*\)$/,''),label:MODES[H.mode].award||'Trivia champion',sub:list[0]?list[0].s+' points · '+list[0].r+' of '+Q+' right':'',
+      list:list.map((x,i)=>({n:x.n,line:x.s+' pts',detail:x.r+' of '+Q+' right'+(i===list.length-1&&list.length>1&&x.s<list[0].s?' · '+(MODES[H.mode].roast||'Needs to read more Taifa Leo'):'')}))};
   }
   if(m.kind==='tod'){
     const st=H.todStats||{},g=id=>st[id]||{t:0,d:0,c:0};

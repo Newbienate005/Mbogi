@@ -291,7 +291,7 @@ label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var
 /* ===== Game frame: each game has its own colour, header chip and stripe ===== */
 :root{--acc:#e0156b}
 [data-game=likely]{--acc:#e0156b}[data-game=wyr]{--acc:#1e88e5}[data-game=nhie]{--acc:#2e9d4f}[data-game=takes]{--acc:#f4511e}
-[data-game=rate]{--acc:#8e24aa}[data-game=meme]{--acc:#e0156b}[data-game=trivia]{--acc:#00897b}[data-game=mole]{--acc:#78909c}[data-game=tod]{--acc:#ffd21f}
+[data-game=rate]{--acc:#8e24aa}[data-game=meme]{--acc:#e0156b}[data-game=trivia]{--acc:#00897b}[data-game=bible]{--acc:#a1660a}[data-game=mole]{--acc:#78909c}[data-game=tod]{--acc:#ffd21f}
 .stripes{background:repeating-linear-gradient(-45deg,#15120a 0 12px,var(--acc) 12px 24px)}
 [data-game=meme] body{background:#15120a}[data-game=mole] body{background:#263238}[data-game=tod] body{background:#c62828}
 [data-game=meme] .foot,[data-game=mole] .foot,[data-game=tod] .foot{color:rgba(255,255,255,.75)}[data-game=meme] .foot a,[data-game=mole] .foot a,[data-game=tod] .foot a{color:#fff}
@@ -659,7 +659,7 @@ function pendingIds(){
   if(!ST||!ST.players)return[];const all=ST.players.map(p=>p.id);
   if(ST.phase==='question'){
     if(ST.mode==='mole')return all.filter(id=>!(ST.cluesIn||[]).includes(id));
-    if(ST.mode==='trivia')return all.filter(id=>!(ST.answered||[]).includes(id));
+    if(MODES[ST.mode]&&MODES[ST.mode].kind==='trivia')return all.filter(id=>!(ST.answered||[]).includes(id));
     if(ST.mode==='meme')return all.filter(id=>id!==ST.judge&&!(ST.voted||[]).includes(id));
     if(ST.mode==='tod'){const T=ST.tod||{};if(!T.choice)return T.p?[T.p]:[];return all.filter(id=>id!==T.p&&!(T.voted||[]).includes(id))}
     return all.filter(id=>!(ST.voted||[]).includes(id));
@@ -948,7 +948,7 @@ let trivLocal={qi:-1,t0:0};
 function triviaQuestionView(){
   if(trivLocal.qi!==ST.qi){trivLocal={qi:ST.qi,t0:Date.now()}}
   const mine=myVotes['t'+ST.qi],got=(ST.answered||[]).length,left=Math.max(0,Math.ceil(ST.dur-(Date.now()-trivLocal.t0)/1000));
-  return `<div class="meta"><span>Trivia Rush · ${ST.qi+1} of ${ST.total}</span><span>${got}/${ST.players.length} answered</span></div>
+  return `<div class="meta"><span class="withicon">${mbogiIcon(ST.mode,22)}<span>${esc(mode().name.replace('Kenya ',''))} · ${ST.qi+1} of ${ST.total}</span></span><span>${got}/${ST.players.length} answered</span></div>
   ${dots(ST.qi)}
   <div class="trivtop">${(ui.streak||0)>=2?`<span class="streak">${mbogiIcon('takes',22)}${ui.streak} in a row</span>`:'<span></span>'}<span class="ring" style="--p:${ST.dur?left/ST.dur:0}"><span class="tleft" id="tleft">${left}</span></span></div>
   <div class="q" style="text-align:center">${esc(ST.q)}</div>
@@ -959,7 +959,7 @@ function triviaQuestionView(){
 function triviaResults(){
   const c=ST.counts||[0,0,0,0],mx=Math.max(1,...c),mine=myVotes['t'+ST.qi],right=mine===ST.ans;
   if(ui.streakQ!==ST.qi){ui.streakQ=ST.qi;ui.streak=right?(ui.streak||0)+1:0}
-  return `<div class="meta"><span>Trivia Rush · ${ST.qi+1} of ${ST.total}</span><span>Results</span></div>
+  return `<div class="meta"><span class="withicon">${mbogiIcon(ST.mode,22)}<span>${esc(mode().name.replace('Kenya ',''))} · ${ST.qi+1} of ${ST.total}</span></span><span>Results</span></div>
   <div class="q">${esc(ST.q)}</div>
   ${mine!=null?`<span class="crown" style="background:${right?'#1f9d55':'var(--pink)'}">${right?'You got it!':'Not this time'}</span>`:''}
   <div class="split2">${(ST.opts||[]).map((o,i)=>`<div class="side ${i===ST.ans?'win':''}"><div class="top"><span>${i===ST.ans?'✓ ':''}${esc(o)}</span><span>${c[i]}</span></div><div class="t"><i style="width:0" data-w="${c[i]/mx*100}"></i></div></div>`).join('')}</div>
@@ -1046,8 +1046,8 @@ function home(){
     <div class="joinrow"><input class="inp code boxes" id="jc" maxlength="4" autocomplete="off" inputmode="text" value="${esc(ui.joinCode)}" placeholder="ABCD" aria-label="Room code"><button class="btn" id="join">Join</button></div>
     ${ui.err?`<div class="warn" style="margin-top:14px">${esc(ui.err)}</div>`:''}
   </div>
-  <div class="tile gamegrid"><p class="lbl kicker">9 room games · tap one to start it</p>
-    <div class="ggrid">${['likely','wyr','nhie','takes','rate','meme','trivia','mole','tod'].map(k=>`<button type="button" data-start="${k}">${mbogiIcon(k,46)}<span>${esc(MODES[k].name.replace('Kenya ',''))}</span></button>`).join('')}</div></div>
+  <div class="tile gamegrid"><p class="lbl kicker">10 room games · tap one to start it</p>
+    <div class="ggrid">${['likely','wyr','nhie','takes','rate','meme','trivia','bible','mole','tod'].map(k=>`<button type="button" data-start="${k}">${mbogiIcon(k,46)}<span>${esc(MODES[k].name.replace('Kenya ',''))}</span></button>`).join('')}</div></div>
   ${install}
   <div class="tiles">
     <a class="tile row1" href="charades.html">${mbogiIcon('charades',40)}<span><b>Charades</b><em>One phone</em></span></a>

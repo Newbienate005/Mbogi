@@ -17,6 +17,8 @@
     meme: { c: '#15120a', svg: S('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15h18"/><circle cx="8.5" cy="7.5" r="1.5"/><path d="m3 13 5-3.5 3 2.2 3.5-2.7L21 13"/><path d="M7.5 18h9"/>') },
     // Kenya Trivia Rush: lightning
     trivia: { c: '#00897b', svg: S('<path d="M13.5 2.5 4.5 14h7l-1 7.5 9-11.5h-7z"/>') },
+    // Holier than Thou: open Bible with a halo
+    bible: { c: '#a1660a', svg: S('<ellipse cx="12" cy="3.6" rx="4" ry="1.3"/><path d="M3 8.5c3-1.3 6-1.2 9 .6 3-1.8 6-1.9 9-.6V20c-3-1.3-6-1.2-9 .6-3-1.8-6-1.9-9-.6z"/><path d="M12 9.1v11.5"/>') },
     // Mbogi Mole: spy mask
     mole: { c: '#546e7a', svg: S('<path d="M3 10.5C3 9 4.3 8 6 8h12c1.7 0 3 1 3 2.5v.5c0 3-2 5-4.5 5-1.6 0-2.7-1.3-4.5-1.3S9.1 16 7.5 16C5 16 3 14 3 11z"/><circle cx="8.5" cy="11.5" r="1.3"/><circle cx="15.5" cy="11.5" r="1.3"/>') },
     // Truth or Dare: spin the bottle

@@ -119,7 +119,7 @@ function onState(m){
   const k=m.phase+':'+m.qi;
   if(k!==key){
     if((m.phase==='results'||m.phase==='awards')&&key)revealUntil=Date.now()+1800;
-    if(m.phase==='question'&&m.mode==='trivia'){trivT0=Date.now();trivQi=m.qi}
+    if(m.phase==='question'&&MODES[m.mode]&&MODES[m.mode].kind==='trivia'){trivT0=Date.now();trivQi=m.qi}
     key=k;
   }
   ST=m;render();
@@ -130,7 +130,7 @@ function pending(){
   const all=(ST.players||[]).map(p=>p.id);
   if(ST.phase==='question'){
     if(ST.mode==='mole')return all.filter(id=>!(ST.cluesIn||[]).includes(id));
-    if(ST.mode==='trivia')return all.filter(id=>!(ST.answered||[]).includes(id));
+    if(MODES[ST.mode]&&MODES[ST.mode].kind==='trivia')return all.filter(id=>!(ST.answered||[]).includes(id));
     if(ST.mode==='meme')return all.filter(id=>id!==ST.judge&&!(ST.voted||[]).includes(id));
     if(ST.mode==='tod'){const T=ST.tod||{};if(!T.choice)return T.p?[T.p]:[];return all.filter(id=>id!==T.p&&!(T.voted||[]).includes(id))}
     return all.filter(id=>!(ST.voted||[]).includes(id));
