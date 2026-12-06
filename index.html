@@ -406,7 +406,7 @@ label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var
 .howto li{counter-increment:h;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;margin:0 0 12px;font-size:17px;line-height:1.4}
 .howto li:before{content:counter(h);width:30px;height:30px;border-radius:50%;background:var(--acc,#15120a);color:#fff;display:grid;place-items:center;font:400 15px Bungee,sans-serif}
 .howto .tip{background:rgba(255,210,31,.22);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:15px}
-.howto .btn{width:100%}
+.howto>div>.btn{width:100%}.howto select.inp{width:100%}.howto textarea.inp{width:100%;box-sizing:border-box}
 .board .gamechip{cursor:pointer}
 @keyframes hfade{from{opacity:0}}@keyframes hup{from{transform:translateY(40px)}}
 @media (prefers-reduced-motion:reduce){.howto,.howto>div{animation:none}}
@@ -688,7 +688,43 @@ function pendingIds(){
 const httpBase=()=>SERVER.replace(/^ws/,'http').replace(/\/+$/,'');
 function rateBar(){
   if(!SERVER||!ST||!ST.qkey)return'';const r=(ui.rated||{})[ST.mode+':'+ST.qkey];
-  return `<div class="rate-q">${r?`<span class="muted small">Thanks, noted${r==='down'?'. We will look at that one':''}.</span>`:`<span class="muted small">Rate this question</span><button type="button" class="chip pick" data-rateq="up">Good one</button><button type="button" class="chip pick" data-rateq="down">Flop</button>`}</div>`;
+  return `<div class="rate-q">${r?`<span class="muted small">Thanks, noted${r==='down'?'. We will look at that one':''}.</span>`:`<span class="muted small">Rate this question</span><button type="button" class="chip pick" data-rateq="up">Good one</button><button type="button" class="chip pick" data-rateq="down">Flop</button>`}<button type="button" class="link small" data-suggest="1">Suggest one</button></div>`;
+}
+/* Suggest a question: sent to the game server, Nathan approves it, then it joins the deck for everyone. */
+function showSuggest(){
+  if(!SERVER)return;document.querySelectorAll('.howto').forEach(x=>x.remove());
+  let k=ST&&MODES[ST.mode]?ST.mode:'likely',heat=lvl();
+  const d=document.createElement('div');d.className='howto sug';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','sugt');
+  const draw=()=>{const m=MODES[k],triv=m.kind==='trivia',hint=CUSTOM_HINT[m.kind]||'One per line';
+    d.innerHTML=`<div><div class="ht">${mbogiIcon(k,44)}<div><small>Suggest a question</small><h2 id="sugt">${esc(m.name)}</h2></div></div>
+      <label class="field" for="sugmode">Game</label>
+      <select id="sugmode" class="inp">${Object.entries(MODES).map(([x,v])=>`<option value="${x}" ${x===k?'selected':''}>${esc(v.name)}</option>`).join('')}</select>
+      ${triv?'':`<p class="field" style="margin:12px 0 6px">Deck</p><div class="seg" role="group" aria-label="Deck">${['Clean','Spicy','Wild'].map((t,i)=>`<button type="button" data-sheat="${i}" aria-pressed="${heat===i}">${t}</button>`).join('')}</div>`}
+      <label class="field" for="sugtext" style="margin-top:12px">Your question${triv?'':'s'}</label>
+      <textarea id="sugtext" class="inp" rows="3" maxlength="1000" placeholder="${esc(hint.split(': ').pop())}"></textarea>
+      <p class="muted small" style="margin:6px 0 12px">${esc(hint)}. Up to 5 at a time. Nathan reads each one before it goes in.</p>
+      <p class="small" id="sugmsg" role="status" style="min-height:1.2em;margin:0 0 8px"></p>
+      <div class="row"><button type="button" class="btn" id="sugsend">Send</button><button type="button" class="link" id="sugclose">Close</button></div></div>`};
+  const back=document.activeElement;
+  const close=()=>{d.remove();document.removeEventListener('keydown',onKey);if(back&&back.focus)try{back.focus({preventScroll:true})}catch(e){}};
+  const onKey=e=>{if(e.key==='Escape')close()};
+  d.addEventListener('change',e=>{if(e.target.id==='sugmode'){const t=d.querySelector('#sugtext').value;k=e.target.value;draw();d.querySelector('#sugtext').value=t}});
+  d.addEventListener('click',async e=>{
+    if(e.target===d||e.target.id==='sugclose'){close();return}
+    const h=e.target.closest('[data-sheat]');if(h){heat=+h.dataset.sheat;d.querySelectorAll('[data-sheat]').forEach(x=>x.setAttribute('aria-pressed',x===h));return}
+    if(e.target.id!=='sugsend')return;
+    const ta=d.querySelector('#sugtext'),msg=d.querySelector('#sugmsg'),btn=e.target,text=ta.value.trim();
+    if(text.length<3){msg.textContent='Write a question first.';ta.focus();return}
+    btn.disabled=true;btn.textContent='Sending…';
+    try{const r=await fetch(httpBase()+'/suggest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode:k,heat,text,from:ME.name||''})});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok){ta.value='';msg.textContent=j.added?'Sent. Asante! It shows up in games once Nathan approves it.':'Someone already suggested that one.'}
+      else msg.textContent=r.status===429?'Too many at once. Try again in a minute.':'That didn\'t send. Try again.'}
+    catch(x){msg.textContent='No connection. Try again.'}
+    btn.disabled=false;btn.textContent='Send';
+  });
+  document.addEventListener('keydown',onKey);draw();document.body.appendChild(d);
+  const ta=d.querySelector('#sugtext');if(ta)ta.focus({preventScroll:true});
 }
 function rateQuestion(v){
   if(!SERVER||!ST||!ST.qkey)return;ui.rated=ui.rated||{};const key=ST.mode+':'+ST.qkey;if(ui.rated[key])return;ui.rated[key]=v;render();
@@ -1084,7 +1120,7 @@ function awardsBlock(a,live){
   ${live&&ST&&ST.season?seasonBlock(ST.season):''}
   ${live?(isHost()?`<div class="row" style="margin-top:18px"><button class="btn hot" id="replay"${ST.players.length<((ST.mode==='meme'||ST.mode==='mole')?3:2)?' disabled':''}>Play again</button><button class="btn alt" id="again">Change game</button></div>
      <p class="muted small" style="margin:8px 0 0">Play again runs ${esc(mode().name)} with the same settings and fresh ${ST.mode==='mole'?'words':ST.mode==='tod'?'prompts':'questions'}.</p>`
-     :'<div class="status">Waiting for the host to play again or pick a new game…</div>')
+     :'<div class="status">Waiting for the host to play again or pick a new game…</div>')+(SERVER?'<p class="muted small" style="margin:12px 0 0">Got a better question? <button type="button" class="link small" data-suggest="1">Suggest one</button></p>':'')
    :`<div class="row" style="margin-top:18px"><a class="btn" href="${esc(base())}">Start your own game</a></div>`}`;
 }
 function home(){
@@ -1155,6 +1191,7 @@ app.addEventListener('click',e=>{
   if(b.dataset.todhost!==undefined&&isHost()){sendCmd('tod',b.dataset.todhost);return}
   if(b.dataset.pick!==undefined){sendPick(+b.dataset.pick);return}
   if(b.dataset.rateq){rateQuestion(b.dataset.rateq);return}
+  if(b.dataset.suggest){showSuggest();return}
   if(b.dataset.judge){ui.judgeOpen=false;sendCmd('judge',b.dataset.judge);return}
   if(b.dataset.ans!==undefined){if(myVotes['t'+ST.qi]!=null)return;myVotes['t'+ST.qi]=+b.dataset.ans;pub('vote',{id:ME.id,qi:ST.qi,target:+b.dataset.ans});render();return}
   if(b.dataset.dur&&isHost()){sendCmd('dur',+b.dataset.dur);return}

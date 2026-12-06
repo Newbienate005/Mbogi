@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Mbogi · Review</title>
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:light-dark(#fff6d6,#15120a);--ink:light-dark(#15120a,#fff6d6);--surface:light-dark(#fff,#1e1a0e);--hair:light-dark(rgba(21,18,10,.12),rgba(255,246,214,.14));--muted:light-dark(#6b6352,#b8ad90);--y:#ffd21f;--pink:#e0156b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto}
+h1{font:400 26px Bungee,system-ui,sans-serif;margin:4px 0 2px}h2{font:400 18px Bungee,system-ui,sans-serif;margin:28px 0 10px;display:flex;align-items:center;gap:8px}
+h2 .n{font:700 13px Rubik,sans-serif;background:var(--pink);color:#fff;border-radius:999px;padding:2px 9px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.card{background:var(--surface);border:1px solid var(--hair);border-radius:16px;padding:14px;margin:0 0 10px}
+.top{display:flex;align-items:center;gap:10px;margin:0 0 8px}.top b{font-size:15px}.top .meta{font-size:13px;color:var(--muted)}
+textarea,input,select{width:100%;font:16px Rubik,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--hair);border-radius:10px;padding:10px}
+textarea{resize:vertical;min-height:60px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button{min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--y);color:#15120a;font:700 15px Rubik,sans-serif;padding:0 16px;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}button.no{background:transparent;color:var(--pink);border-color:var(--pink)}
+button:disabled{opacity:.5}
+.seg{display:inline-flex;border:1px solid var(--hair);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--ink);min-height:38px;padding:0 12px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bars div{display:grid;grid-template-columns:150px 1fr 34px;gap:8px;align-items:center;margin:0 0 6px;font-size:14px}
+.bars i{display:block;height:10px;border-radius:5px;background:var(--pink)}
+.empty{color:var(--muted);font-size:15px;margin:0 0 10px}
+.err{background:var(--pink);color:#fff;border-radius:12px;padding:10px 12px;margin:10px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Mbogi review</h1>
+  <p class="muted small" style="margin:0">Approve suggested questions, check retired ones and see which games get played. Only you can use this page: it needs your admin key.</p>
+  <div id="app"></div>
+</main>
+<script src="config.js"></script>
+<script src="modes.js"></script>
+<script src="icons.js"></script>
+<script>
+const {MODES}=MbogiModes.buildModes();
+const API=String(window.MBOGI_SERVER||'').replace(/^ws/,'http').replace(/\/+$/,'');
+const HEAT=['Clean','Spicy','Wild'];
+const app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let KEY='';try{KEY=localStorage.getItem('mbogi-admin')||''}catch(e){}
+let S={sug:null,fb:null,err:''};
+const name=k=>MODES[k]?MODES[k].name:k;
+const icon=(k,n)=>window.mbogiIcon?mbogiIcon(k,n):'';
+const ago=t=>{if(!t)return'';const m=Math.round((Date.now()-new Date(t))/60000);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+
+async function load(){
+  if(!API){S.err='No game server is set in config.js.';return draw()}
+  try{
+    const [a,b]=await Promise.all([fetch(API+'/suggestions?key='+encodeURIComponent(KEY),{cache:'no-store'}),fetch(API+'/feedback?key='+encodeURIComponent(KEY),{cache:'no-store'})]);
+    if(a.status===403){S.err='That key is wrong.';KEY='';try{localStorage.removeItem('mbogi-admin')}catch(e){}return draw()}
+    S.sug=await a.json();S.fb=await b.json();S.err='';
+  }catch(e){S.err='Could not reach the game server. Check your connection and try again.'}
+  draw();
+}
+function login(){
+  app.innerHTML=`${S.err?`<div class="err">${esc(S.err)}</div>`:''}<div class="card" style="margin-top:18px"><label for="key"><b>Admin key</b></label>
+    <p class="muted small" style="margin:4px 0 8px">The ADMIN_KEY from Railway. It is saved on this phone only.</p>
+    <input id="key" type="password" autocomplete="current-password"><div class="row"><button id="go">Open</button></div></div>`;
+  const k=document.getElementById('key');k.focus();
+  const go=()=>{KEY=k.value.trim();if(!KEY)return;try{localStorage.setItem('mbogi-admin',KEY)}catch(e){}S.err='';app.innerHTML='<p class="muted">Loading…</p>';load()};
+  document.getElementById('go').onclick=go;k.onkeydown=e=>{if(e.key==='Enter')go()};
+}
+function draw(){
+  if(!KEY||!S.sug)return login();
+  const p=S.sug.pending||[],ret=(S.fb&&S.fb.retired)||[],gs=(S.fb&&S.fb.gamesStarted&&S.fb.gamesStarted.last30Days)||{};
+  const max=Math.max(1,...Object.values(gs));
+  app.innerHTML=`${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+  <h2>Suggestions <span class="n">${p.length}</span></h2>
+  ${p.length?'':'<p class="empty">Nothing waiting. Suggestions from players show up here.</p>'}
+  ${p.map(x=>{const triv=MODES[x.mode]&&MODES[x.mode].kind==='trivia';return `<div class="card" data-id="${esc(x.id)}">
+    <div class="top">${icon(x.mode,32)}<div><b>${esc(name(x.mode))}</b><div class="meta">${x.from?'From '+esc(x.from)+' · ':''}${ago(x.at)}</div></div></div>
+    <textarea aria-label="Question text">${esc(x.text)}</textarea>
+    <div class="row">${triv?'':`<div class="seg" role="group" aria-label="Deck">${HEAT.map((h,i)=>`<button type="button" data-heat="${i}" aria-pressed="${x.heat===i}">${h}</button>`).join('')}</div>`}</div>
+    <div class="row"><button type="button" data-ok="1">Approve</button><button type="button" class="no" data-ok="0">Reject</button></div></div>`}).join('')}
+  <p class="muted small">${S.sug.approvedCount||0} approved so far. You can fix spelling or the wording before approving.</p>
+
+  <h2>Retired questions <span class="n">${ret.length}</span></h2>
+  <p class="muted small" style="margin-top:-4px">Left out of new games after 3 flops and no likes.</p>
+  ${ret.length?'':'<p class="empty">None yet.</p>'}
+  ${ret.map(r=>`<div class="card"><div class="top">${icon(r.mode,28)}<div><b>${esc(name(r.mode))}</b><div class="meta">${r.down} flops · ${r.up} likes</div></div></div>
+    <p style="margin:0">${esc(r.q)}</p><div class="row"><button type="button" class="alt" data-keep="${esc(r.mode)}" data-q="${esc(r.q)}">Bring it back</button></div></div>`).join('')}
+
+  <h2>Games played, last 30 days</h2>
+  ${Object.keys(gs).length?`<div class="card bars">${Object.entries(gs).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div><span>${esc(name(k))}</span><i style="width:${n/max*100}%"></i><b>${n}</b></div>`).join('')}</div>`:'<p class="empty">No games counted yet.</p>'}
+  <div class="row"><button type="button" class="alt" id="refresh">Refresh</button><button type="button" class="alt" id="out">Forget key</button></div>`;
+}
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='refresh'){load();return}
+  if(b.id==='out'){KEY='';try{localStorage.removeItem('mbogi-admin')}catch(x){}S.sug=null;draw();return}
+  const card=b.closest('[data-id]');
+  if(b.dataset.heat!==undefined&&card){card.querySelectorAll('[data-heat]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(b.dataset.ok!==undefined&&card){
+    const ok=b.dataset.ok==='1',h=card.querySelector('[data-heat][aria-pressed=true]');
+    card.querySelectorAll('button').forEach(x=>x.disabled=true);
+    try{const r=await fetch(API+'/suggestions',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({key:KEY,id:card.dataset.id,ok,text:card.querySelector('textarea').value,heat:h?+h.dataset.heat:undefined})});
+      if(!r.ok)throw 0;S.sug=await r.json();S.err=''}catch(x){S.err='That didn\'t save. Try again.'}
+    draw();return}
+  if(b.dataset.keep){b.disabled=true;
+    try{await fetch(API+'/keep?key='+encodeURIComponent(KEY)+'&mode='+encodeURIComponent(b.dataset.keep)+'&q='+encodeURIComponent(b.dataset.q));}catch(x){}
+    load();}
+});
+draw();if(KEY)load();
+</script>
+</body>
+</html>

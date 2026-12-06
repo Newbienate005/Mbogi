@@ -37,7 +37,7 @@ const { MODES, CAPS } = buildModes(sandbox.window.MBOGI_Q, sandbox.window.MBOGI_
 /* Phones older than this are asked to refresh. Raise it (with APP_VER in index.html) when the server changes in a way old phones can't follow. */
 const MIN_CLIENT = +process.env.MIN_CLIENT || 28;
 const DATA_FILE = path.join(DATA_DIR, 'mbogi-data.json');
-let data = { feedback: {}, season: {}, used: {}, starts: {} };
+let data = { feedback: {}, season: {}, used: {}, starts: {}, suggestions: [], approved: {} };
 try { fs.mkdirSync(DATA_DIR, { recursive: true }); data = Object.assign(data, JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'))); } catch (e) { /* first run */ }
 let saveTimer = null;
 function saveData() {
@@ -56,6 +56,10 @@ function refreshRetired() {
   RETIRED = new Set(Object.values(data.feedback || {}).filter(isRetired).map(f => f.mode + '|' + f.q));
 }
 refreshRetired();
+/* Suggested questions: players send them in, Nathan approves them on admin.html, approved ones join the decks. */
+const sugKey = (mode, heat) => mode + ':' + (MODES[mode] && MODES[mode].kind === 'trivia' ? 0 : heat);
+const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9|]+/g, ' ').trim();
+const extraFor = (mode, heat) => (data.approved || {})[sugKey(mode, heat)] || [];
 /* How many games of each kind start per day: counts only, no names. */
 function countStart(r, s) {
   const was = r.lastPhase; r.lastPhase = s && s.phase;
@@ -135,6 +139,7 @@ function makeRoom(code, hostId, saved) {
   r.eng = createEngine({
     MODES, CAPS,
     retired: (mode, k) => RETIRED.has(mode + '|' + k),
+    extra: (mode, heat) => extraFor(mode, heat),
     emit: state => { countStart(r, state); r.state = state; r.touched = Date.now(); broadcast(r); saveRoomsSoon(); },
     store: {
       get: k => (k === 'used' ? data.used[owner()] || {} : null),
@@ -304,6 +309,47 @@ const server = http.createServer(async (req, res) => {
     let n = 0; for (const f of Object.values(data.feedback)) if (f.mode === mode && f.q === q) { f.keep = true; n++; }
     refreshRetired(); saveData();
     return json(res, 200, { kept: n });
+  }
+  if (url.pathname === '/suggest' && req.method === 'POST') {
+    if (limited(req, 10)) return json(res, 429, { error: 'slow down' });
+    const b = await readBody(req);
+    const mode = String(b.mode || ''), heat = [0, 1, 2].includes(b.heat) ? b.heat : 0, from = String(b.from || '').trim().slice(0, 24);
+    if (!MODES[mode]) return json(res, 400, { error: 'bad mode' });
+    const lines = String(b.text || '').split('\n').map(t => t.trim().replace(/\s+/g, ' ')).filter(t => t.length >= 3).slice(0, 5);
+    if (!lines.length) return json(res, 400, { error: 'empty' });
+    data.suggestions = data.suggestions || [];
+    const pending = data.suggestions.filter(x => x.status === 'new');
+    if (pending.length >= 300) return json(res, 503, { error: 'inbox full' });
+    let added = 0;
+    for (const text of lines.map(t => t.slice(0, 200))) {
+      if (data.suggestions.some(x => x.mode === mode && norm(x.text) === norm(text))) continue;   // already sent
+      data.suggestions.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode, heat, text, from, at: new Date().toISOString(), status: 'new' });
+      added++;
+    }
+    saveData();
+    return json(res, 200, { ok: true, added });
+  }
+  if (url.pathname === '/suggestions') {   // admin.html reads and decides here
+    const b = req.method === 'POST' ? await readBody(req) : {};
+    if (!ADMIN_KEY || (url.searchParams.get('key') || b.key) !== ADMIN_KEY) return json(res, 403, { error: 'admin key needed' });
+    data.suggestions = data.suggestions || []; data.approved = data.approved || {};
+    if (req.method === 'POST') {
+      const x = data.suggestions.find(y => y.id === b.id);
+      if (!x || x.status !== 'new') return json(res, 404, { error: 'not found' });
+      if (b.ok) {
+        const text = String(b.text || x.text).trim().slice(0, 200), heat = [0, 1, 2].includes(b.heat) ? b.heat : x.heat;
+        const list = data.approved[sugKey(x.mode, heat)] || (data.approved[sugKey(x.mode, heat)] = []);
+        if (!list.includes(text)) list.push(text);
+        x.text = text; x.heat = heat; x.status = 'approved';
+      } else x.status = 'rejected';
+      x.decided = new Date().toISOString();
+      // keep the inbox small: all pending plus the last 100 decided
+      const done = data.suggestions.filter(y => y.status !== 'new');
+      if (done.length > 100) { const drop = new Set(done.slice(0, done.length - 100)); data.suggestions = data.suggestions.filter(y => !drop.has(y)); }
+      saveData();
+    }
+    const approvedCount = Object.values(data.approved).reduce((n, l) => n + l.length, 0);
+    return json(res, 200, { pending: data.suggestions.filter(x => x.status === 'new'), decided: data.suggestions.filter(x => x.status !== 'new').slice(-30).reverse(), approvedCount });
   }
   if (url.pathname === '/backup') {
     if (!ADMIN_KEY || url.searchParams.get('key') !== ADMIN_KEY) return json(res, 403, { error: 'admin key needed' });

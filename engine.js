@@ -319,7 +319,9 @@ function todPublic(s){
 const qkey=q=>Array.isArray(q)?q.join('|'):String(q);
 function basePool(){const md=MODES[H.mode];const all=(md.kind==='trivia'?(md.hard&&H.diff===1?md.hard:md.hard&&H.diff===2?md.qs.concat(md.hard):md.qs):((heat()===2&&md.wild)||(heat()===1&&md.spicy)||md.qs));
   // questions the crews keep flopping are left out, but never more than a fifth of a deck
-  if(!env.retired)return all;const ok=all.filter(q=>!env.retired(H.mode,qkey(q)));return ok.length>=Math.ceil(all.length*.8)?ok:all}
+  const extra=env.extra&&!(md.kind==='trivia'&&H.diff===1)?cleanCustom(md.kind,env.extra(H.mode,heat())):[];   // approved player suggestions
+  const deck=extra.length?all.concat(extra):all;
+  if(!env.retired)return deck;const ok=deck.filter(q=>!env.retired(H.mode,qkey(q)));return ok.length>=Math.ceil(deck.length*.8)?ok:deck}
 function poolNow(){const c=(H.custom||{})[H.mode];const mine=c&&Array.isArray(c.list)?c.list:[];if(mine.length&&c.only)return mine;return mine.length?basePool().concat(mine):basePool()}
 function customSummary(){const o={};for(const k in (H.custom||{})){const c=H.custom[k];if(c&&c.list&&c.list.length)o[k]={n:c.list.length,only:!!c.only}}return o}
 function freshLeft(){const used=env.store.get('used')||{},seen=new Set(used[H.mode+':'+heat()]||[]);return poolNow().filter(q=>!seen.has(qkey(q))).length}
