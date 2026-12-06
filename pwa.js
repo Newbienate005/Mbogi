@@ -1,6 +1,27 @@
 /* Shared helpers for every Mbogi page: install as an app, keep the screen awake during play. */
 (function(){
-  if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+  /* Updates: an open page keeps running old code, so when a new version lands we offer a one-tap refresh. */
+  let reg=null;
+  if('serviceWorker' in navigator&&location.protocol==='https:'){
+    let had=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)window.mbogiUpdateBanner();had=true});
+    window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{reg=r;
+      const check=()=>{try{r.update().catch(()=>{})}catch(e){}};
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+      setInterval(check,20*60*1000);
+    }).catch(()=>{})});
+  }
+  window.mbogiUpdateBanner=function(){
+    if(document.getElementById('mb-update'))return;
+    const b=document.createElement('div');b.id='mb-update';b.setAttribute('role','status');
+    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9998;display:flex;align-items:center;gap:6px;max-width:calc(100% - 20px);background:#15120a;color:#fff;border:2px solid #ffd21f;border-radius:999px;padding:4px 4px 4px 16px;font:600 15px Rubik,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)';
+    b.innerHTML='<span>New version of Mbogi</span><button type="button" data-u="go" style="min-height:40px;border:0;border-radius:999px;background:#ffd21f;color:#15120a;font:700 15px Rubik,system-ui,sans-serif;padding:0 14px;cursor:pointer">Tap to refresh</button><button type="button" data-u="x" aria-label="Not now" style="min-height:40px;min-width:40px;border:0;background:none;color:#fff;font-size:20px;cursor:pointer">×</button>';
+    b.addEventListener('click',e=>{const u=e.target.closest('[data-u]');if(!u)return;
+      if(u.dataset.u==='x'){b.remove();return}
+      u.textContent='Refreshing…';const go=()=>location.reload();
+      if(reg){Promise.race([reg.update(),new Promise(r=>setTimeout(r,3000))]).then(go,go)}else go()});
+    (document.body||document.documentElement).appendChild(b);
+  };
   let lock=null,want=false;
   async function grab(){try{if(want&&!lock&&navigator.wakeLock&&document.visibilityState==='visible'){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){lock=null}}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')grab()});

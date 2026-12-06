@@ -82,7 +82,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 clamp(16px,1.6vw,26
 <body>
 <div id="app"></div>
 <script src="config.js"></script>
-<script src="mqtt.min.js"></script>
 <script src="qrcode.js"></script>
 <script src="icons.js"></script>
 <script src="modes.js"></script>
@@ -108,6 +107,8 @@ function connect(code){
         if(d.t==='msg'&&d.k==='state')onState(d.m)};
       ws.onclose=()=>{if(ROOM===code){retry++;setTimeout(open,Math.min(8000,800*retry))}}};
     open();
+  }else if(typeof mqtt==='undefined'){
+    const sc=document.createElement('script');sc.src='mqtt.min.js';sc.onload=()=>{if(ROOM===code)connect(code)};document.head.appendChild(sc);return;
   }else{
     client=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'mb_'+ID,clean:true,reconnectPeriod:3000});
     client.on('connect',()=>client.subscribe('mbogi-ke-v1/'+code+'/state'));

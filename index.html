@@ -410,7 +410,6 @@ label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var
 </div>
 <script src="config.js"></script>
 <script src="pwa.js"></script>
-<script src="mqtt.min.js"></script>
 <script src="qrcode.js"></script>
 <script src="questions.js"></script>
 <script src="meme.js"></script>
@@ -441,6 +440,7 @@ const ui={screen:'home',err:'',slow:false,joinCode:hashCode(),copied:'',sharing:
 
 /* ---------- networking ---------- */
 const SERVER=String(window.MBOGI_SERVER||'').trim();
+const APP_VER=28;   // keep in step with MIN_CLIENT on the server
 let ws=null,wsRetry=0,wsTimer=0;
 function pub(k,m,opt){
   if(SERVER){if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'pub',k,m}));return}
@@ -452,9 +452,10 @@ function wsConnect(code){
   clearTimeout(wsTimer);if(ws){try{ws.onclose=null;ws.close()}catch(e){}}
   let sock;try{sock=new WebSocket(SERVER)}catch(e){ui.err='Cannot reach the game server.';render();return}
   ws=sock;
-  sock.onopen=()=>{wsRetry=0;ui.restarting=false;sock.send(JSON.stringify({t:'hello',room:code,id:ME.id}))};
+  sock.onopen=()=>{wsRetry=0;ui.restarting=false;sock.send(JSON.stringify({t:'hello',room:code,id:ME.id,v:APP_VER}))};
   sock.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}
     if(d.t==='hello-ok'){afterLinkUp();return}
+    if(d.t==='update'){if(window.mbogiUpdateBanner)mbogiUpdateBanner();return}
     if(d.t==='msg'){onMsg(d.k,d.m);return}
     if(d.t==='takeover-ok'&&d.H){adoptHost(d.H);return}
     if(d.t==='takeover-no'){ui.err=d.reason||'Could not take over.';render()}
@@ -467,13 +468,17 @@ function sendJoin(){lastJoin=Date.now();pub('join',{id:ME.id,name:ME.name})}
 function sendGuess(g){if(!ST)return;pub('guess',{id:ME.id,qi:ST.qi,guess:g})}
 function sendPick(idx){if(!ST)return;pub('pick',{id:ME.id,qi:ST.qi,idx})}
 function sendVote(target){if(!ST)return;myVotes[ST.qi]=target;pub('vote',{id:ME.id,qi:ST.qi,target});render()}
+/* The public-relay library is big (330 KB), so it is only downloaded when there is no game server. */
+let mqttLoading=false;
+function loadMqtt(cb){if(mqttLoading)return;mqttLoading=true;const sc=document.createElement('script');sc.src='mqtt.min.js';
+  sc.onload=()=>{mqttLoading=false;cb()};sc.onerror=()=>{mqttLoading=false;ui.err='The game engine did not load. Check your connection and refresh.';render()};document.head.appendChild(sc)}
 function connect(code){
   ROOM=code;ST=null;myVotes={};ui.screen='connecting';ui.err='';ui.slow=false;render();
   if(client){try{client.end(true)}catch(e){}}
   try{history.replaceState(null,'',location.pathname+'#'+code)}catch(e){location.hash=code}
   clearTimeout(slowTimer);slowTimer=setTimeout(()=>{if(!ST){ui.slow=true;render()}},SERVER?15000:8000);
   if(SERVER){wsConnect(code);return}
-  if(typeof mqtt==='undefined'){ui.err='The game engine did not load. Refresh the page.';render();return}
+  if(typeof mqtt==='undefined'){loadMqtt(()=>{if(ROOM===code)connect(code)});return}
   client=mqtt.connect(BROKER,{clientId:'mb_'+ME.id+'_'+rid(4),clean:true,connectTimeout:10000,reconnectPeriod:3000,keepalive:30});
   client.on('connect',()=>{client.subscribe(PRE+code+'/#',{qos:1},afterLinkUp)});
   client.on('close',()=>setNet(false));

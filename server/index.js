@@ -34,8 +34,10 @@ for (const f of ['questions.js', 'meme.js']) vm.runInContext(fs.readFileSync(pat
 const { MODES, CAPS } = buildModes(sandbox.window.MBOGI_Q, sandbox.window.MBOGI_MEME);
 
 /* ---------- saved data ---------- */
+/* Phones older than this are asked to refresh. Raise it (with APP_VER in index.html) when the server changes in a way old phones can't follow. */
+const MIN_CLIENT = +process.env.MIN_CLIENT || 28;
 const DATA_FILE = path.join(DATA_DIR, 'mbogi-data.json');
-let data = { feedback: {}, season: {}, used: {} };
+let data = { feedback: {}, season: {}, used: {}, starts: {} };
 try { fs.mkdirSync(DATA_DIR, { recursive: true }); data = Object.assign(data, JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'))); } catch (e) { /* first run */ }
 let saveTimer = null;
 function saveData() {
@@ -45,6 +47,21 @@ function saveData() {
     catch (e) { console.error('save failed', e.message); }
     saveTimer = null;
   }, 2000);
+}
+/* Questions with 3+ flops and no likes are retired: left out of new games. GET /feedback lists them; /keep brings one back. */
+const RETIRE_AT = 3;
+const isRetired = f => f.down >= RETIRE_AT && !f.up && !f.keep;
+let RETIRED = new Set();
+function refreshRetired() {
+  RETIRED = new Set(Object.values(data.feedback || {}).filter(isRetired).map(f => f.mode + '|' + f.q));
+}
+refreshRetired();
+/* How many games of each kind start per day: counts only, no names. */
+function countStart(r, s) {
+  const was = r.lastPhase; r.lastPhase = s && s.phase;
+  if (!s || s.phase !== 'question' || was === 'question' || s.qi !== 0 || !s.mode) return;
+  const day = new Date().toISOString().slice(0, 10), d = (data.starts = data.starts || {})[day] || (data.starts[day] = {});
+  d[s.mode] = (d[s.mode] || 0) + 1; saveData();
 }
 /* Season tables match players regardless of capitals and spacing: "Nate", "nate " and "NATE" are one person. */
 const pkey = n => String(n || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase().slice(0, 24);
@@ -113,11 +130,12 @@ function viewFor(state, id) {
 function broadcast(r) { for (const [ws, id] of r.clients) send(ws, { t: 'msg', k: 'state', m: viewFor(r.state, id) }); }
 
 function makeRoom(code, hostId, saved) {
-  const r = { state: null, clients: new Map(), touched: Date.now(), hostSeen: Date.now() };
+  const r = { state: null, clients: new Map(), touched: Date.now(), hostSeen: Date.now(), lastPhase: saved && saved.H ? saved.H.phase : 'lobby' };
   const owner = () => { const H = r.eng.H; return H ? (H.crew ? 'crew:' + slug(H.crew) : 'host:' + H.hostId) : 'x'; };
   r.eng = createEngine({
     MODES, CAPS,
-    emit: state => { r.state = state; r.touched = Date.now(); broadcast(r); saveRoomsSoon(); },
+    retired: (mode, k) => RETIRED.has(mode + '|' + k),
+    emit: state => { countStart(r, state); r.state = state; r.touched = Date.now(); broadcast(r); saveRoomsSoon(); },
     store: {
       get: k => (k === 'used' ? data.used[owner()] || {} : null),
       set: (k, v) => { if (k === 'used') { data.used[owner()] = v; saveData(); } },
@@ -267,13 +285,25 @@ const server = http.createServer(async (req, res) => {
     if (!MODES[mode] || !q) return json(res, 400, { error: 'bad feedback' });
     const key = mode + ':' + heat + ':' + q;
     const f = data.feedback[key] || (data.feedback[key] = { mode, heat, q, up: 0, down: 0 });
-    f[v]++; saveData();
+    f[v]++;
+    if (isRetired(f) && !f.retiredAt) { f.retiredAt = new Date().toISOString(); console.log('retired question', mode, JSON.stringify(q)); }
+    refreshRetired(); saveData();
     return json(res, 200, { ok: true });
   }
   if (url.pathname === '/feedback' && req.method === 'GET') {
     if (!ADMIN_KEY || url.searchParams.get('key') !== ADMIN_KEY) return json(res, 403, { error: 'admin key needed' });
     const list = Object.values(data.feedback).sort((a, b) => (b.down - b.up) - (a.down - a.up));
-    return json(res, 200, { count: list.length, list });
+    const retired = list.filter(isRetired).map(f => ({ mode: f.mode, q: f.q, up: f.up, down: f.down, since: f.retiredAt || '' }));
+    const days = Object.keys(data.starts || {}).sort().reverse().slice(0, 30), starts = {}, totals = {};
+    for (const d of days) { starts[d] = data.starts[d]; for (const [m, n] of Object.entries(data.starts[d])) totals[m] = (totals[m] || 0) + n; }
+    return json(res, 200, { count: list.length, retired, gamesStarted: { last30Days: totals, byDay: starts }, list });
+  }
+  if (url.pathname === '/keep') {   // bring a retired question back: /keep?key=…&mode=likely&q=…
+    if (!ADMIN_KEY || url.searchParams.get('key') !== ADMIN_KEY) return json(res, 403, { error: 'admin key needed' });
+    const mode = url.searchParams.get('mode') || '', q = url.searchParams.get('q') || '';
+    let n = 0; for (const f of Object.values(data.feedback)) if (f.mode === mode && f.q === q) { f.keep = true; n++; }
+    refreshRetired(); saveData();
+    return json(res, 200, { kept: n });
   }
   if (url.pathname === '/backup') {
     if (!ADMIN_KEY || url.searchParams.get('key') !== ADMIN_KEY) return json(res, 403, { error: 'admin key needed' });
@@ -308,6 +338,7 @@ wss.on('connection', ws => {
       if (!room) return send(ws, { t: 'noroom' });
       if (r) r.clients.delete(ws);
       r = room; id = msg.id; r.clients.set(ws, id); r.touched = Date.now();
+      if (!(+msg.v >= MIN_CLIENT)) send(ws, { t: 'update' });   // phone is running an old copy of the game
       const H = r.eng.H; if (H && H.hostId === id) r.hostSeen = Date.now();
       send(ws, { t: 'hello-ok', host: H && H.hostId });
       send(ws, { t: 'msg', k: 'state', m: viewFor(r.state, id) });
