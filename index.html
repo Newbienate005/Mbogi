@@ -296,8 +296,8 @@ label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var
 [data-game=meme] body{background:#15120a}[data-game=mole] body{background:#263238}[data-game=tod] body{background:#c62828}
 [data-game=meme] .foot,[data-game=mole] .foot,[data-game=tod] .foot{color:rgba(255,255,255,.75)}[data-game=meme] .foot a,[data-game=mole] .foot a,[data-game=tod] .foot a{color:#fff}
 .board .gamechip{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--bg);font:700 12px Rubik,sans-serif;white-space:nowrap;margin-left:auto}
-.board .gamechip[hidden]{display:none}.board .gamechip .mi{border-radius:7px!important}.board .gamechip>span:last-child{font:700 12px Rubik,sans-serif;color:var(--bg)}
-@media(max-width:420px){.board .gamechip>span:last-child{display:none}.board .gamechip{padding:4px}}
+.board .gamechip[hidden]{display:none}.board .gamechip .mi{border-radius:7px!important}.board .gamechip>.gn{font:700 12px Rubik,sans-serif;color:var(--bg)}.board .gamechip>.gq{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.18);color:var(--bg);font:700 11px Rubik,sans-serif}
+@media(max-width:420px){.board .gamechip>.gn{display:none}.board .gamechip{padding:4px 6px 4px 4px}}
 .board{align-items:center}
 .dots{display:flex;gap:4px;margin:8px 0 10px}.dots i{flex:1;height:5px;border-radius:3px;background:light-dark(rgba(21,18,10,.13),rgba(255,246,214,.16))}
 .dots i.on{background:var(--acc)}.dots i.now{background:var(--acc);opacity:.45}
@@ -399,6 +399,17 @@ label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var
 .todcards .dare{border:0;background:#ffd21f;color:#15120a;box-shadow:0 10px 0 rgba(0,0,0,.12);transform:rotate(3deg)}
 .todcards button:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
 @media(prefers-reduced-motion:reduce){.bottlepick .bottle,.capcard{animation:none}}
+.howto{position:fixed;inset:0;z-index:900;background:rgba(10,8,4,.62);display:flex;align-items:flex-end;justify-content:center;animation:hfade .18s ease-out}
+.howto>div{background:var(--surface,#fff);color:var(--ink,#15120a);width:100%;max-width:520px;border-radius:22px 22px 0 0;border-top:5px solid var(--acc,#ffd21f);padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:hup .22s ease-out}
+.howto .ht{display:flex;align-items:center;gap:12px;margin:0 0 4px}.howto .ht small{display:block;font:700 12px Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+.howto h2{margin:0;font-size:24px}.howto ol{list-style:none;padding:0;margin:16px 0;counter-reset:h}
+.howto li{counter-increment:h;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;margin:0 0 12px;font-size:17px;line-height:1.4}
+.howto li:before{content:counter(h);width:30px;height:30px;border-radius:50%;background:var(--acc,#15120a);color:#fff;display:grid;place-items:center;font:400 15px Bungee,sans-serif}
+.howto .tip{background:rgba(255,210,31,.22);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:15px}
+.howto .btn{width:100%}
+.board .gamechip{cursor:pointer}
+@keyframes hfade{from{opacity:0}}@keyframes hup{from{transform:translateY(40px)}}
+@media (prefers-reduced-motion:reduce){.howto,.howto>div{animation:none}}
 </style>
 </head>
 <body>
@@ -440,7 +451,7 @@ const ui={screen:'home',err:'',slow:false,joinCode:hashCode(),copied:'',sharing:
 
 /* ---------- networking ---------- */
 const SERVER=String(window.MBOGI_SERVER||'').trim();
-const APP_VER=28;   // keep in step with MIN_CLIENT on the server
+const APP_VER=29;   // keep in step with MIN_CLIENT on the server
 let ws=null,wsRetry=0,wsTimer=0;
 function pub(k,m,opt){
   if(SERVER){if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'pub',k,m}));return}
@@ -720,8 +731,44 @@ function gameFrame(){
   const g=ST&&ui.screen==='game'&&ST.phase!=='lobby'&&!SHARED?ST.mode:'';
   if(document.documentElement.dataset.game!==g)document.documentElement.dataset.game=g;
   const chip=document.getElementById('gamechip');if(!chip)return;
-  if(g&&MODES[g]){chip.hidden=false;chip.innerHTML=mbogiIcon(g,22)+'<span>'+esc(MODES[g].name)+'</span>'}else{chip.hidden=true;chip.innerHTML=''}
+  if(g&&MODES[g]){chip.hidden=false;chip.innerHTML=mbogiIcon(g,22)+'<span class="gn">'+esc(MODES[g].name)+'</span><b class="gq" aria-hidden="true">?</b>';chip.setAttribute('aria-label','How to play '+MODES[g].name)}else{chip.hidden=true;chip.innerHTML=''}
 }
+/* "How to play": shown once per game on each phone when that game starts; tap the game badge at the top to see it again. */
+const HOWTO={
+  likely:{s:['A line comes up: "Most likely to…"','Vote for the friend it fits best. Nobody sees your vote.','The reveal shows who the mbogi picked.'],tip:'Votes are secret, so be brutal.'},
+  wyr:{s:['Two options come up. Pick one, even if both are terrible.','Wait for everyone to pick.','The reveal shows how the room split.'],tip:'There is no "neither". Choose!'},
+  nhie:{s:['Read the "Never have I ever…" line.','Tap I have if you\'ve done it, Never if you haven\'t.','Names show at the reveal.'],tip:'Everyone sees your answer, so no lying.'},
+  takes:{s:['Read the hot take.','Tap Moto! to agree or Ice cold to disagree.','The reveal shows who the rebels are.']},
+  rate:{s:['Something to judge comes up.','Give it 1 to 5 stars.','See the group average and who was harsh.']},
+  meme:{s:['Each round one player is the judge and reads the situation.','Everyone else plays their funniest caption from their hand.','The judge picks the winner. Most wins takes the game.'],tip:'The judge can hand over judging at any time.'},
+  mole:{s:['Tap your card where no one can see it. Everyone gets the same secret word, except the Mole.','Type a one-word clue about the word. Not too obvious, not too vague.','Vote for who you think the Mole is. A caught Mole gets one guess at the word to still win.'],tip:'You\'re the Mole? Read the other clues and bluff.'},
+  trivia:{s:['Tap the right answer before the ring runs out.','Faster right answers score more.','Get several right in a row for a streak.']},
+  bible:{s:['Tap the right answer before the ring runs out.','Faster right answers score more.','The host can pick Normal, Hard or Mixed questions.']},
+  tod:{s:['When it\'s your turn in the hot seat, pick Truth or Dare.','A truth is 1 point, a dare 2. No more than 2 truths in a row.','Everyone votes on whether you really did it.'],tip:'Chicken out and you get a forfeit instead.'}
+};
+const TIMED=['trivia','bible'];   // a card would eat into the timer, so these keep the one-line rule instead
+let howtoSeen=load('mbogi-howto')||{};
+function showHowto(k){
+  const h=HOWTO[k],m=MODES[k];if(!h||!m||document.querySelector('.howto'))return;
+  const d=document.createElement('div');d.className='howto';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','howtot');
+  d.innerHTML=`<div><div class="ht">${mbogiIcon(k,44)}<div><small>How to play</small><h2 id="howtot">${esc(m.name)}</h2></div></div>
+    <ol>${h.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${h.tip?`<p class="tip">${esc(h.tip)}</p>`:''}
+    <button type="button" class="btn" id="howtook">Got it, let's play</button></div>`;
+  const back=document.activeElement;
+  const close=()=>{d.remove();document.removeEventListener('keydown',esc_);if(back&&back.focus)try{back.focus({preventScroll:true})}catch(e){}};
+  const esc_=e=>{if(e.key==='Escape')close()};
+  d.addEventListener('click',e=>{if(e.target===d||e.target.id==='howtook')close()});
+  document.addEventListener('keydown',esc_);
+  document.body.appendChild(d);const b=d.querySelector('#howtook');if(b)b.focus({preventScroll:true});
+}
+function howtoAuto(){
+  if(!ST||SHARED||ui.screen!=='game'||ST.phase!=='question'||ST.qi!==0)return;
+  const k=ST.mode;if(!HOWTO[k]||TIMED.includes(k)||howtoSeen[k])return;
+  if(!ST.players.some(p=>p.id===ME.id))return;   // TVs and onlookers don't need it
+  howtoSeen[k]=1;store('mbogi-howto',howtoSeen);showHowto(k);
+}
+{const chip=document.getElementById('gamechip');if(chip){chip.setAttribute('role','button');chip.tabIndex=0;chip.title='How to play';
+  const open=()=>{if(ST&&HOWTO[ST.mode])showHowto(ST.mode)};chip.addEventListener('click',open);chip.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})}}
 const isHost=()=>!!(ST&&ST.hostId===ME.id);
 const kind=()=>mode().kind;
 const mode=()=>MODES[(ST&&ST.mode)||'likely'];
@@ -1073,7 +1120,7 @@ function render(){
     const drum=(ST.phase==='results'||ST.phase==='awards')&&Date.now()<(ui.drumUntil||0);
     const party=!drum&&ui.confetti&&(ST.phase==='results'||ST.phase==='awards')?(ui.confetti=false,confetti()):'';
     const v=drum?drumroll():ST.phase==='question'?question():ST.phase==='judging'?memeJudging():ST.phase==='vote'?moleVoteView():ST.phase==='guess'?moleGuessView():ST.phase==='results'?results():ST.phase==='awards'&&ST.awards?awardsBlock(ST.awards,true):lobby();
-    const first=ST.phase==='question'&&ST.qi===0&&RULES[ST.mode]?`<p class="rule"><b>${esc(mode().name)}:</b> ${esc(RULES[ST.mode])}</p>`:'';
+    const first=ST.phase==='question'&&ST.qi===0&&RULES[ST.mode]&&(TIMED.includes(ST.mode)||!HOWTO[ST.mode])?`<p class="rule"><b>${esc(mode().name)}:</b> ${esc(RULES[ST.mode])}</p>`:'';
     const gone=!SERVER&&!iRunIt()&&lastPing&&Date.now()-lastPing>35000;
     const banner=`<div class="warn" id="hostgone" ${gone?'':'hidden'}>The host seems to be offline. <button class="btn alt" id="takeover" style="margin-left:6px;min-height:40px;background:#fff;color:#15120a">Take over hosting</button></div>`;
     const armed=Date.now()-ui.leaveArm<3000;
@@ -1085,7 +1132,7 @@ function render(){
       <div class="row" style="margin-top:12px"><button class="btn alt" data-switch="lobby">Back to lobby</button><button class="link" id="switchclose">Cancel</button></div></div>`:'';
     h=party+(ui.err?`<div class="warn">${esc(ui.err)}</div>`:'')+banner+sw+first+v+(['question','vote','judging','guess'].includes(ST.phase)?pendingBar():'')+(ST.phase==='results'?reactBar():'')+(['question','results'].includes(ST.phase)?rateBar():'')+`<div class="row" style="margin-top:10px;justify-content:space-between">${canSwitch?`<button class="btn alt" id="switchopen">${ui.switchOpen?'Close':'Switch game'}</button>`:''}<button class="link" id="leave">${armed?'Tap again to leave':'Leave room'}</button></div>`;
   }
-  app.innerHTML=h;gameFrame();
+  app.innerHTML=h;gameFrame();howtoAuto();
   for(const id in keep){if(id==='customtext'&&keepMode!==(ST&&ST.mode))continue;const el=document.getElementById(id);if(el){el.value=keep[id].v;if(keep[id].f)el.focus({preventScroll:true})}}
   const bars=app.querySelectorAll('[data-w]');
   if(bars.length)requestAnimationFrame(()=>requestAnimationFrame(()=>bars.forEach(b=>b.style.width=b.dataset.w+'%')));
