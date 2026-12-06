@@ -15,7 +15,7 @@ function heat(){return H?(H.heat!=null?H.heat:(H.spicy?1:0)):0}
 function saveH(){if(env.save)env.save(H)}
 function hostPublish(){if(!H)return;if(H.phase==='awards'&&!H.seasonDone){H.seasonDone=true;seasonAward()}saveH();env.emit(publicState(),H)}
 function publicState(){
-  const s={hostId:H.hostId,code:H.code,mode:H.mode,heat:heat(),spicy:heat()>0,phase:H.phase,players:H.players,qi:H.qi,total:H.qs.length,count:H.count,dur:H.dur||15,clueRounds:H.clueRounds||2,hint:H.hint!==false,crew:H.crew||'',pool:poolNow().length,fresh:freshLeft(),custom:customSummary(),qkey:H.phase==='lobby'?'':qkey(H.qs[H.qi]||'')};
+  const s={hostId:H.hostId,code:H.code,mode:H.mode,heat:heat(),spicy:heat()>0,phase:H.phase,players:H.players,qi:H.qi,total:H.qs.length,count:H.count,dur:H.dur||15,diff:H.diff||0,hasHard:!!(MODES[H.mode]&&MODES[H.mode].hard),clueRounds:H.clueRounds||2,hint:H.hint!==false,crew:H.crew||'',pool:poolNow().length,fresh:freshLeft(),custom:customSummary(),qkey:H.phase==='lobby'?'':qkey(H.qs[H.qi]||'')};
   if(H.phase==='question'||H.phase==='results'||H.phase==='judging'){s.q=H.qs[H.qi];s.voted=Object.keys(H.votes[H.qi]||{})}
   if(isMeme()&&H.phase!=='lobby'){s.judge=H.judges&&H.judges[H.qi];s.hands=H.hands||{};
     if(H.phase==='judging')s.subs=(H.order[H.qi]||[]).map(id=>H.votes[H.qi][id]);}
@@ -317,7 +317,7 @@ function todPublic(s){
     s.scores=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s)}
 }
 const qkey=q=>Array.isArray(q)?q.join('|'):String(q);
-function basePool(){const md=MODES[H.mode];return (md.kind==='trivia'?md.qs:((heat()===2&&md.wild)||(heat()===1&&md.spicy)||md.qs))}
+function basePool(){const md=MODES[H.mode];return (md.kind==='trivia'?(md.hard&&H.diff===1?md.hard:md.hard&&H.diff===2?md.qs.concat(md.hard):md.qs):((heat()===2&&md.wild)||(heat()===1&&md.spicy)||md.qs))}
 function poolNow(){const c=(H.custom||{})[H.mode];const mine=c&&Array.isArray(c.list)?c.list:[];if(mine.length&&c.only)return mine;return mine.length?basePool().concat(mine):basePool()}
 function customSummary(){const o={};for(const k in (H.custom||{})){const c=H.custom[k];if(c&&c.list&&c.list.length)o[k]={n:c.list.length,only:!!c.only}}return o}
 function freshLeft(){const used=env.store.get('used')||{},seen=new Set(used[H.mode+':'+heat()]||[]);return poolNow().filter(q=>!seen.has(qkey(q))).length}
@@ -408,6 +408,7 @@ function cmd(from,c,a){
     case 'heat': if([0,1,2].includes(+a)){H.heat=+a;delete H.spicy}break;
     case 'count': H.count=a==='all'?'all':Math.max(1,Math.min(200,+a||15));break;
     case 'dur': if([10,15,20,30].includes(+a))H.dur=+a;break;
+    case 'diff': if([0,1,2].includes(+a)&&MODES[H.mode]&&MODES[H.mode].hard)H.diff=+a;else return false;break;
     case 'cr': if([1,2,3].includes(+a))H.clueRounds=+a;break;
     case 'hint': H.hint=!!a;break;
     case 'crew': H.crew=String(a||'').trim().slice(0,32);break;

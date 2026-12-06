@@ -103,7 +103,7 @@ mole:'Everyone gets the same secret word, except one player: the Mole. 1) Everyo
 trivia:'Answer before the timer runs out. Right answers score more the faster you tap.',
 bible:'Bible trivia, Old and New Testament. Answer before the timer runs out; faster right answers score more.',
 tod:'Players take turns in the hot seat. Pick truth (1 point) or dare (2 points), but no more than 2 truths in a row. Everyone else votes on whether you really did it. Chicken out and you get a forfeit instead.'};
-if(Q)for(const k in MODES){const q=Q[k];if(q)for(const p of ['qs','spicy','wild'])if(Array.isArray(q[p])&&q[p].length)MODES[k][p]=q[p]}
+if(Q)for(const k in MODES){const q=Q[k];if(q)for(const p of ['qs','spicy','wild','hard'])if(Array.isArray(q[p])&&q[p].length)MODES[k][p]=q[p]}
 
 return { MODES, CAPS, RULES };
 }

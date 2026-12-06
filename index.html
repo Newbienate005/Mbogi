@@ -770,6 +770,7 @@ function lobby(){
     <p class="lbl">${kind()==='mole'?'Rounds':kind()==='tod'?'Turns':'Questions'}</p>
     <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${ST.count===c}">${c==='all'?'All '+ST.pool:c}</button>`).join('')}</div>
     ${kind()==='trivia'?`<p class="lbl">Seconds per question</p><div class="seg" role="group" aria-label="Seconds per question">${[10,15,20,30].map(n=>`<button type="button" data-dur="${n}" aria-pressed="${ST.dur===n}">${n}s</button>`).join('')}</div>`:''}
+    ${ST.hasHard?`<p class="lbl">Difficulty</p><div class="seg" role="group" aria-label="Difficulty">${[['0','Normal'],['1','Hard'],['2','Mixed']].map(([v,l])=>`<button type="button" data-diff="${v}" aria-pressed="${String(ST.diff||0)===v}">${l}</button>`).join('')}</div>`:''}
     ${kind()==='mole'?`<p class="lbl">Clue rounds before voting</p><div class="seg" role="group" aria-label="Clue rounds">${[1,2,3].map(n=>`<button type="button" data-cr="${n}" aria-pressed="${ST.clueRounds===n}">${n}</button>`).join('')}</div>
       <label class="tog plain"><input type="checkbox" id="hint" ${ST.hint!==false?'checked':''}><span><b>Show the Mole the category</b><br><span class="muted">Off = they know nothing at all.</span></span></label>`:''}
     <p class="muted small">${ST.fresh} of ${ST.pool} not played yet${ST.crew?' by '+esc(ST.crew):''}.</p>
@@ -948,7 +949,7 @@ let trivLocal={qi:-1,t0:0};
 function triviaQuestionView(){
   if(trivLocal.qi!==ST.qi){trivLocal={qi:ST.qi,t0:Date.now()}}
   const mine=myVotes['t'+ST.qi],got=(ST.answered||[]).length,left=Math.max(0,Math.ceil(ST.dur-(Date.now()-trivLocal.t0)/1000));
-  return `<div class="meta"><span class="withicon">${mbogiIcon(ST.mode,22)}<span>${esc(mode().name.replace('Kenya ',''))} · ${ST.qi+1} of ${ST.total}</span></span><span>${got}/${ST.players.length} answered</span></div>
+  return `<div class="meta"><span class="withicon">${mbogiIcon(ST.mode,22)}<span>${esc(mode().name.replace('Kenya ',''))}${ST.hasHard&&ST.diff?(ST.diff===1?' (Hard)':' (Mixed)'):''} · ${ST.qi+1} of ${ST.total}</span></span><span>${got}/${ST.players.length} answered</span></div>
   ${dots(ST.qi)}
   <div class="trivtop">${(ui.streak||0)>=2?`<span class="streak">${mbogiIcon('takes',22)}${ui.streak} in a row</span>`:'<span></span>'}<span class="ring" style="--p:${ST.dur?left/ST.dur:0}"><span class="tleft" id="tleft">${left}</span></span></div>
   <div class="q" style="text-align:center">${esc(ST.q)}</div>
@@ -1095,6 +1096,7 @@ app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.vote!==undefined){sendVote(b.dataset.vote);return}
   if(b.dataset.react!==undefined){sendReact(b.dataset.react);return}
+  if(b.dataset.diff!==undefined&&isHost()){sendCmd('diff',+b.dataset.diff);return}
   if(b.dataset.start!==undefined){if(!needName())return;ui.startMode=b.dataset.start;createRoom();return}
   if(b.dataset.tod!==undefined){pub('vote',{id:ME.id,qi:ST.qi,target:b.dataset.tod});return}
   if(b.dataset.todv!==undefined){myVotes['y'+ST.qi]=b.dataset.todv;pub('vote',{id:ME.id,qi:ST.qi,target:b.dataset.todv});render();return}
