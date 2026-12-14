@@ -1,6 +1,6 @@
 // Upkeep: old phones are told to refresh, game starts are counted per mode,
 // and a question with 3 flops and no likes drops out of the deck (and /keep brings it back).
-const {JSDOM}=require('jsdom');
+const {JSDOM}=require('jsdom');const WebSocket=require('ws');
 const PORT=process.env.TEST_PORT||8099,BASE='http://localhost:'+PORT;
 const html=require('./load.js')('index.html','ws://localhost:'+PORT);
 const errs=[];const wait=ms=>new Promise(r=>setTimeout(r,ms));const $=(w,s)=>w.document.querySelector(s);
