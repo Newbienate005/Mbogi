@@ -37,7 +37,7 @@ button:disabled{opacity:.5}
 <body>
 <main>
   <h1>Mbogi review</h1>
-  <p class="muted small" style="margin:0">Approve suggested questions, check retired ones and see which games get played. Only you can use this page: it needs your admin key.</p>
+  <p class="muted small" style="margin:0">Approve suggested and trend-bot questions, check retired ones and see which games get played. Only you can use this page: it needs your admin key.</p>
   <div id="app"></div>
 </main>
 <script src="config.js"></script>
@@ -50,9 +50,10 @@ const HEAT=['Clean','Spicy','Wild'];
 const app=document.getElementById('app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let KEY='';try{KEY=localStorage.getItem('mbogi-admin')||''}catch(e){}
-let S={sug:null,fb:null,err:''};
+let S={sug:null,fb:null,bot:null,botDone:{},err:''};
 const name=k=>MODES[k]?MODES[k].name:k;
 const icon=(k,n)=>window.mbogiIcon?mbogiIcon(k,n):'';
+const FMT={choice:'Option A | Option B',trivia:'Question | right answer | wrong | wrong | wrong',mole:'Category | secret word',tod:'truth: … or dare: …'};
 const ago=t=>{if(!t)return'';const m=Math.round((Date.now()-new Date(t))/60000);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 
 async function load(){
@@ -62,6 +63,9 @@ async function load(){
     if(a.status===403){S.err='That key is wrong.';KEY='';try{localStorage.removeItem('mbogi-admin')}catch(e){}return draw()}
     S.sug=await a.json();S.fb=await b.json();S.err='';
   }catch(e){S.err='Could not reach the game server. Check your connection and try again.'}
+  // trend bot: this week's questions come from bot/inbox.json in the repo; the server remembers which ones are decided
+  try{const [i,d]=await Promise.all([fetch('bot/inbox.json',{cache:'no-store'}),fetch(API+'/bot?key='+encodeURIComponent(KEY),{cache:'no-store'})]);
+    S.bot=i.ok?await i.json():null;if(d.ok)S.botDone=(await d.json()).decided||{};}catch(e){S.bot=null}
   draw();
 }
 function login(){
@@ -71,6 +75,18 @@ function login(){
   const k=document.getElementById('key');k.focus();
   const go=()=>{KEY=k.value.trim();if(!KEY)return;try{localStorage.setItem('mbogi-admin',KEY)}catch(e){}S.err='';app.innerHTML='<p class="muted">Loading…</p>';load()};
   document.getElementById('go').onclick=go;k.onkeydown=e=>{if(e.key==='Enter')go()};
+}
+function botHtml(){
+  const B=S.bot&&Array.isArray(S.bot.questions)?S.bot:null,qs=B?B.questions.filter(x=>x&&x.id&&MODES[x.mode]&&!S.botDone[x.id]):[];
+  const tr=B&&Array.isArray(B.trends)?B.trends:[],sk=B&&Array.isArray(B.skipped)?B.skipped:[];
+  return `<h2>Trend bot <span class="n">${qs.length}</span></h2>
+  ${B&&B.week?`<p class="muted small" style="margin-top:-4px">Week of ${esc(B.week)}${tr.length?' · Trends: '+tr.map(t=>esc(t.name)).join(', '):''}${sk.length?'<br>Skipped: '+sk.map(t=>esc(t.name)+' ('+esc(t.reason)+')').join(', '):''}</p>`:''}
+  ${qs.length?'':`<p class="empty">${B&&B.week?'All decided for this week.':'No trend questions yet. The bot fills this in every Monday.'}</p>`}
+  ${qs.map(x=>{const k=MODES[x.mode].kind,triv=k==='trivia';return `<div class="card" data-bid="${esc(x.id)}" data-mode="${esc(x.mode)}">
+    <div class="top">${icon(x.mode,32)}<div><b>${esc(name(x.mode))}</b><div class="meta">${x.trend?'Trend: '+esc(x.trend):'Trend bot'}</div></div></div>
+    <textarea aria-label="Question text">${esc(x.text)}</textarea>${FMT[k]?`<div class="muted small" style="margin-top:4px">Format: ${esc(FMT[k])}</div>`:''}
+    <div class="row">${triv?'':`<div class="seg" role="group" aria-label="Deck">${HEAT.map((h,i)=>`<button type="button" data-heat="${i}" aria-pressed="${(x.heat||0)===i}">${h}</button>`).join('')}</div>`}</div>
+    <div class="row"><button type="button" data-ok="1">Approve</button><button type="button" class="no" data-ok="0">Reject</button></div></div>`}).join('')}`;
 }
 function draw(){
   if(!KEY||!S.sug)return login();
@@ -85,6 +101,7 @@ function draw(){
     <div class="row">${triv?'':`<div class="seg" role="group" aria-label="Deck">${HEAT.map((h,i)=>`<button type="button" data-heat="${i}" aria-pressed="${x.heat===i}">${h}</button>`).join('')}</div>`}</div>
     <div class="row"><button type="button" data-ok="1">Approve</button><button type="button" class="no" data-ok="0">Reject</button></div></div>`}).join('')}
   <p class="muted small">${S.sug.approvedCount||0} approved so far. You can fix spelling or the wording before approving.</p>
+${botHtml()}
 
   <h2>Retired questions <span class="n">${ret.length}</span></h2>
   <p class="muted small" style="margin-top:-4px">Left out of new games after 3 flops and no likes.</p>
@@ -100,6 +117,17 @@ app.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='refresh'){load();return}
   if(b.id==='out'){KEY='';try{localStorage.removeItem('mbogi-admin')}catch(x){}S.sug=null;draw();return}
+  const bot=b.closest('[data-bid]');
+  if(bot&&b.dataset.heat!==undefined){bot.querySelectorAll('[data-heat]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(bot&&b.dataset.ok!==undefined){
+    const h=bot.querySelector('[data-heat][aria-pressed=true]');
+    bot.querySelectorAll('button').forEach(x=>x.disabled=true);
+    try{const r=await fetch(API+'/bot',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({key:KEY,id:bot.dataset.bid,mode:bot.dataset.mode,ok:b.dataset.ok==='1',text:bot.querySelector('textarea').value,heat:h?+h.dataset.heat:0})});
+      const j=await r.json().catch(()=>({}));if(j.decided)S.botDone=j.decided;
+      if(r.status===400&&j.error==='bad format')S.err='That question doesn\'t match its game\'s format. Fix it and approve again.';
+      else if(!r.ok&&r.status!==409)throw 0;else S.err=''}catch(x){S.err='That didn\'t save. Try again.'}
+    draw();return}
   const card=b.closest('[data-id]');
   if(b.dataset.heat!==undefined&&card){card.querySelectorAll('[data-heat]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
   if(b.dataset.ok!==undefined&&card){

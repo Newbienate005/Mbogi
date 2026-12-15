@@ -351,6 +351,29 @@ const server = http.createServer(async (req, res) => {
     const approvedCount = Object.values(data.approved).reduce((n, l) => n + l.length, 0);
     return json(res, 200, { pending: data.suggestions.filter(x => x.status === 'new'), decided: data.suggestions.filter(x => x.status !== 'new').slice(-30).reverse(), approvedCount });
   }
+  if (url.pathname === '/bot') {   // trend bot: admin.html shows bot/inbox.json and decides each question here
+    const b = req.method === 'POST' ? await readBody(req) : {};
+    if (!ADMIN_KEY || (url.searchParams.get('key') || b.key) !== ADMIN_KEY) return json(res, 403, { error: 'admin key needed' });
+    data.botDecided = data.botDecided || {}; data.approved = data.approved || {};
+    if (req.method === 'POST') {
+      const id = String(b.id || '').slice(0, 60), mode = String(b.mode || ''), heat = [0, 1, 2].includes(b.heat) ? b.heat : 0;
+      const text = String(b.text || '').trim().replace(/\s+/g, ' ').slice(0, 200);
+      if (!id || !MODES[mode]) return json(res, 400, { error: 'bad question' });
+      if (data.botDecided[id]) return json(res, 409, { error: 'already decided', decided: data.botDecided });
+      if (b.ok) {
+        const parts = text.split('|').map(x => x.trim()).filter(Boolean), kind = MODES[mode].kind;
+        const need = kind === 'choice' ? 2 : kind === 'trivia' ? 5 : kind === 'mole' ? 2 : 1;
+        if (!text || parts.length !== need) return json(res, 400, { error: 'bad format', need });
+        const list = data.approved[sugKey(mode, heat)] || (data.approved[sugKey(mode, heat)] = []);
+        if (!list.includes(text)) list.push(text);
+      }
+      data.botDecided[id] = { s: b.ok ? 'approved' : 'rejected', at: new Date().toISOString() };
+      const ids = Object.keys(data.botDecided);   // remember the last 1000 decisions
+      if (ids.length > 1000) for (const k of ids.sort((x, y) => data.botDecided[x].at < data.botDecided[y].at ? -1 : 1).slice(0, ids.length - 1000)) delete data.botDecided[k];
+      saveData();
+    }
+    return json(res, 200, { decided: data.botDecided });
+  }
   if (url.pathname === '/backup') {
     if (!ADMIN_KEY || url.searchParams.get('key') !== ADMIN_KEY) return json(res, 403, { error: 'admin key needed' });
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'content-disposition': 'attachment; filename="mbogi-data-' + new Date().toISOString().slice(0, 10) + '.json"' });
