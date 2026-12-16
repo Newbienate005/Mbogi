@@ -13,14 +13,21 @@
   }
   window.mbogiUpdateBanner=function(){
     if(document.getElementById('mb-update'))return;
+    /* A full-width bar across the top. A spacer of the same height pushes the page down, so the bar never sits on the logo. */
     const b=document.createElement('div');b.id='mb-update';b.setAttribute('role','status');
-    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9998;display:flex;align-items:center;gap:6px;max-width:calc(100% - 20px);background:#15120a;color:#fff;border:2px solid #ffd21f;border-radius:999px;padding:4px 4px 4px 16px;font:600 15px Rubik,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)';
-    b.innerHTML='<span>New version of Mbogi</span><button type="button" data-u="go" style="min-height:40px;border:0;border-radius:999px;background:#ffd21f;color:#15120a;font:700 15px Rubik,system-ui,sans-serif;padding:0 14px;cursor:pointer">Tap to refresh</button><button type="button" data-u="x" aria-label="Not now" style="min-height:40px;min-width:40px;border:0;background:none;color:#fff;font-size:20px;cursor:pointer">×</button>';
+    b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9998;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px 16px;background:#15120a;color:#fff;border-bottom:3px solid #ff4fa3;font:600 15px/1.25 Rubik,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+    b.innerHTML='<span style="flex:1 1 auto;min-width:0;text-wrap:balance">New version of Mbogi</span><button type="button" data-u="go" style="flex:none;white-space:nowrap;min-height:40px;border:0;border-radius:999px;background:#ffd21f;color:#15120a;font:700 15px/1 Rubik,system-ui,sans-serif;padding:0 16px;cursor:pointer">Tap to refresh</button><button type="button" data-u="x" aria-label="Not now" style="flex:none;min-height:40px;min-width:40px;border:0;background:none;color:#fff;font-size:22px;line-height:1;cursor:pointer">×</button>';
+    const sp=document.createElement('div');sp.id='mb-update-space';sp.setAttribute('aria-hidden','true');
+    const fit=()=>{sp.style.height=b.offsetHeight+'px'};
+    const ro=window.ResizeObserver?new ResizeObserver(fit):null;
+    const close=()=>{b.remove();sp.remove();if(ro)ro.disconnect();else window.removeEventListener('resize',fit)};
     b.addEventListener('click',e=>{const u=e.target.closest('[data-u]');if(!u)return;
-      if(u.dataset.u==='x'){b.remove();return}
+      if(u.dataset.u==='x'){close();return}
       u.textContent='Refreshing…';const go=()=>location.reload();
       if(reg){Promise.race([reg.update(),new Promise(r=>setTimeout(r,3000))]).then(go,go)}else go()});
-    (document.body||document.documentElement).appendChild(b);
+    const host=document.body||document.documentElement;
+    host.insertBefore(sp,host.firstChild);host.appendChild(b);fit();
+    if(ro)ro.observe(b);else window.addEventListener('resize',fit);
   };
   let lock=null,want=false;
   async function grab(){try{if(want&&!lock&&navigator.wakeLock&&document.visibilityState==='visible'){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){lock=null}}
