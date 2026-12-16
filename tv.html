@@ -119,7 +119,7 @@ function connect(code){
 function onState(m){
   const k=m.phase+':'+m.qi;
   if(k!==key){
-    if((m.phase==='results'||m.phase==='awards')&&key)revealUntil=Date.now()+1800;
+    if((m.phase==='results'||m.phase==='awards')&&key&&!(m.mode==='wst'&&m.phase==='results'))revealUntil=Date.now()+1800;
     if(m.phase==='question'&&MODES[m.mode]&&MODES[m.mode].kind==='trivia'){trivT0=Date.now();trivQi=m.qi}
     key=k;
   }
@@ -131,6 +131,7 @@ function pending(){
   const all=(ST.players||[]).map(p=>p.id);
   if(ST.phase==='question'){
     if(ST.mode==='mole')return all.filter(id=>!(ST.cluesIn||[]).includes(id));
+    if(ST.mode==='wst')return all.filter(id=>!(ST.answered||[]).includes(id));
     if(MODES[ST.mode]&&MODES[ST.mode].kind==='trivia')return all.filter(id=>!(ST.answered||[]).includes(id));
     if(ST.mode==='meme')return all.filter(id=>id!==ST.judge&&!(ST.voted||[]).includes(id));
     if(ST.mode==='tod'){const T=ST.tod||{};if(!T.choice)return T.p?[T.p]:[];return all.filter(id=>id!==T.p&&!(T.voted||[]).includes(id))}
@@ -160,6 +161,7 @@ function stage(){
     return `<div class="drum"><div class="lead">${ST.phase==='awards'?'And the awards go to':'The results are in'}</div><div class="roll">…</div></div>`;
   if(ST.phase==='question'){
     if(k==='meme')return `<div class="lead">Judge: ${esc(name(ST.judge))}</div><div class="card"><span>Situation</span>${esc(ST.q)}</div><p class="muted">Pick your funniest caption on your phone.</p>`;
+    if(k==='wst')return `<div class="lead">${esc(m.lead)}</div><div class="q">${esc(ST.q)}</div><p class="muted">Answer on your phone. Nobody sees who wrote what.</p>`;
     if(k==='mole'){const C=ST.clues||[];let h='';for(let r=0;r<ST.cr;r++){h+=`<div class="clues">${(ST.players||[]).filter(p=>(C[r]||{})[p.id]).map(p=>`<div><b>${esc(p.name)}</b> · ${esc(C[r][p.id])}</div>`).join('')}</div>`}
       return `<div class="lead">Mbogi Mole · clue round ${ST.cr+1} of ${ST.clueRounds}</div><div class="q">${ST.hint===false?'Secret word in play':'Category: '+esc(ST.cat||'')}</div>${h}<p class="muted">Everyone knows the word except the Mole. Type a clue on your phone.</p>`}
     if(k==='tod'){const T=ST.tod||{};return T.choice?`<div class="lead">${esc(name(T.p))} · ${T.choice==='dare'?'Dare':'Truth'}</div><div class="card"><span>${T.choice==='dare'?'Dare':'Truth'}</span>${esc(T.text)}</div><p class="muted">${T.choice==='dare'?'Did they do it? Vote on your phone.':'Do you believe them? Vote on your phone.'}</p>`:`<div class="lead">Hot seat</div><div class="big pop">${esc(name(T.p))}</div><p class="q" style="font-size:clamp(24px,3vw,56px)">Truth or dare?</p>`}
@@ -174,6 +176,7 @@ function stage(){
   if(ST.phase==='judging')return `<div class="lead">${esc(name(ST.judge))} is choosing</div><div class="card"><span>Situation</span>${esc(ST.q)}</div><div class="caps">${(ST.subs||[]).map(c=>`<div>${esc(c)}</div>`).join('')}</div>`;
   if(ST.phase==='vote'){const C=ST.clues||[];
     return `<div class="big">Who is the Mole?</div>${C.map((row,r)=>`<div class="clues">${(ST.players||[]).filter(p=>(row||{})[p.id]).map(p=>`<div><b>${esc(p.name)}</b> · ${esc(row[p.id])}</div>`).join('')}</div>`).join('')}<p class="muted">Vote on your phone.</p>`}
+  if(ST.phase==='whose')return `<div class="lead">${esc(ST.q)} · answer ${ST.ai+1} of ${ST.an}</div><div class="card"><span>Someone said</span>${esc(ST.ans)}</div><div class="big">Who said that?</div><p class="muted">${(ST.guessed||[]).length} of ${Math.max(0,(ST.players||[]).length-1)} guessed. Guess on your phone.</p>`;
   if(ST.phase==='guess')return `<div class="lead">Caught!</div><div class="big pop">${esc(name(ST.mole))} was the Mole</div><p class="q" style="font-size:clamp(24px,3vw,56px)">One guess at the word to steal the win…</p>`;
   if(ST.phase==='results')return results(m,k);
   if(ST.phase==='awards'&&ST.awards){const a=ST.awards,top=a.list[0];
@@ -188,6 +191,7 @@ function results(m,k){
     ${(r.winners||[]).length?`<div class="big pop">${(r.winners||[]).map(esc).join(' &amp; ')}</div>`:''}${bars((r.rows||[]).slice(0,8).map(x=>({n:x.n,c:x.c,win:(r.winners||[]).includes(x.n)})),max)}`}
   if(k==='meme')return `<div class="card" style="font-size:clamp(20px,2.4vw,44px)"><span>Situation</span>${esc(ST.q)}</div>${r.win?`<div class="big pop" style="font-size:clamp(34px,5vw,100px)">“${esc(r.win.cap)}”</div><div class="lead">${esc(r.win.n)} wins the round · picked by ${esc(r.judge)}</div>`:''}`;
   if(k==='tod'){const T=ST.tod||{};return `<div class="card" style="font-size:clamp(20px,2.4vw,44px)"><span>${T.choice==='dare'?'Dare':'Truth'} · ${esc(name(T.p))}</span>${esc(T.text)}</div><div class="big pop">${T.out==='done'?esc(name(T.p))+' +'+T.pts:T.out==='chicken'?'Chickened out 🐔':'The mbogi says no'}</div>${T.forfeit?`<div class="lead">Forfeit: ${esc(T.forfeit)}</div>`:''}${bars((ST.scores||[]).slice(0,6).map((x,i)=>({n:x.n,c:x.s,win:i===0})),(ST.scores&&ST.scores[0]&&ST.scores[0].s)||1)}`}
+  if(k==='wst'){const g=ST.g||{},right=Object.keys(g).filter(id=>g[id]===ST.author);return `<div class="lead">${esc(ST.q)}</div><div class="card"><span>Answer ${ST.ai+1} of ${ST.an}</span>${esc(ST.ans)}</div><div class="big pop">${esc(name(ST.author))} said that</div><p class="muted">${right.length?'Guessed right: '+right.map(id=>esc(name(id))).join(', '):'Nobody guessed it'}</p>${bars((ST.board||[]).slice(0,6).map((x,i)=>({n:(i+1)+'. '+x.n,c:x.s,win:i===0})),(ST.board&&ST.board[0]&&ST.board[0].s)||1)}`}
   if(k==='mole')return `<div class="lead">${ST.winner==='mole'?'The Mole wins':'The mbogi wins'}</div><div class="big pop">${esc(name(ST.mole))} was the Mole</div><div class="card"><span>The word · ${esc(ST.cat)}</span>${esc(ST.secret)}</div>`;
   if(k==='trivia'){const c=ST.counts||[0,0,0,0];return `<div class="q" style="font-size:clamp(24px,3vw,56px)">${esc(ST.q)}</div>
     <div class="opts">${(ST.opts||[]).map((o,i)=>`<div class="opt o${i} ${i===ST.ans?'yes pop':'no'}">${i===ST.ans?'✓ ':''}${esc(o)} · ${c[i]}</div>`).join('')}</div>

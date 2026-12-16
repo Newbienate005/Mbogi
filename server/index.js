@@ -5,6 +5,7 @@
  *   - games keep going even if the host's phone sleeps or leaves
  *   - each player only receives what they are allowed to see
  *       Mbogi Mole: the Mole never gets the word; nobody else learns who the Mole is
+ *       Who Said That?: nobody learns who wrote an answer until it is revealed
  *       Cap It!: each player only receives their own hand
  *   - nobody, not even the host's phone, holds the hidden game state
  * Also keeps (in DATA_DIR) question feedback, crew season leaderboards and which questions each crew has played.
@@ -116,10 +117,13 @@ function viewFor(state, id) {
   const inGame = Array.isArray(s.players) && s.players.some(p => p && p.id === id);
   if (!inGame) {
     delete s.secret; delete s.mole; delete s.hands;
+    if (s.mode === 'wst' && s.phase !== 'results') delete s.wauthor;
     if (s.mode === 'mole') { delete s.qkey; if (s.phase === 'question' && Array.isArray(s.clues)) s.clues[s.cr] = {}; }
     return s;
   }   // outsiders (and the TV) see nothing secret
   if (s.hands && typeof s.hands === 'object') s.hands = s.hands[id] ? { [id]: s.hands[id] } : {};
+  // Who Said That?: only the writer learns the answer on screen is theirs, until the reveal
+  if (s.mode === 'wst' && s.phase === 'whose') { if (s.wauthor === id) s.yours = true; delete s.wauthor; }
   if (s.mode === 'mole' && ['question', 'vote', 'guess'].includes(s.phase)) {
     if (s.mole === id) { delete s.secret; if (s.hint === false) delete s.cat; }
     else if (s.phase !== 'guess') delete s.mole;   // the Mole is revealed once caught

@@ -20,9 +20,10 @@ function publicState(){
   if(isMeme()&&H.phase!=='lobby'){s.judge=H.judges&&H.judges[H.qi];s.hands=H.hands||{};
     if(H.phase==='judging')s.subs=(H.order[H.qi]||[]).map(id=>H.votes[H.qi][id]);}
   if(isMole()&&H.phase!=='lobby'&&H.phase!=='awards')molePublic(s);
+  if(isWst()&&['question','whose','results'].includes(H.phase))wstPublic(s);
   if(isTrivia()&&(H.phase==='question'||H.phase==='results'))triviaPublic(s);
   if(isTod()&&(H.phase==='question'||H.phase==='results'))todPublic(s);
-  if(H.phase==='results'&&!isMole()&&!isTrivia()&&!isTod())s.res=isMeme()?memeTally(H.qi):tally(H.qi);
+  if(H.phase==='results'&&!isMole()&&!isTrivia()&&!isTod()&&!isWst())s.res=isMeme()?memeTally(H.qi):tally(H.qi);
   if(H.phase==='awards'){s.awards=awards();if(H.crew&&env.season)s.season=env.season(H.crew)}
   return s;
 }
@@ -45,6 +46,7 @@ function validTarget(t){
 }
 function hostVote(m){
   if(isMole()){moleVote(m);return}
+  if(isWst()){wstVote(m);return}
   if(isTrivia()){triviaAnswer(m);return}
   if(isTod()){todVote(m);return}
   if(H.phase!=='question'||m.qi!==H.qi)return;
@@ -91,6 +93,13 @@ function awards(){
     const most=Math.max(0,...list.map(x=>x.x.c));
     return{mode:mname,label:'Fearless',sub:list[0]?plural(list[0].s,'point')+' · '+plural(list[0].x.d,'dare')+' done':'',
       list:list.map(x=>({n:x.n,line:plural(x.s,'point'),detail:[x.x.d?plural(x.x.d,'dare')+' done':'',x.x.t?plural(x.x.t,'truth')+' told':'',x.x.c?'chickened out '+plural(x.x.c,'time'):''].filter(Boolean).join(' · ')+(most>0&&x.x.c===most?' · Kuku wa mbogi 🐔':'')}))};
+  }
+  if(m.kind==='wst'){
+    const R=H.wRight||{},F=H.wFooled||{};
+    const list=P.map(p=>({n:p.name,s:(H.scores||{})[p.id]||0,r:R[p.id]||0,f:F[p.id]||0})).sort((a,b)=>b.s-a.s);
+    const sly=Math.max(0,...list.map(x=>x.f)),slyOne=list.filter(x=>x.f===sly).length===1;
+    return{mode:mname,label:'Reads the room',sub:list[0]?plural(list[0].s,'point'):'',
+      list:list.map(x=>({n:x.n,line:plural(x.s,'point'),detail:[x.r?x.r+(x.r===1?' right guess':' right guesses'):'',x.f?'fooled '+x.f+(x.f===1?' person':' people'):''].filter(Boolean).join(' · ')+(slyOne&&sly>0&&x.f===sly?' · Hardest to read':'')}))};
   }
   if(m.kind==='mole'){
     const list=P.map(p=>({n:p.name,s:(H.scores||{})[p.id]||0,w:(H.moleWins||{})[p.id]||0})).sort((a,b)=>b.s-a.s);
@@ -266,6 +275,51 @@ function molePublic(s){
   if(H.phase==='results'||H.phase==='guess'){const t={};Object.values(M.votes).forEach(id=>t[id]=(t[id]||0)+1);s.tally=t;s.out=M.out}
   if(H.phase==='results'){s.winner=M.winner;s.guess=M.guess;s.ok=M.ok;s.scores=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s)}
 }
+/* ---------- Who Said That? ----------
+   Everyone answers the prompt. Then the answers come up one at a time, unsigned,
+   and everyone except the writer guesses who wrote it. 1 point for a right guess,
+   1 point to the writer for each person they fooled. */
+const isWst=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='wst';
+function wstRound(){H.W={ans:{},order:[],ai:0,g:{},delta:{}};H.phase='question'}
+function wstVote(m){
+  const W=H.W;if(!W||m.qi!==H.qi||!H.players.some(p=>p.id===m.id))return;
+  if(H.phase==='question'){
+    const t=String(m.target||'').replace(/\s+/g,' ').trim().slice(0,80);if(!t)return;
+    W.ans[m.id]=t;   // can be changed until everyone is in
+    if(H.players.every(p=>W.ans[p.id]))wstToGuess();
+    hostPublish();return;
+  }
+  if(H.phase==='whose'){
+    const a=W.order[W.ai];if(m.id===a||m.target===m.id||!H.players.some(p=>p.id===m.target))return;
+    W.g[m.id]=m.target;
+    if(wstGuessers().every(id=>W.g[id]))wstReveal();
+    hostPublish();
+  }
+}
+function wstGuessers(){const a=H.W.order[H.W.ai];return H.players.map(p=>p.id).filter(id=>id!==a)}
+function wstToGuess(){
+  const W=H.W;W.order=shuffle(Object.keys(W.ans).filter(id=>H.players.some(p=>p.id===id)));W.ai=0;W.g={};
+  if(W.order.length<2){wstAdvance();return}   // nothing to guess between: on to the next prompt
+  H.phase='whose';
+}
+function wstReveal(){
+  const W=H.W,a=W.order[W.ai];H.scores=H.scores||{};H.wRight=H.wRight||{};H.wFooled=H.wFooled||{};W.delta={};
+  const add=(id,n)=>{H.scores[id]=(H.scores[id]||0)+n;W.delta[id]=(W.delta[id]||0)+n};
+  Object.entries(W.g).forEach(([id,t])=>{if(t===a){add(id,1);H.wRight[id]=(H.wRight[id]||0)+1}else{add(a,1);H.wFooled[a]=(H.wFooled[a]||0)+1}});
+  H.phase='results';
+}
+function wstAdvance(){   // after a reveal: the next answer, or the next prompt
+  const W=H.W;
+  if(W&&H.phase==='results'&&W.ai+1<W.order.length){W.ai++;W.g={};W.delta={};H.phase='whose';hostPublish();return true}
+  hostNext();return true;
+}
+function wstPublic(s){
+  const W=H.W;if(!W)return;s.q=H.qs[H.qi];
+  if(H.phase==='question'){s.answered=Object.keys(W.ans);return}
+  const a=W.order[W.ai];s.ans=W.ans[a];s.ai=W.ai;s.an=W.order.length;s.guessed=Object.keys(W.g);s.wauthor=a;
+  if(H.phase==='results'){s.author=a;s.g=W.g;s.delta=W.delta;
+    s.board=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((x,y)=>y.s-x.s)}
+}
 const TRUTH_MAX=2;
 const isTod=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='tod';
 function todTurn(){
@@ -330,8 +384,8 @@ function hostSwitch(k){
   clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer);
   if(k==='lobby'){H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];H.seasonDone=false;hostPublish();return}
   H.mode=k;
-  if(isMole()&&![3,5,8,10].includes(H.count))H.count=5;
-  if(!isMole()&&[3,5,8].includes(H.count))H.count=15;
+  if((isMole()||isWst())&&![3,5,8,10].includes(H.count))H.count=isWst()?3:5;
+  if(!isMole()&&!isWst()&&[3,5,8].includes(H.count))H.count=15;
   hostStart();
 }
 function hostStart(){
@@ -353,6 +407,7 @@ function hostStart(){
   H.votes=H.qs.map(()=>({}));H.qi=0;H.phase='question';H.seasonDone=false;
   if(isTrivia()){H.scores={};H.right={};H.dur=H.dur||15;H.players.forEach(p=>H.scores[p.id]=0);triviaQuestion()}
   if(isMole()){H.scores={};H.moleWins={};H.players.forEach(p=>H.scores[p.id]=0);moleRound()}
+  if(isWst()){H.scores={};H.wRight={};H.wFooled={};H.players.forEach(p=>H.scores[p.id]=0);wstRound()}
   if(isMeme()){H.hands={};H.scores={};H.judges=[];H.order=[];H.picks=[];
     H.sessionJudge=null;setJudge();dealRound();H.players.forEach(p=>{H.scores[p.id]=0})}
   hostPublish();
@@ -363,6 +418,7 @@ function hostNext(){
     H.qi++;H.phase='question';
     if(isMeme()){setJudge();dealRound()}
     if(isMole())moleRound();
+    if(isWst())wstRound();
     if(isTrivia())triviaQuestion();
     if(isTod())todTurn();
   }else H.phase='awards';
@@ -408,7 +464,7 @@ function cmd(from,c,a){
   if(c==='judge'&&isMeme()&&(from===H.sessionJudge||from===H.hostId)){if(changeJudge(a))hostPublish();return true}
   if(from!==H.hostId)return false;
   switch(c){
-    case 'mode': if(MODES[a]){H.mode=a;if(isMole()&&!COUNTS_MOLE.includes(H.count))H.count=5;if(!isMole()&&[3,5,8].includes(H.count))H.count=15}break;
+    case 'mode': if(MODES[a]){H.mode=a;if((isMole()||isWst())&&!COUNTS_MOLE.includes(H.count))H.count=isWst()?3:5;if(!isMole()&&!isWst()&&[3,5,8].includes(H.count))H.count=15}break;
     case 'heat': if([0,1,2].includes(+a)){H.heat=+a;delete H.spicy}break;
     case 'count': H.count=a==='all'?'all':Math.max(1,Math.min(200,+a||15));break;
     case 'dur': if([10,15,20,30].includes(+a))H.dur=+a;break;
@@ -419,11 +475,12 @@ function cmd(from,c,a){
     case 'custom': {const k=a&&a.mode;if(!MODES[k])return false;H.custom=H.custom||{};H.custom[k]={list:cleanCustom(MODES[k].kind,a.lines),only:!!a.only};break}
     case 'kick': H.players=H.players.filter(p=>p.id!==a||p.id===H.hostId);if(H.hands)delete H.hands[a];break;
     case 'handover': if(H.players.some(p=>p.id===a))H.hostId=a;break;
-    case 'start': if(H.phase==='lobby'&&H.players.length>=((isMeme()||isMole())?3:2)){hostStart();return true}return false;
-    case 'next': if(H.phase==='results')hostNext();else return false;return true;
+    case 'start': if(H.phase==='lobby'&&H.players.length>=((isMeme()||isMole()||isWst())?3:2)){hostStart();return true}return false;
+    case 'next': if(H.phase!=='results')return false;if(isWst())return wstAdvance();hostNext();return true;
     case 'reveal':
       if(isTrivia()){if(H.phase==='question')triviaReveal()}
       else if(isMole()){if(H.phase==='question')moleAfterClues()}
+      else if(isWst()){if(H.phase==='question')wstToGuess();else if(H.phase==='whose')wstReveal();else return false}
       else if(isMeme()){if(H.phase==='question')toJudging()}
       else if(isTod()){if(H.phase==='question'&&H.D&&H.D.choice)todResolve();else return false}
       else if(H.phase==='question')H.phase='results';
@@ -434,7 +491,7 @@ function cmd(from,c,a){
     case 'override': if(isMole())moleOverride();break;
     case 'pick': hostPick({id:from,qi:H.qi,idx:+a});return true;
     case 'replay': {   // same game, same settings, straight into round 1
-      if(H.phase!=='awards'||H.players.length<((isMeme()||isMole())?3:2))return false;
+      if(H.phase!=='awards'||H.players.length<((isMeme()||isMole()||isWst())?3:2))return false;
       H.seasonDone=false;hostStart();return true;
     }
     case 'again': H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];H.seasonDone=false;break;
