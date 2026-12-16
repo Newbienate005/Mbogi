@@ -21,7 +21,20 @@
     "alias": "mbogi"
   },
   "appVersionCode": 1,
-  "shortcuts": [],
+  "shortcuts": [
+    {
+      "name": "Charades",
+      "shortName": "Charades",
+      "url": "https://newbienate005.github.io/Mbogi/charades.html",
+      "chosenIconUrl": "icons/games/charades.svg"
+    },
+    {
+      "name": "Pass the Bomb",
+      "shortName": "Pass the Bomb",
+      "url": "https://newbienate005.github.io/Mbogi/bomb.html",
+      "chosenIconUrl": "icons/games/bomb.svg"
+    }
+  ],
   "generatorApp": "bubblewrap-cli",
   "fallbackType": "customtabs",
   "features": {},
