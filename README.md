@@ -25,12 +25,13 @@ Leave `MBOGI_SERVER` empty to go back to the free public relay. On Railway's Fre
 - `index.html`: the game on each phone. `tv.html` is the big-screen view, and `charades.html`, `bomb.html` and `local.html` are the one-phone games.
 - `engine.js`: the game rules, in one place. The game server runs every room with it. If `config.js` has no server, the host's phone runs it instead and the game uses the free public relay.
 - `modes.js`, `questions.js`, `meme.js`: the modes and question banks.
-- `server/index.js`: the game server (Railway). It runs the rooms, sends each player only what they're allowed to see, and passes hosting on if the host disappears. It also saves question ratings, crew season leaderboards and which questions each crew has played, in `DATA_DIR`.
+- `server/index.js`: the game server (Railway). It runs the rooms, sends each player only what they're allowed to see, and passes hosting on if the host disappears. It also saves question ratings, crew season leaderboards, which questions each crew has played, and daily counts of rooms, players and games, in `DATA_DIR`.
 
 **Server settings (Railway variables)**
 
 - `DATA_DIR`: where to save data. Point it at a Railway volume, e.g. `/data`, so the data survives restarts.
-- `ADMIN_KEY`: a secret that unlocks `GET /feedback?key=…`, the list of questions players marked as flops.
+- `ADMIN_KEY`: a secret that unlocks `admin.html` and the admin endpoints (`/feedback`, `/stats`, `/suggestions`, `/bot`, `/backup`).
+- `STATS_TZ` (optional): the time zone the player counter's days run on. Defaults to `Africa/Nairobi`.
 
 **Tests**
 
@@ -127,6 +128,12 @@ These are Apps Script files. Each one builds a Google Form for you automatically
 ## Installing on iPhone
 
 iPhones never show an install prompt for websites, so the home screen shows an **Install on iPhone** button that walks people through Share → Add to Home Screen. It detects Safari, Chrome/Edge and Firefox, and tells people stuck in Instagram, TikTok or Facebook's built-in browser to open the page in Safari first. Send friends `https://newbienate005.github.io/Mbogi/#install` to open the steps straight away.
+
+## Player counter
+
+The server counts, per day: rooms opened, players joining a room (a phone in two rooms counts twice), different phones, and games started per game. A phone reconnecting to the same room doesn't count again. Only numbers are kept: no names or IP addresses. To tell phones apart within a day, the server keeps a one-way hash of each phone's random game id, salted with a value it throws away when the day ends.
+
+Read the counts on `admin.html` (the **Players** section, 7, 14 or 30 days), or as JSON at `GET /stats?key=ADMIN_KEY&days=30` (up to 400 days). The counts live in the data file, so they survive redeploys as long as `DATA_DIR` is on a Railway volume.
 
 ## Restarts and redeploys
 
