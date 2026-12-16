@@ -1,5 +1,5 @@
 const {JSDOM}=require('jsdom');const page=require('./load.js');
-const html=page('index.html','ws://localhost:'+(process.env.TEST_PORT||8099)+''),tvhtml=page('tv.html','ws://localhost:'+(process.env.TEST_PORT||8099)+'');
+const html=page('index.html','ws://localhost:'+(process.env.TEST_PORT||8099)+'').replace('MODES.mole.hidden=true;',''),tvhtml=page('tv.html','ws://localhost:'+(process.env.TEST_PORT||8099)+'');
 const errs=[];const wait=ms=>new Promise(r=>setTimeout(r,ms));const $=(w,s)=>w.document.querySelector(s);
 let n=0;function mk(h,url){return new JSDOM(h,{url:url.replace('x.io','t'+(n++)+'.io'),runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.fetch=fetch;w.AbortController=AbortController;w.scrollTo=()=>{};w.matchMedia=()=>({matches:false});w.addEventListener('error',e=>errs.push(e.message))}}).window}
 const txt=w=>w.document.querySelector('.stage')?.textContent.replace(/\s+/g,' ').trim().slice(0,150);

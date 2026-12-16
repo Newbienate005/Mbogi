@@ -1,7 +1,7 @@
 // Mbogi Mole: the secret card starts hidden, the Mole never gets the word (not even in the data),
 // clues stay hidden until everyone has sent one, and the Mole is never the first player.
 const {JSDOM}=require('jsdom');const WS=require('ws');const PORT=process.env.TEST_PORT||8099;
-const html=require('./load.js')('index.html','ws://localhost:'+PORT);
+const html=require('./load.js')('index.html','ws://localhost:'+PORT).replace('MODES.mole.hidden=true;','');
 const errs=[];const wait=ms=>new Promise(r=>setTimeout(r,ms));const $=(w,s)=>w.document.querySelector(s);const fail=m=>errs.push('CHECK FAILED: '+m);
 let n=0;function mk(url){return new JSDOM(html,{url:url.replace('x.io','h'+(n++)+'.io'),runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.fetch=fetch;w.AbortController=AbortController;w.scrollTo=()=>{};w.addEventListener('error',e=>errs.push(e.message))}}).window}
 const spy=(code,id)=>new Promise(res=>{const s=new WS('ws://localhost:'+PORT);s.on('open',()=>s.send(JSON.stringify({t:'hello',room:code,id})));s.on('message',d=>{const m=JSON.parse(d);if(m.k==='state'){s.close();res(m.m)}})});

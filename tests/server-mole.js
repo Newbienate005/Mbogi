@@ -1,6 +1,6 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const rd=f=>fs.readFileSync('/home/claude/mbogi/'+f,'utf8');
-const html=require('./load.js')('index.html','ws://localhost:'+(process.env.TEST_PORT||8099)+'');
+const html=require('./load.js')('index.html','ws://localhost:'+(process.env.TEST_PORT||8099)+'').replace('MODES.mole.hidden=true;','');
 const retained={};const subs=[];const errs=[];
 function fakeMqtt(){return{connect(){const h={};const c={connected:false,on(e,f){h[e]=f},subscribe(t,o,cb){subs.push({pre:t.replace('#',''),c:h});for(const k in retained)if(k.startsWith(t.replace('#','')))setTimeout(()=>h.message(k,Buffer.from(retained[k])));setTimeout(cb)},
 publish(t,m,o){if(o&&o.retain)retained[t]=m;for(const s of subs)if(t.startsWith(s.pre))setTimeout(()=>s.c.message(t,Buffer.from(m)))},end(){}};setTimeout(()=>{c.connected=true;h.connect()});return c}}}

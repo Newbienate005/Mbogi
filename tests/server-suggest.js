@@ -1,6 +1,6 @@
 // Suggest a question: a player sends one from the game, it waits for approval,
 // once approved it joins the deck; rejected ones don't; repeats are ignored; the inbox needs the admin key.
-const {JSDOM}=require('jsdom');
+const {JSDOM}=require('jsdom');const WebSocket=require('ws');
 const PORT=process.env.TEST_PORT||8099,BASE='http://localhost:'+PORT;
 const html=require('./load.js')('index.html','ws://localhost:'+PORT);
 const errs=[];const wait=ms=>new Promise(r=>setTimeout(r,ms));const $=(w,s)=>w.document.querySelector(s);

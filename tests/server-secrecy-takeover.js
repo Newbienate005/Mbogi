@@ -1,6 +1,6 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const rd=f=>fs.readFileSync('/home/claude/mbogi/'+f,'utf8');const inl=f=>{const t='<script>'+rd(f)+'</script>';return()=>t};
-const html=require('./load.js')('index.html','ws://localhost:'+(process.env.TEST_PORT||8099)+'');
+const html=require('./load.js')('index.html','ws://localhost:'+(process.env.TEST_PORT||8099)+'').replace('MODES.mole.hidden=true;','');
 const errs=[];const wait=ms=>new Promise(r=>setTimeout(r,ms));const $=(w,s)=>w.document.querySelector(s);
 let n=0;function mk(url){const d=new JSDOM(html,{url:url.replace('x.io','p'+(n++)+'.io'),runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){w.fetch=fetch;w.AbortController=AbortController;w.addEventListener('error',e=>errs.push(e.message))}});return d.window}
 const submit=(w,id,val)=>{const f=w.document.getElementById(id);if(!f)return false;f.querySelector('input').value=val;f.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));return true};
