@@ -8,13 +8,15 @@
  *       Who Said That?: nobody learns who wrote an answer until it is revealed
  *       Cap It!: each player only receives their own hand
  *   - nobody, not even the host's phone, holds the hidden game state
- * Also keeps (in DATA_DIR) question feedback, crew season leaderboards and which questions each crew has played.
+ * Also keeps (in DATA_DIR) question feedback, crew season leaderboards, which questions each crew has played,
+ * and daily counts of rooms, players and games (GET /stats?key=ADMIN_KEY, shown on admin.html).
  * Live rooms are saved to DATA_DIR too, so a redeploy or restart doesn't end games in progress.
  */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const { createEngine } = require('../engine.js');
 const { buildModes } = require('../modes.js');
@@ -61,12 +63,58 @@ refreshRetired();
 const sugKey = (mode, heat) => mode + ':' + (MODES[mode] && MODES[mode].kind === 'trivia' ? 0 : heat);
 const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9|]+/g, ' ').trim();
 const extraFor = (mode, heat) => (data.approved || {})[sugKey(mode, heat)] || [];
+/* ---------- player counter ----------
+   Per day (Nairobi time, or STATS_TZ): rooms opened, players joining a room, different phones, and games started.
+   Counts only: no names, no IPs. Phones are told apart by a one-way hash of the game's random device id, salted with a
+   value that is thrown away when the day ends, so nothing kept can be matched to a phone or a person afterwards. */
+const STATS_TZ = process.env.STATS_TZ || 'Africa/Nairobi';
+let dayFmt;
+try { dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: STATS_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }); }
+catch (e) { console.error('bad STATS_TZ, counting in UTC', STATS_TZ); dayFmt = null; }
+const dayOf = t => dayFmt ? dayFmt.format(new Date(t)) : new Date(t).toISOString().slice(0, 10);
+const daysBack = (day, i) => new Date(Date.parse(day + 'T00:00:00Z') - i * 864e5).toISOString().slice(0, 10);
+const KEEP_DAYS = 400;
+function statDay() {
+  const day = dayOf(Date.now());
+  data.stats = data.stats || {};
+  if (!data.statsSince) data.statsSince = day;
+  if (!data.stats[day]) {
+    data.stats[day] = { rooms: 0, players: 0, phones: 0 };
+    const old = daysBack(day, KEEP_DAYS);
+    for (const k of Object.keys(data.stats)) if (k < old) delete data.stats[k];
+  }
+  if (!data.phonesToday || data.phonesToday.day !== day) data.phonesToday = { day, salt: crypto.randomBytes(16).toString('hex'), seen: {} };
+  return data.stats[day];
+}
+function countRoom() { statDay().rooms++; saveData(); }
+function countJoin(id) {
+  const d = statDay(), p = data.phonesToday;
+  d.players++;
+  const h = crypto.createHash('sha256').update(p.salt + ':' + id).digest('base64').slice(0, 12);
+  if (!p.seen[h]) { p.seen[h] = 1; d.phones++; }
+  saveData();
+}
 /* How many games of each kind start per day: counts only, no names. */
 function countStart(r, s) {
   const was = r.lastPhase; r.lastPhase = s && s.phase;
   if (!s || s.phase !== 'question' || was === 'question' || s.qi !== 0 || !s.mode) return;
-  const day = new Date().toISOString().slice(0, 10), d = (data.starts = data.starts || {})[day] || (data.starts[day] = {});
+  const day = dayOf(Date.now()), d = (data.starts = data.starts || {})[day] || (data.starts[day] = {});
   d[s.mode] = (d[s.mode] || 0) + 1; saveData();
+}
+function statsReport(n) {
+  const today = dayOf(Date.now()), days = [];
+  const totals = { rooms: 0, players: 0, games: 0, byGame: {} };
+  for (let i = 0; i < n; i++) {
+    const day = daysBack(today, i), st = (data.stats || {})[day] || {}, byGame = Object.assign({}, (data.starts || {})[day] || {});
+    const games = Object.values(byGame).reduce((a, b) => a + b, 0);
+    days.push({ day, rooms: st.rooms || 0, players: st.players || 0, phones: st.phones || 0, games, byGame });
+    totals.rooms += st.rooms || 0; totals.players += st.players || 0; totals.games += games;
+    for (const [m, c] of Object.entries(byGame)) totals.byGame[m] = (totals.byGame[m] || 0) + c;
+  }
+  const live = { rooms: 0, phones: new Set() };
+  for (const r of rooms.values()) if (r.clients.size) { live.rooms++; for (const id of r.clients.values()) live.phones.add(id); }
+  return { timeZone: dayFmt ? STATS_TZ : 'UTC', today, countingSince: data.statsSince || null, totals, days,
+    now: { rooms: live.rooms, phones: live.phones.size } };
 }
 /* Season tables match players regardless of capitals and spacing: "Nate", "nate " and "NATE" are one person. */
 const pkey = n => String(n || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase().slice(0, 24);
@@ -284,7 +332,7 @@ const server = http.createServer(async (req, res) => {
     if (!id || id.length > 40) return json(res, 400, { error: 'bad id' });
     if (limited(req, 30)) return json(res, 429, { error: 'slow down' });
     const code = freeCode(); if (!code) return json(res, 503, { error: 'no free codes' });
-    makeRoom(code, id);
+    makeRoom(code, id); countRoom();
     return json(res, 200, { code });
   }
   if (url.pathname === '/feedback' && req.method === 'POST') {
@@ -378,6 +426,11 @@ const server = http.createServer(async (req, res) => {
     }
     return json(res, 200, { decided: data.botDecided });
   }
+  if (url.pathname === '/stats') {   // admin.html: rooms, players and games per day, ?days=1..400 (default 30)
+    if (!ADMIN_KEY || url.searchParams.get('key') !== ADMIN_KEY) return json(res, 403, { error: 'admin key needed' });
+    const n = Math.min(KEEP_DAYS, Math.max(1, Math.floor(+url.searchParams.get('days') || 30)));
+    return json(res, 200, statsReport(n));
+  }
   if (url.pathname === '/backup') {
     if (!ADMIN_KEY || url.searchParams.get('key') !== ADMIN_KEY) return json(res, 403, { error: 'admin key needed' });
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'content-disposition': 'attachment; filename="mbogi-data-' + new Date().toISOString().slice(0, 10) + '.json"' });
@@ -433,7 +486,11 @@ wss.on('connection', ws => {
       }
       if (k !== 'join') r.dirty = true;   // played here now, so a save from an older server can't overwrite it
       if (k === 'cmd') r.eng.cmd(id, String(m.c || ''), m.a);
-      else if (['join', 'vote', 'pick', 'guess'].includes(k)) r.eng.message(k, m);
+      else if (k === 'join') {   // count a player the first time they join this room, not on every reconnect
+        const fresh = !!H && !H.players.some(p => p.id === id);
+        r.eng.message(k, m);
+        if (fresh && r.eng.H && r.eng.H.players.some(p => p.id === id)) countJoin(id);
+      } else if (['vote', 'pick', 'guess'].includes(k)) r.eng.message(k, m);
     } else if (msg.t === 'takeover') {
       const hostHere = H && socketsOf(r, H.hostId).length > 0;
       if (hostHere && Date.now() - r.hostSeen < TAKEOVER_MS) return send(ws, { t: 'takeover-no', reason: 'The host is still connected.' });
