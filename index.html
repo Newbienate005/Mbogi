@@ -1302,7 +1302,15 @@ else if(startCode){
   if(!SERVER&&saved&&saved.hostId===ME.id){ENG=makeLocalEngine();ENG.load(saved);connect(startCode);ENG.resume()}
   else if(ME.name)connect(startCode);
   else render();
-}else render();
+}else{
+  /* ?play=meme (from the Android app's long-press shortcuts): open a new room already set to that game */
+  const play=new URLSearchParams(location.search).get('play')||'';
+  if(play)try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(MODES[play]&&!MODES[play].hidden){
+    if(ME.name){ui.startMode=play;createRoom()}
+    else{ui.err='Add your name, then tap '+MODES[play].name+' to start.';render()}
+  }else render();
+}
 }
 </script>
 </body>
