@@ -40,6 +40,8 @@ def twaManifest = [
     // - url: Absolute path of the URL to launch the app with (e.g '/create').
     // - icon: Name of the resource in the drawable folder to use as an icon.
     shortcuts: [
+        [name: 'Cap It!', short_name: 'Cap It!', url: 'https://newbienate005.github.io/Mbogi/?play=meme', icon: 'shortcut_meme'],
+        [name: 'Most Likely To', short_name: 'Most Likely', url: 'https://newbienate005.github.io/Mbogi/?play=likely', icon: 'shortcut_likely'],
         [name: 'Charades', short_name: 'Charades', url: 'https://newbienate005.github.io/Mbogi/charades.html', icon: 'shortcut_charades'],
         [name: 'Pass the Bomb', short_name: 'Pass the Bomb', url: 'https://newbienate005.github.io/Mbogi/bomb.html', icon: 'shortcut_bomb'],
     ],

@@ -23,6 +23,18 @@
   "appVersionCode": 1,
   "shortcuts": [
     {
+      "name": "Cap It!",
+      "shortName": "Cap It!",
+      "url": "https://newbienate005.github.io/Mbogi/?play=meme",
+      "chosenIconUrl": "icons/games/meme.svg"
+    },
+    {
+      "name": "Most Likely To",
+      "shortName": "Most Likely",
+      "url": "https://newbienate005.github.io/Mbogi/?play=likely",
+      "chosenIconUrl": "icons/games/likely.svg"
+    },
+    {
       "name": "Charades",
       "shortName": "Charades",
       "url": "https://newbienate005.github.io/Mbogi/charades.html",
