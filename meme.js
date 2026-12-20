@@ -673,3 +673,16 @@ window.MBOGI_MEME={
 ]
 }
 };
+
+/* More Kenyan situations and captions (added December 2026). Anything already in a deck is skipped. */
+(function(M){
+  const add=(k,p,list)=>{const d=M[k]&&M[k][p];if(!d)return;const have=new Set(d.map(x=>x.toLowerCase()));list.forEach(t=>{if(!have.has(t.toLowerCase())){d.push(t);have.add(t.toLowerCase())}})};
+  add('sit','qs',['When the makanga says "tutaongea" and keeps your change','When mama mboga throws in free dhania',
+    'When Fuliza takes its cut before you even see the salary','When the matatu stops at every stage except yours',
+    'When the KPLC token beeps in the middle of the match','When your KCSE mean grade comes up at a family meeting',
+    'When the boda guy asks "uko na change ya mia tano?"','When it rains in CBD and the fare doubles',
+    'When the chama treasurer goes quiet on WhatsApp','When you meet your landlord at the same nyama choma joint',
+    'When the harambee MC starts reading names out loud','When the nganya has better sound than your house']);
+  add('cap','qs',['Tutaongea.','Fika stage kwanza.','Gari imejaa, ingia tu.','Uko na change?','Bei ni ile ile.','Weka kwa M-Pesa.',
+    'Nimekwama Thika Road.','Mama mboga anajua story yangu.','Panda, tuende!','Hapo mbele kidogo.']);
+})(window.MBOGI_MEME);

@@ -53,7 +53,7 @@ Run `npm install` once, then `npm test`. It starts a local game server and plays
 
 ## 1. Mbogi party games (online multiplayer)
 
-`index.html`: everyone plays at the same time, each on their own phone. There are eight modes:
+`index.html`: everyone plays at the same time, each on their own phone. The modes:
 
 | Mode | How it plays | Awards |
 |---|---|---|
@@ -67,6 +67,7 @@ Run `npm install` once, then `npm test`. It starts a local game server and plays
 | **Truth or Dare** | Players take turns in the hot seat and pick truth (1 point) or dare (2 points), with no more than 2 truths in a row. Everyone else votes on whether it counts. Chicken out and you get a random forfeit. Clean 60+60, Spicy 50+50, Wild 50+50 | *Fearless* (most chickens: *Kuku wa mbogi*) |
 | **Who Said That?** | An icebreaker. Everyone types a short answer to a prompt about themselves (first phone, childhood nickname, go-to karaoke song). The answers then come up one at a time with no names, and everyone except the writer guesses who wrote it. 1 point for a right guess; the writer gets 1 point for each person they fool. Needs 3 players. The award goes to whoever *reads the room* best. |
 | **Mbogi Mole** *(hidden from the menus for now; set `MODES.mole.hidden` to `false` in `modes.js` to bring it back)* | Everyone gets the same secret word except one random Mole. You tap to see your secret (hidden by default, so neighbours can't peek). Each player types a one-word clue; clues show up together once all are in (1–3 rounds). Then everyone votes on who the Mole is. If the Mole is caught, they get one guess at the word to steal the win. 3+ players, 285 words (Clean 165, Spicy 60, Wild 60) | *Top detective* and *Got away as the Mole* |
+| **Bei Gani?** | Guess what everyday Kenyan things cost: unga, fare, a goat, a bundle, a passport. Everyone types a price in shillings. Spot on (within 5%) scores 1,000, and points drop the further off you are, down to 0 at three times too high or too low. The closest guess each round gets a 200-point *Bei poa* bonus. Each answer shows where the price came from and when. 32 prices in `prices.js` | *Bei Master* (last place: *Hajawahi enda sokoni*) |
 | **Cap It!** | Kenyan *What Do You Meme*. A random player becomes the judge, and can hand judging to someone else (or a random player) at any point. The host can change the judge too. Every round, the judge reveals a situation, everyone else gets a fresh random hand of 7 captions and plays their funniest, and the judge picks the winner. The next round starts automatically 3 seconds later. 3+ players | *Cap Lord* and *Needs more data bundles* |
 
 **Heat level**: the host picks **Clean**, **Spicy 18+** (flirty questions about dating, exes and hookups) or **Wild 18+** (frank questions about sex). Spicy and Wild are only for groups where everyone is 18 or older. Sharing the awards is switched off for Wild games.
@@ -85,7 +86,9 @@ How it works: the host's phone runs the game. Messages pass through the free pub
 
 **Cap It! cards:** `meme.js` has 303 situation cards and 352 caption cards in Kenyan Gen Z and millennial slang across the three heat levels. Spicy and Wild games also mix in the Clean captions.
 
-**Questions:** there are 1,534 in `questions.js`, with at least 100 for every mode at every heat level. Each round picks new ones at random. The host's phone remembers which questions have been played and avoids them until the list runs out. To add your own, add lines to the matching list in `questions.js` (`qs` = Clean, `spicy` = Spicy 18+, `wild` = Wild 18+).
+**Bei Gani? prices:** `prices.js` has one line per item: what it is, the price in shillings, and where the price comes from. Prices change, so update the number and the source note now and then (the KNBS monthly inflation release and EPRA's fuel review on the 14th are good places to check). Players can add their own in *Your own questions* as `Thing | Price`.
+
+**Questions:** there are 1,600+ in `questions.js`, with at least 100 for every mode at every heat level. Each round picks new ones at random. The host's phone remembers which questions have been played and avoids them until the list runs out. To add your own, add lines to the matching list in `questions.js` (`qs` = Clean, `spicy` = Spicy 18+, `wild` = Wild 18+).
 
 ## 2. Charades (one phone)
 
