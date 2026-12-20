@@ -10,10 +10,11 @@ const guess=(w,v)=>{const f=w.document.getElementById('beif');f.querySelector('i
 const closeHowto=w=>{const b=w.document.querySelector('.howto button');if(b)b.click()};
 const PRICES=(()=>{const w={};new Function('window',require('fs').readFileSync(require('path').join(__dirname,'..','prices.js'),'utf8'))(w);return w.MBOGI_BEI})();
 (async()=>{
-  const A=mk('https://x.io/Mbogi/');await wait(100);$(A,'#nm').value='Nate';$(A,'#host').click();await wait(2000);
+  const A=mk('https://x.io/Mbogi/');await wait(100);
+  if(!$(A,'.ggrid [data-start="bei"]'))fail('Bei Gani missing from the home grid');   // the home screen, before hosting
+  $(A,'#nm').value='Nate';$(A,'#host').click();await wait(2000);
   const code=$(A,'.roomcode').textContent;const W=[A];
   for(const nm of ['Bee','Cee']){const w=mk('https://x.io/Mbogi/#'+code);await wait(100);$(w,'#nm').value=nm;$(w,'#join').click();await wait(350);W.push(w)}
-  if(!$(A,'.ggrid [data-start="bei"]'))fail('Bei Gani missing from the home grid');
   if(!$(A,'[data-mode="bei"]'))fail('Bei Gani missing from the mode picker');
   $(A,'[data-mode="bei"]').click();await wait(200);
   if($(A,'[data-heat]'))fail('Bei Gani should have no heat level');
