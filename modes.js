@@ -1,6 +1,6 @@
 /* Mbogi game modes and question pools, shared by the website and the game server. */
 (function (root) {
-function buildModes(Q, MEME) {
+function buildModes(Q, MEME, BEI) {
 const MODES={
 likely:{name:'Most Likely To',kind:'people',blurb:'Vote which friend fits each line.',lead:'Who is most likely to…',qs:[
 'get a supp and still act like nothing happened','finish their whole HELB in one week','sleep through a CAT',
@@ -93,6 +93,8 @@ const CAPS={qs:['Wueh.','Niko njiani.','Hii ni Kenya.','Ata mimi sijui.','Pole k
 if(MEME){const M=MEME;for(const p of ['qs','spicy','wild']){if(M.sit&&Array.isArray(M.sit[p])&&M.sit[p].length)MODES.meme[p]=M.sit[p];if(M.cap&&Array.isArray(M.cap[p]))CAPS[p]=M.cap[p]}}
 MODES.mole.hidden=true;   // off the menus for now; set to false to bring Mole back
 MODES.bible={name:'Holier than Thou',kind:'trivia',award:'Holier than thou',roast:'Back to Sunday school',blurb:'Bible trivia. Fastest right answer scores most.',lead:'',qs:[]};
+MODES.bei={name:'Bei Gani?',kind:'price',award:'Bei Master',roast:'Hajawahi enda sokoni',blurb:'Guess what everyday Kenyan things cost. Closest wins.',lead:'Bei gani?',qs:[['A 2 kg packet of unga (maize flour)',173,'KNBS average, November 2026']]};
+if(Array.isArray(BEI)&&BEI.length)MODES.bei.qs=BEI.filter(q=>Array.isArray(q)&&q[0]&&+q[1]>0);
 MODES.tod={name:'Truth or Dare',kind:'tod',blurb:'Your turn: spill it or do it. The mbogi judges.',lead:'Truth or dare?',qs:[],spicy:[],wild:[]};
 MODES.tod.forfeits=['Do 15 push-ups','Let the mbogi post one thing on your WhatsApp status','Speak only Sheng until your next turn','Sing the chorus of any song, loudly','Do your best matatu tout call for passengers','No phone until your next turn','Let the mbogi pick your new nickname for the night','Do 20 squats','Answer the next truth the mbogi asks you, no dodging','Compliment everyone here, one by one'];
 const RULES={likely:'Read the line and vote for the friend it fits best. Votes stay secret until the reveal.',
@@ -105,6 +107,7 @@ wst:'Everyone answers the prompt about themselves. Then the answers come up one 
 mole:'Everyone gets the same secret word, except one player: the Mole. 1) Everyone types a one-word clue about the word. 2) Everyone votes on who they think is the Mole. 3) If the Mole is caught, they get one guess at the word to still win.',
 trivia:'Answer before the timer runs out. Right answers score more the faster you tap.',
 bible:'Bible trivia, Old and New Testament. Answer before the timer runs out; faster right answers score more.',
+bei:'Everyone guesses the price in shillings. Spot on (within 5%) scores 1,000; the further off, the fewer points, down to 0 at three times too high or too low. The closest guess each round gets a 200-point Bei poa bonus.',
 tod:'Players take turns in the hot seat. Pick truth (1 point) or dare (2 points), but no more than 2 truths in a row. Everyone else votes on whether you really did it. Chicken out and you get a forfeit instead.'};
 if(Q)for(const k in MODES){const q=Q[k];if(q)for(const p of ['qs','spicy','wild','hard'])if(Array.isArray(q[p])&&q[p].length)MODES[k][p]=q[p]}
 
