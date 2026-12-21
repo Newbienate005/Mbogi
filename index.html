@@ -292,7 +292,7 @@ label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var
 /* ===== Game frame: each game has its own colour, header chip and stripe ===== */
 :root{--acc:#e0156b}
 [data-game=likely]{--acc:#e0156b}[data-game=wyr]{--acc:#1e88e5}[data-game=nhie]{--acc:#2e9d4f}[data-game=takes]{--acc:#f4511e}
-[data-game=rate]{--acc:#8e24aa}[data-game=meme]{--acc:#e0156b}[data-game=trivia]{--acc:#00897b}[data-game=bible]{--acc:#a1660a}[data-game=mole]{--acc:#78909c}[data-game=wst]{--acc:#ef6c00}[data-game=tod]{--acc:#ffd21f}[data-game=bei]{--acc:#2e7d32}
+[data-game=rate]{--acc:#8e24aa}[data-game=meme]{--acc:#e0156b}[data-game=trivia]{--acc:#00897b}[data-game=bible]{--acc:#a1660a}[data-game=mole]{--acc:#78909c}[data-game=wst]{--acc:#ef6c00}[data-game=tod]{--acc:#ffd21f}[data-game=bei]{--acc:#2e7d32}[data-game=awards]{--acc:#b8860b}
 .stripes{background:repeating-linear-gradient(-45deg,#15120a 0 12px,var(--acc) 12px 24px)}
 [data-game=meme] body{background:#15120a}[data-game=mole] body{background:#263238}[data-game=tod] body{background:#c62828}
 [data-game=meme] .foot,[data-game=mole] .foot,[data-game=tod] .foot{color:rgba(255,255,255,.75)}[data-game=meme] .foot a,[data-game=mole] .foot a,[data-game=tod] .foot a{color:#fff}
@@ -338,6 +338,12 @@ label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var
 .chip.ava .face,.face{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#fff;font:800 14px Rubik,sans-serif;font-style:normal;flex:none}
 .chip.ava b{font-weight:700}.chip.ava small{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pink);opacity:1}
 .chip.ava.me{background:var(--surface);color:var(--ink);border-color:var(--pink)}
+.awcard{border:3px solid var(--line);border-radius:16px;background:var(--chip);padding:14px 16px;margin:10px 0 14px;text-align:center}
+.awcard .awkind{display:inline-block;background:#ffd21f;color:#15120a;border:2px solid #15120a;border-radius:20px;padding:2px 12px;font:400 12px Bungee,sans-serif}
+.awcard.roast .awkind{background:#e0156b;color:#fff}
+.awcard b{display:block;font:400 clamp(24px,6.5vw,38px)/1.1 Bungee,Impact,sans-serif;margin:8px 0 4px;overflow-wrap:anywhere}
+.awcard p{margin:0;font-weight:600}
+.names button:disabled{opacity:.45;cursor:not-allowed}
 .winline{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.winline b{font:400 clamp(22px,6vw,32px)/1.1 Bungee,Impact,sans-serif;color:var(--acc)}
 .podium{display:flex;align-items:flex-end;gap:8px;margin:14px 0 16px}
 .pod{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
@@ -563,7 +569,7 @@ const DRUM=1500;
 const calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 function drumroll(){
   const names=(ST.players||[]).map(p=>p.name);
-  return `<div class="drum"><p class="lead">${ST.phase==='awards'?'And the awards go to':'The results are in'}</p>
+  return `<div class="drum"><p class="lead">${ST.phase==='awards'?'And the awards go to':kind()==='award'?'And the award goes to':'The results are in'}</p>
   <div class="roll" id="roll">${esc(names[0]||'…')}</div><div class="dots"><i></i><i></i><i></i></div></div>`;
 }
 function confetti(){
@@ -786,6 +792,7 @@ const HOWTO={
   trivia:{s:['Tap the right answer before the ring runs out.','Faster right answers score more.','Get several right in a row for a streak.']},
   bible:{s:['Tap the right answer before the ring runs out.','Faster right answers score more.','The host can pick Normal, Hard or Mixed questions.']},
   bei:{s:['Something everyday comes up: unga, fare, a goat, a bundle.','Type what you think it costs in shillings.','Closest guess gets the most points, plus a Bei poa bonus.'],tip:'Prices change. Each answer says where the price came from and when.'},
+  awards:{s:['An award comes up: some are good, some are roasts.','Vote for the friend who deserves it. You can\'t vote for yourself.','The reveal shows the winner and the vote counts, never who voted for whom.'],tip:'Roasts are jokes. Keep them playful: the winner is sitting right there.'},
   tod:{s:['When it\'s your turn in the hot seat, pick Truth or Dare.','A truth is 1 point, a dare 2. No more than 2 truths in a row.','Everyone votes on whether you really did it.'],tip:'Chicken out and you get a forfeit instead.'}
 };
 const TIMED=['trivia','bible'];   // a card would eat into the timer, so these keep the one-line rule instead
@@ -814,10 +821,12 @@ function howtoAuto(){
 const isHost=()=>!!(ST&&ST.hostId===ME.id);
 const kind=()=>mode().kind;
 const mode=()=>MODES[(ST&&ST.mode)||'likely'];
+const needFor=k=>(MODES[k]&&MODES[k].min)||((k==='meme'||k==='mole'||k==='wst')?3:2);   // fewest players a game needs
 const CUSTOM_HINT={people:'One per line. Write how it ends: get lost going to Kitui',choice:'One per line, two options split by |: Eat at Kenchic | Eat at mama mboga',
 nhie:'One per line: been kicked out of the SEKU library',take:'One per line: Kitui has the best mangoes',rate:'One per line: Our group chat',
 meme:'One situation per line: When Nate says he is 5 minutes away',wst:'One prompt per line: What was your first job?',mole:'One per line, Category | Word (or just the word): Our campus | Library',
 trivia:'One per line: Question | Right answer | Wrong | Wrong | Wrong',
+award:'One per line, Award | how it ends | roast (leave roast off for a good award): Kitui King | move to Kitui',
 price:'One per line, Thing | Price in KSh: A plate of chips at our kibanda | 150',
 tod:'One per line, start with T: or D:. Example: D: Call Nate and sing him happy birthday'};
 const loadCustom=()=>load('mbogi-custom')||{};
@@ -845,7 +854,7 @@ function pushSaved(){
 function lobby(){
   const link=base()+'#'+ST.code;
   const wa='https://wa.me/?text='+encodeURIComponent('Join my Mbogi game 👉 '+link+'  (room code '+ST.code+')');
-  const host=isHost(),need=(ST.mode==='meme'||ST.mode==='mole'||ST.mode==='wst')?3:2,n=ST.players.length,m=mode();
+  const host=isHost(),need=needFor(ST.mode),n=ST.players.length,m=mode();
   const counts=(kind()==='mole'||kind()==='wst')?[3,5,8,10]:kind()==='tod'?[10,15,20,30]:[10,15,20,30,'all'];
   const chips=ST.players.map(p=>`<span class="chip ava ${p.id===ME.id?'me':''}"><i class="face" style="background:hsl(${hue(p.id)} 70% 46%)">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</i><b>${esc(p.id===ME.id?'You':p.name)}</b>${p.id===ST.hostId?'<small>host</small>':''}${host&&p.id!==ME.id?`<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">${ui.kickArm===p.id?'Remove?':'×'}</button>`:''}</span>`).join('');
   const roomCard=`<div class="room ticket">
@@ -859,10 +868,11 @@ function lobby(){
       <div class="modes" role="group" aria-label="Game mode">${Object.entries(MODES).filter(([k,x])=>!x.hidden||k===ST.mode).map(([k,x])=>`<button type="button" data-mode="${k}" aria-pressed="${ST.mode===k}">${mbogiIcon(k,34)}<b>${esc(x.name)}</b><span>${esc(x.blurb)}</span></button>`).join('')}</div></details>
     <p class="rule">${esc(RULES[ST.mode]||'')}</p>
     ${customBox()}
-    ${kind()==='trivia'||kind()==='price'?'':`<p class="lbl">Heat level</p>
+    ${kind()==='award'?`<label class="tog plain"><input type="checkbox" id="roasts" ${ST.roasts!==false?'checked':''}><span><b>Include roasts</b><br><span class="muted">Off = only the good awards.</span></span></label>`:''}
+    ${kind()==='trivia'||kind()==='price'||kind()==='award'?'':`<p class="lbl">Heat level</p>
     <div class="seg heat" role="group" aria-label="Heat level">${['Clean','Spicy 18+','Wild 18+'].map((l,i)=>`<button type="button" data-heat="${i}" aria-pressed="${lvl()===i}">${l}</button>`).join('')}</div>
     ${lvl()?`<p class="warn" style="font-weight:400">${lvl()===2?'<b>Wild</b>: frank questions about sex. Sharing the awards is off for Wild games.':'<b>Spicy</b>: flirty questions about dating, exes and hookups.'} Only if everyone is 18+ and up for it.</p>`:''}`}
-    <p class="lbl">${kind()==='wst'?'Prompts':kind()==='mole'?'Rounds':kind()==='tod'?'Turns':'Questions'}</p>
+    <p class="lbl">${kind()==='award'?'Awards':kind()==='wst'?'Prompts':kind()==='mole'?'Rounds':kind()==='tod'?'Turns':'Questions'}</p>
     <div class="seg" role="group" aria-label="Number of questions">${counts.map(c=>`<button type="button" data-count="${c}" aria-pressed="${ST.count===c}">${c==='all'?'All '+ST.pool:c}</button>`).join('')}</div>
     ${kind()==='trivia'?`<p class="lbl">Seconds per question</p><div class="seg" role="group" aria-label="Seconds per question">${[10,15,20,30].map(n=>`<button type="button" data-dur="${n}" aria-pressed="${ST.dur===n}">${n}s</button>`).join('')}</div>`:''}
     ${ST.hasHard?`<p class="lbl">Difficulty</p><div class="seg" role="group" aria-label="Difficulty">${[['0','Normal'],['1','Hard'],['2','Mixed']].map(([v,l])=>`<button type="button" data-diff="${v}" aria-pressed="${String(ST.diff||0)===v}">${l}</button>`).join('')}</div>`:''}
@@ -884,7 +894,7 @@ function lobby(){
   <p class="muted small" style="margin-top:16px">More games on one phone: <a href="charades.html">Charades</a> · <a href="bomb.html">Pass the Bomb</a></p>
   ${dock}`;
 }
-function qText(){const m=mode();if(m.kind==='choice')return'';if(m.kind==='take')return'“'+esc(ST.q)+'”';if(m.kind==='rate')return esc(ST.q);return esc(ST.q)+(m.kind==='people'?'?':'.')}
+function qText(){const m=mode();if(m.kind==='award')return Array.isArray(ST.q)?esc(ST.q[1])+'?':'';if(m.kind==='choice')return'';if(m.kind==='take')return'“'+esc(ST.q)+'”';if(m.kind==='rate')return esc(ST.q);return esc(ST.q)+(m.kind==='people'?'?':'.')}
 const lvl=()=>ST?(ST.heat!=null?ST.heat:(ST.spicy?1:0)):0;
 const spicyTag=()=>lvl()?' <span class="modetag hot">'+(lvl()===2?'Wild 18+':'Spicy 18+')+'</span>':'';
 function judgeSwap(){
@@ -1131,6 +1141,25 @@ function priceResults(){
   <div class="res">${(ST.board||[]).slice(0,8).map((x,i)=>`<div class="r ${i===0?'win':''}"><span class="n">${i+1}. ${esc(x.n)}</span><span class="t"><i style="width:0" data-w="${(ST.board[0].s?x.s/ST.board[0].s:0)*100}"></i></span><span class="c">${Number(x.s)||0}</span></div>`).join('')}</div>
   ${isHost()?`<button class="btn" id="next" style="margin-top:14px">${ST.qi+1<ST.total?'Next item':'See the awards'}</button>`:'<div class="status">Waiting for the host…</div>'}`;
 }
+/* ---------- Mbogi Awards ---------- */
+function awardHead(right){const roast=Array.isArray(ST.q)&&ST.q[2]==='roast';
+  return `<div class="meta"><span class="withicon">${mbogiIcon('awards',22)}<span>Mbogi Awards · ${ST.qi+1} of ${ST.total}</span></span><span>${right}</span></div>${dots(right==='Results'?ST.qi+1:ST.qi)}
+  <div class="awcard ${roast?'roast':''}"><span class="awkind">${roast?'Roast':'Award'}</span><b>${esc((ST.q||[])[0]||'')}</b><p>${esc(mode().lead)} ${qText()}</p></div>`}
+function awardQuestion(){
+  const voted=(ST.voted||[]).length,n=ST.players.length,mine=myVotes[ST.qi],inGame=ST.players.some(p=>p.id===ME.id);
+  return `${awardHead(voted+'/'+n+' voted')}
+  <div class="names">${ST.players.map(p=>p.id===ME.id?`<button type="button" disabled aria-disabled="true" title="You can't vote for yourself">${esc(p.name)} <small class="muted">(you)</small></button>`:`<button type="button" data-vote="${esc(p.id)}" aria-pressed="${mine===p.id}">${esc(p.name)}</button>`).join('')}</div>
+  <div class="status">${!inGame?'':mine?'Locked in. You can change it until the reveal.':'No voting for yourself. Nobody sees who you picked.'}</div>
+  ${isHost()?`<div class="hostrow"><span>Host</span><button class="link" id="reveal">Reveal now</button></div>`:''}`;
+}
+function awardResults(){
+  const r=ST.res||{},rows=r.rows||[],w=r.winners||[],max=Math.max(r.top||0,1);
+  return `${awardHead('Results')}
+  ${w.length?`<span class="crown">${w.length>1?'Wamegawana: a shared award':'And the award goes to'}</span><div class="big">${w.map(esc).join(' &amp; ')}</div>`:'<p class="muted">No votes for this one.</p>'}
+  <div class="res compact">${rows.map(x=>`<div class="r ${w.includes(x.n)?'win':''}"><span class="n">${esc(x.n)}</span><span class="t"><i style="width:0" data-w="${(x.c/max)*100}"></i></span><span class="c">${Number(x.c)||0}</span></div>`).join('')}</div>
+  <p class="muted small">Only the vote counts are shown. Nobody sees who voted for whom.</p>
+  ${isHost()?`<button class="btn" id="next">${ST.qi+1<ST.total?'Next award':'See the awards'}</button>`:'<div class="status">Waiting for the host…</div>'}`;
+}
 function question(){
   if(mode().kind==='trivia')return triviaQuestionView();
   if(mode().kind==='price')return priceQuestion();
@@ -1138,6 +1167,7 @@ function question(){
   if(mode().kind==='mole')return moleQuestion();
   if(mode().kind==='wst')return wstQuestion();
   if(mode().kind==='meme')return memeQuestion();
+  if(mode().kind==='award')return awardQuestion();
   const m=mode(),voted=(ST.voted||[]).length,n=ST.players.length,mine=myVotes[ST.qi];
   let opts;
   if(m.kind==='people')opts=`<div class="names">${ST.players.map(p=>`<button type="button" data-vote="${esc(p.id)}" aria-pressed="${mine===p.id}">${esc(p.name)}</button>`).join('')}</div>`;
@@ -1159,6 +1189,7 @@ function results(){
   if(mode().kind==='mole')return moleResults();
   if(mode().kind==='wst')return wstResults();
   if(mode().kind==='meme')return memeResults();
+  if(mode().kind==='award')return awardResults();
   const m=mode(),r=ST.res||{};let body;
   if(m.kind==='people'){
     const rows=r.rows||[],w=r.winners||[],max=Math.max(r.top||0,1);
@@ -1192,8 +1223,8 @@ function awardsBlock(a,live){
     <button class="btn alt" id="copyawards">${ui.copied==='awards'?'Link copied':'Copy link'}</button></div>
     <p class="muted" style="margin:10px 0 0;font-weight:400">The image is ready for WhatsApp status or Instagram stories. The link opens these results for anyone, no game needed.</p></div>`}
   ${live&&ST&&ST.season?seasonBlock(ST.season):''}
-  ${live?(isHost()?`<div class="row" style="margin-top:18px"><button class="btn hot" id="replay"${ST.players.length<((ST.mode==='meme'||ST.mode==='mole'||ST.mode==='wst')?3:2)?' disabled':''}>Play again</button><button class="btn alt" id="again">Change game</button></div>
-     <p class="muted small" style="margin:8px 0 0">Play again runs ${esc(mode().name)} with the same settings and fresh ${ST.mode==='mole'?'words':(ST.mode==='tod'||ST.mode==='wst')?'prompts':'questions'}.</p>`
+  ${live?(isHost()?`<div class="row" style="margin-top:18px"><button class="btn hot" id="replay"${ST.players.length<needFor(ST.mode)?' disabled':''}>Play again</button><button class="btn alt" id="again">Change game</button></div>
+     <p class="muted small" style="margin:8px 0 0">Play again runs ${esc(mode().name)} with the same settings and fresh ${ST.mode==='mole'?'words':ST.mode==='awards'?'awards':(ST.mode==='tod'||ST.mode==='wst')?'prompts':'questions'}.</p>`
      :'<div class="status">Waiting for the host to play again or pick a new game…</div>')+(SERVER?'<p class="muted small" style="margin:12px 0 0">Got a better question? <button type="button" class="link small" data-suggest="1">Suggest one</button></p>':'')
    :`<div class="row" style="margin-top:18px"><a class="btn" href="${esc(base())}">Start your own game</a></div>`}`;
 }
@@ -1210,7 +1241,7 @@ function home(){
     ${ui.err?`<div class="warn" style="margin-top:14px">${esc(ui.err)}</div>`:''}
   </div>
   <div class="tile gamegrid"><p class="lbl kicker">11 room games · tap one to start it</p>
-    <div class="ggrid">${['likely','wyr','nhie','takes','rate','meme','trivia','bible','wst','tod','bei'].map(k=>`<button type="button" data-start="${k}">${mbogiIcon(k,46)}<span>${esc(MODES[k].name.replace('Kenya ',''))}</span></button>`).join('')}</div></div>
+    <div class="ggrid">${['likely','awards','wyr','nhie','takes','rate','meme','trivia','bible','wst','tod','bei'].map(k=>`<button type="button" data-start="${k}">${mbogiIcon(k,46)}<span>${esc(MODES[k].name.replace('Kenya ',''))}</span></button>`).join('')}</div></div>
   ${install}
   <div class="tiles">
     <a class="tile row1" href="charades.html">${mbogiIcon('charades',40)}<span><b>Charades</b><em>One phone</em></span></a>
@@ -1237,8 +1268,8 @@ function render(){
     const canSwitch=isHost()&&ST.phase!=='lobby';
     const sw=canSwitch&&ui.switchOpen?`<div class="switch"><p class="lbl">Bored? Switch to another game</p>
       <p class="muted small">Everyone stays in the room. Scores for this game are dropped.</p>
-      <div class="modes">${Object.entries(MODES).filter(([k,x])=>(k!==ST.mode||ST.phase==='awards')&&!x.hidden).map(([k,x])=>{const need=(k==='meme'||k==='mole'||k==='wst')?3:2;const off=ST.players.length<need;
-        return `<button type="button" data-switch="${k}" ${off?'disabled':''}>${mbogiIcon(k,34)}<b>${esc(x.name)}</b><span>${off?'Needs 3 or more players':esc(x.blurb)}</span></button>`}).join('')}</div>
+      <div class="modes">${Object.entries(MODES).filter(([k,x])=>(k!==ST.mode||ST.phase==='awards')&&!x.hidden).map(([k,x])=>{const need=needFor(k);const off=ST.players.length<need;
+        return `<button type="button" data-switch="${k}" ${off?'disabled':''}>${mbogiIcon(k,34)}<b>${esc(x.name)}</b><span>${off?'Needs '+need+' or more players':esc(x.blurb)}</span></button>`}).join('')}</div>
       <div class="row" style="margin-top:12px"><button class="btn alt" data-switch="lobby">Back to lobby</button><button class="link" id="switchclose">Cancel</button></div></div>`:'';
     h=party+(ui.err?`<div class="warn">${esc(ui.err)}</div>`:'')+banner+sw+first+v+(['question','vote','judging','guess'].includes(ST.phase)?pendingBar():'')+(ST.phase==='results'?reactBar():'')+(['question','results'].includes(ST.phase)?rateBar():'')+`<div class="row" style="margin-top:10px;justify-content:space-between">${canSwitch?`<button class="btn alt" id="switchopen">${ui.switchOpen?'Close':'Switch game'}</button>`:''}<button class="link" id="leave">${armed?'Tap again to leave':'Leave room'}</button></div>`;
   }
@@ -1319,7 +1350,7 @@ app.addEventListener('submit',e=>{
   if(e.target.id==='cluef'){e.preventDefault();const v=(document.getElementById('clue').value||'').trim();if(v)pub('vote',{id:ME.id,qi:ST.qi,target:v})}
   if(e.target.id==='guessf'){e.preventDefault();const v=(document.getElementById('guess').value||'').trim();if(v)sendGuess(v)}
 });
-app.addEventListener('change',e=>{if(e.target.id==='hint'&&isHost())sendCmd('hint',e.target.checked)});
+app.addEventListener('change',e=>{if(e.target.id==='hint'&&isHost())sendCmd('hint',e.target.checked);if(e.target.id==='roasts'&&isHost())sendCmd('roasts',e.target.checked)});
 app.addEventListener('toggle',e=>{if(e.target.id==='picker')ui.picker=e.target.open;if(e.target.id==='custombox')ui.customOpen=e.target.open},true);
 document.addEventListener('mbogi-installable',()=>{if(ui.screen==='home'&&!ST)render()});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jc'){e.preventDefault();document.getElementById('join').click()}});

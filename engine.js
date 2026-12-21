@@ -15,7 +15,7 @@ function heat(){return H?(H.heat!=null?H.heat:(H.spicy?1:0)):0}
 function saveH(){if(env.save)env.save(H)}
 function hostPublish(){if(!H)return;if(H.phase==='awards'&&!H.seasonDone){H.seasonDone=true;seasonAward()}saveH();env.emit(publicState(),H)}
 function publicState(){
-  const s={hostId:H.hostId,code:H.code,mode:H.mode,heat:heat(),spicy:heat()>0,phase:H.phase,players:H.players,qi:H.qi,total:H.qs.length,count:H.count,dur:H.dur||15,diff:H.diff||0,hasHard:!!(MODES[H.mode]&&MODES[H.mode].hard),clueRounds:H.clueRounds||2,hint:H.hint!==false,crew:H.crew||'',pool:poolNow().length,fresh:freshLeft(),custom:customSummary(),qkey:H.phase==='lobby'?'':qkey(H.qs[H.qi]||'')};
+  const s={hostId:H.hostId,code:H.code,mode:H.mode,heat:heat(),spicy:heat()>0,phase:H.phase,players:H.players,qi:H.qi,total:H.qs.length,count:H.count,dur:H.dur||15,diff:H.diff||0,hasHard:!!(MODES[H.mode]&&MODES[H.mode].hard),clueRounds:H.clueRounds||2,hint:H.hint!==false,crew:H.crew||'',roasts:H.roasts!==false,pool:poolNow().length,fresh:freshLeft(),custom:customSummary(),qkey:H.phase==='lobby'?'':qkey(H.qs[H.qi]||'')};
   if(H.phase==='question'||H.phase==='results'||H.phase==='judging'){s.q=H.qs[H.qi];s.voted=Object.keys(H.votes[H.qi]||{})}
   if(isMeme()&&H.phase!=='lobby'){s.judge=H.judges&&H.judges[H.qi];s.hands=H.hands||{};
     if(H.phase==='judging')s.subs=(H.order[H.qi]||[]).map(id=>H.votes[H.qi][id]);}
@@ -39,7 +39,7 @@ function hostJoin(m){
 }
 function validTarget(t){
   const k=MODES[H.mode].kind;
-  if(k==='people')return H.players.some(p=>p.id===t);
+  if(k==='people'||k==='award')return H.players.some(p=>p.id===t);
   if(k==='choice')return t==='a'||t==='b';
   if(k==='take')return t==='agree'||t==='disagree';
   if(k==='rate')return ['1','2','3','4','5'].includes(t);
@@ -60,6 +60,7 @@ function hostVote(m){
     hostPublish();return;
   }
   if(!H.players.some(p=>p.id===m.id)||!validTarget(m.target))return;
+  if(isAward()&&m.target===m.id)return;   // Mbogi Awards: no voting for yourself
   H.votes[H.qi][m.id]=m.target;
   if(H.players.every(p=>H.votes[H.qi][p.id]))H.phase='results';
   hostPublish();
@@ -72,7 +73,7 @@ function sides(i){
   return opts.map(([k,label])=>{const ids=Object.keys(v).filter(id=>v[id]===k);return{k,label,count:ids.length,ids}});
 }
 function tally(i){
-  if(MODES[H.mode].kind!=='people'){
+  if(!['people','award'].includes(MODES[H.mode].kind)){
     const s=sides(i),n=s.reduce((a,x)=>a+x.count,0);
     const avg=MODES[H.mode].kind==='rate'&&n?Math.round(s.reduce((a,x)=>a+(+x.k)*x.count,0)/n*10)/10:null;
     return{avg,sides:s.map(x=>({label:x.label,count:x.count,names:x.ids.map(pname).filter(Boolean)}))};
@@ -119,6 +120,16 @@ function awards(){
     const list=P.map(p=>({n:p.name,s:H.scores[p.id]||0,w:wins[p.id]})).sort((a,b)=>b.s-a.s);
     return{mode:mname,label:'Cap Lord',sub:(list[0]?plural(list[0].s,'round')+' won':'')+(pname(H.sessionJudge)?' · Judged by '+pname(H.sessionJudge):''),
       list:list.map((x,i)=>({n:x.n,line:plural(x.s,'point'),detail:x.w.length?'Won with: '+x.w.slice(0,3).join(' · '):(i===list.length-1&&list.length>1?'Needs more data bundles':'')}))};
+  }
+  if(m.kind==='award'){
+    const good={},bad={},tot={};P.forEach(p=>{good[p.id]=[];bad[p.id]=[];tot[p.id]=0});
+    H.qs.forEach((q,i)=>{const t={};Object.values(H.votes[i]||{}).forEach(id=>{if(id in tot){t[id]=(t[id]||0)+1;tot[id]++}});
+      const top=Math.max(0,...Object.values(t));if(top>0)Object.keys(t).forEach(id=>{if(t[id]===top)(q[2]==='roast'?bad:good)[id].push(q[0])})});
+    const list=P.map(p=>({n:p.name,g:good[p.id],b:bad[p.id],v:tot[p.id]})).sort((a,b)=>b.g.length-a.g.length||a.b.length-b.b.length||b.v-a.v);
+    const most=Math.max(0,...list.map(x=>x.b.length)),oneProblem=list.filter(x=>x.b.length===most).length===1;
+    return{mode:mname.replace(/ \(.*\)$/,''),label:m.award||'Golden Child wa Mbogi',sub:list[0]?plural(list[0].g.length,'award')+(list[0].b.length?' · '+plural(list[0].b.length,'roast'):''):'',
+      list:list.map(x=>({n:x.n,line:plural(x.g.length,'award')+' · '+plural(x.b.length,'roast'),
+        detail:[x.g.length?'Won: '+x.g.join(' · '):'',x.b.length?'Roasted: '+x.b.join(' · '):'',most>0&&oneProblem&&x.b.length===most?(m.roast||'Problem Child wa Mbogi'):''].filter(Boolean).join(' · ')||'Flew under the radar'}))};
   }
   if(m.kind==='people'){
     const won={},tot={};P.forEach(p=>{won[p.id]=[];tot[p.id]=0});
@@ -415,18 +426,31 @@ function todPublic(s){
     s.scores=H.players.map(p=>({n:p.name,s:H.scores[p.id]||0})).sort((a,b)=>b.s-a.s)}
 }
 const qkey=q=>Array.isArray(q)?q.join('|'):String(q);
+const isAward=()=>H&&MODES[H.mode]&&MODES[H.mode].kind==='award';
+/* the fewest players a game needs: Mbogi Awards sets its own (no self-votes, and 3 would give the votes away) */
+function minPlayers(k){const md=MODES[k||H.mode]||{};return md.min||(['meme','mole','wst'].includes(md.kind)?3:2)}
 function basePool(){const md=MODES[H.mode];const all=(md.kind==='trivia'?(md.hard&&H.diff===1?md.hard:md.hard&&H.diff===2?md.qs.concat(md.hard):md.qs):((heat()===2&&md.wild)||(heat()===1&&md.spicy)||md.qs));
   // questions the crews keep flopping are left out, but never more than a fifth of a deck
   const extra=env.extra&&!(md.kind==='trivia'&&H.diff===1)?cleanCustom(md.kind,env.extra(H.mode,heat())):[];   // approved player suggestions
   const deck=extra.length?all.concat(extra):all;
   if(!env.retired)return deck;const ok=deck.filter(q=>!env.retired(H.mode,qkey(q)));return ok.length>=Math.ceil(deck.length*.8)?ok:deck}
-function poolNow(){const c=(H.custom||{})[H.mode];const mine=c&&Array.isArray(c.list)?c.list:[];if(mine.length&&c.only)return mine;return mine.length?basePool().concat(mine):basePool()}
+function poolNow(){const c=(H.custom||{})[H.mode];const mine=c&&Array.isArray(c.list)?c.list:[];const all=mine.length&&c.only?mine:mine.length?basePool().concat(mine):basePool();
+  return isAward()&&H.roasts===false?all.filter(q=>!Array.isArray(q)||q[2]!=='roast'):all}
 function customSummary(){const o={};for(const k in (H.custom||{})){const c=H.custom[k];if(c&&c.list&&c.list.length)o[k]={n:c.list.length,only:!!c.only}}return o}
 function freshLeft(){const used=env.store.get('used')||{},seen=new Set(used[H.mode+':'+heat()]||[]);return poolNow().filter(q=>!seen.has(qkey(q))).length}
+/* Mbogi Awards: half good awards and half roasts where the deck allows, unplayed ones first, taking turns so nobody sits through roast after roast */
+function awardOrder(pool,n,seen){
+  const side=r=>pool.filter(q=>(q[2]==='roast')===r),pick=(list,k)=>shuffle(list.filter(q=>!seen.has(qkey(q)))).concat(shuffle(list.filter(q=>seen.has(qkey(q))))).slice(0,k);
+  const G=side(false),R=side(true),nr=Math.min(R.length,Math.floor(n/2)),ng=Math.min(G.length,n-nr);
+  const g=pick(G,ng),r=pick(R,Math.min(R.length,n-ng)),out=[];
+  while(g.length||r.length){if(g.length)out.push(g.shift());if(r.length)out.push(r.shift())}
+  return out;
+}
 function hostSwitch(k){
   if(k!=='lobby'&&!MODES[k])return;
   clearTimeout(autoTimer);clearTimeout(trivAuto);clearTimeout(qTimer);
   if(k==='lobby'){H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];H.seasonDone=false;hostPublish();return}
+  if(MODES[k].kind==='award'&&H.players.length<minPlayers(k))return;
   H.mode=k;
   if((isMole()||isWst())&&![3,5,8,10].includes(H.count))H.count=isWst()?3:5;
   if(!isMole()&&!isWst()&&[3,5,8].includes(H.count))H.count=15;
@@ -447,6 +471,7 @@ function hostStart(){
   let fresh=pool.filter(q=>!seen.has(qkey(q)));
   if(fresh.length>=n)H.qs=shuffle(fresh).slice(0,n);
   else{const rest=shuffle(pool.filter(q=>seen.has(qkey(q)))).slice(0,n-fresh.length);H.qs=shuffle(fresh.concat(rest));seen=new Set()}
+  if(isAward())H.qs=awardOrder(pool,n,seen);
   H.qs.forEach(q=>seen.add(qkey(q)));used[pk]=[...seen];env.store.set('used',used);
   H.votes=H.qs.map(()=>({}));H.qi=0;H.phase='question';H.seasonDone=false;
   if(isTrivia()){H.scores={};H.right={};H.dur=H.dur||15;H.players.forEach(p=>H.scores[p.id]=0);triviaQuestion()}
@@ -482,6 +507,7 @@ function cleanCustom(kind,lines){
     if(kind==='mole'){const p=t.split('|').map(x=>x.trim()).filter(Boolean);if(p.length===2)out.push(p);else if(p.length===1)out.push(['Our crew',p[0]]);continue}
     if(kind==='price'){const p=t.split('|').map(x=>x.trim());const n=Math.round(+String(p[1]||'').replace(/[^0-9.]/g,''));if(p[0]&&n>0)out.push(p[2]?[p[0],n,p[2]]:[p[0],n]);continue}
     if(kind==='tod'){const mt=t.match(/^(t|truth|d|dare)\s*[:\-]\s*(.+)$/i);out.push(mt?[/^d/i.test(mt[1])?'dare':'truth',mt[2].trim()]:['truth',t]);continue}
+    if(kind==='award'){const p=t.split('|').map(x=>x.trim());if(p[0]&&p[1])out.push([p[0].slice(0,40),p[1].replace(/^(who is )?most likely to\s*/i,'').replace(/\?$/,''),/^(roast|bad|negative)$/i.test(p[2]||'')?'roast':'good']);continue}
     if(kind==='people')out.push(t.replace(/^who is most likely to\s*/i,'').replace(/\?$/,''));
     else if(kind==='nhie')out.push(t.replace(/^never have i ever\s*/i,'').replace(/\.$/,''));
     else out.push(t);
@@ -518,11 +544,12 @@ function cmd(from,c,a){
     case 'diff': if([0,1,2].includes(+a)&&MODES[H.mode]&&MODES[H.mode].hard)H.diff=+a;else return false;break;
     case 'cr': if([1,2,3].includes(+a))H.clueRounds=+a;break;
     case 'hint': H.hint=!!a;break;
+    case 'roasts': H.roasts=!!a;break;
     case 'crew': H.crew=String(a||'').trim().slice(0,32);break;
     case 'custom': {const k=a&&a.mode;if(!MODES[k])return false;H.custom=H.custom||{};H.custom[k]={list:cleanCustom(MODES[k].kind,a.lines),only:!!a.only};break}
     case 'kick': H.players=H.players.filter(p=>p.id!==a||p.id===H.hostId);if(H.hands)delete H.hands[a];break;
     case 'handover': if(H.players.some(p=>p.id===a))H.hostId=a;break;
-    case 'start': if(H.phase==='lobby'&&H.players.length>=((isMeme()||isMole()||isWst())?3:2)){hostStart();return true}return false;
+    case 'start': if(H.phase==='lobby'&&H.players.length>=minPlayers()){hostStart();return true}return false;
     case 'next': if(H.phase!=='results')return false;if(isWst())return wstAdvance();hostNext();return true;
     case 'reveal':
       if(isTrivia()){if(H.phase==='question')triviaReveal()}
@@ -539,7 +566,7 @@ function cmd(from,c,a){
     case 'override': if(isMole())moleOverride();break;
     case 'pick': hostPick({id:from,qi:H.qi,idx:+a});return true;
     case 'replay': {   // same game, same settings, straight into round 1
-      if(H.phase!=='awards'||H.players.length<((isMeme()||isMole()||isWst())?3:2))return false;
+      if(H.phase!=='awards'||H.players.length<minPlayers())return false;
       H.seasonDone=false;hostStart();return true;
     }
     case 'again': H.phase='lobby';H.qi=-1;H.qs=[];H.votes=[];H.seasonDone=false;break;

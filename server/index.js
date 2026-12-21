@@ -60,7 +60,7 @@ function refreshRetired() {
 }
 refreshRetired();
 /* Suggested questions: players send them in, Nathan approves them on admin.html, approved ones join the decks. */
-const sugKey = (mode, heat) => mode + ':' + (MODES[mode] && ['trivia', 'price'].includes(MODES[mode].kind) ? 0 : heat);
+const sugKey = (mode, heat) => mode + ':' + (MODES[mode] && ['trivia', 'price', 'award'].includes(MODES[mode].kind) ? 0 : heat);
 const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9|]+/g, ' ').trim();
 const extraFor = (mode, heat) => (data.approved || {})[sugKey(mode, heat)] || [];
 /* ---------- player counter ----------
@@ -415,7 +415,7 @@ const server = http.createServer(async (req, res) => {
       if (b.ok) {
         const parts = text.split('|').map(x => x.trim()).filter(Boolean), kind = MODES[mode].kind;
         const need = kind === 'choice' ? 2 : kind === 'trivia' ? 5 : kind === 'mole' ? 2 : kind === 'price' ? 2 : 1;
-        if (!text || (kind === 'price' ? !(parts.length >= 2 && parts.length <= 3 && +parts[1].replace(/[^0-9.]/g, '') > 0) : parts.length !== need)) return json(res, 400, { error: 'bad format', need });
+        if (!text || (kind === 'price' ? !(parts.length >= 2 && parts.length <= 3 && +parts[1].replace(/[^0-9.]/g, '') > 0) : kind === 'award' ? !(parts.length >= 2 && parts.length <= 3) : parts.length !== need)) return json(res, 400, { error: 'bad format', need });
         const list = data.approved[sugKey(mode, heat)] || (data.approved[sugKey(mode, heat)] = []);
         if (!list.includes(text)) list.push(text);
       }
