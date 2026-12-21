@@ -1,7 +1,41 @@
 {
-  "week": null,
-  "generated": null,
-  "trends": [],
-  "skipped": [],
-  "questions": []
+  "week": "2026-12-21",
+  "generated": "2026-12-21T03:40:41Z",
+  "trends": [
+    { "name": "Sol Fest 2026", "why": "Three-night gengetone festival in Nairobi (17-19 Dec) with Mejja, Ssaru, Femi One, Ethic, Sailors and more", "source": "https://k24.digital/entertainment/events/sol-fest-unveils-gengetone-line-up-for-december-17-and-19-shows", "scope": "kenya" },
+    { "name": "Starlink 'UFO' over Kenya", "why": "A bright object crossed the sky over many counties on 18 Dec; Kenyans.co.ke linked it to a re-entering SpaceX Starlink satellite", "source": "https://www.kenyans.co.ke/news/130435-mysterious-bright-object-spotted-across-kenya-linked-starlink-satellite", "scope": "kenya" },
+    { "name": "Christmas exodus", "why": "Travellers stuck overnight in a jam near Salgaa on the Nairobi-Nakuru highway, and ENA Coach set a 15kg luggage limit", "source": "https://www.kenyans.co.ke/news/130416-travellers-stranded-overnight-heavy-congestion-hits-nairobi-nakuru-highway", "scope": "kenya" },
+    { "name": "EPRA fuel price cut", "why": "EPRA cut petrol and diesel by Sh3 and kerosene by Sh24.63 from 15 Dec, ahead of the festive season", "source": "https://www.pulse.co.ke/story/epra-announces-new-fuel-prices-as-petrol-diesel-and-kerosene-drop-across-kenya-2026121414025311698", "scope": "kenya" },
+    { "name": "AFCON 2027 triple opening", "why": "CAF confirmed Kenya, Tanzania and Uganda will each host an opening ceremony; Kenya now wants the closing ceremony too", "source": "https://www.pulse.co.ke/story/kenya-reveals-bold-plan-to-host-afcon-2027-closing-ceremony-after-caf-approves-3-openers-2026121404544212541", "scope": "kenya" },
+    { "name": "Man United bottom at Christmas", "why": "Arsenal beat Man United 3-2 on 20 Dec, leaving United last in the Premier League", "source": "https://www.aljazeera.com/sports/2026/12/20/manchester-united-go-bottom-of-premier-league-table-after-defeat-to-arsenal", "scope": "global" }
+  ],
+  "skipped": [
+    { "name": "Sol Fest stabbing incident", "reason": "Rule 1: crime and injuries. Only the festival itself was used" },
+    { "name": "Likoni ferry blackout robbery", "reason": "Rule 1: crime" },
+    { "name": "UK extradition over a girlfriend's death", "reason": "Rule 1: death and crime; Rule 2: private individual" },
+    { "name": "Grade 10 placement results", "reason": "Rule 4: about students under 18" },
+    { "name": "Kenya-Somalia tensions and Al-Shabaab claims", "reason": "Rule 1 (violence/security) and Rule 5 (allegations against a named official)" }
+  ],
+  "questions": [
+    { "id": "2026-12-21-01", "mode": "likely", "heat": 1, "text": "leave Sol Fest with someone they met in the crowd", "trend": "Sol Fest 2026" },
+    { "id": "2026-12-21-02", "mode": "meme", "heat": 0, "text": "When the DJ drops an old gengetone banger and the whole crowd knows every word", "trend": "Sol Fest 2026" },
+    { "id": "2026-12-21-03", "mode": "tod", "heat": 2, "text": "dare: Show the group the last spicy text you sent after a night out", "trend": "Sol Fest 2026" },
+    { "id": "2026-12-21-04", "mode": "likely", "heat": 0, "text": "see a Starlink satellite and post it on their status as a UFO", "trend": "Starlink 'UFO' over Kenya" },
+    { "id": "2026-12-21-05", "mode": "trivia", "heat": 0, "text": "The bright 'UFO' seen across Kenya on 18 Dec was linked to which company's satellite? | SpaceX (Starlink) | NASA | Safaricom | Blue Origin", "trend": "Starlink 'UFO' over Kenya" },
+    { "id": "2026-12-21-06", "mode": "tod", "heat": 1, "text": "truth: Rate your last kiss from 'normal Tuesday' to 'UFO over Marsabit'", "trend": "Starlink 'UFO' over Kenya" },
+    { "id": "2026-12-21-07", "mode": "wyr", "heat": 0, "text": "Sleep overnight in the Salgaa jam | Take the slow train to Kisumu", "trend": "Christmas exodus" },
+    { "id": "2026-12-21-08", "mode": "nhie", "heat": 0, "text": "paid extra on a bus because my bag of gifts for shags was over 15kg", "trend": "Christmas exodus" },
+    { "id": "2026-12-21-09", "mode": "nhie", "heat": 2, "text": "got steamy with someone on an overnight bus", "trend": "Christmas exodus" },
+    { "id": "2026-12-21-10", "mode": "wyr", "heat": 2, "text": "Spend the highway jam night in the back seat with bae | Spend it in a lodging with paper-thin walls", "trend": "Christmas exodus" },
+    { "id": "2026-12-21-11", "mode": "rate", "heat": 0, "text": "A Sh3 drop in the petrol price just before Christmas", "trend": "EPRA fuel price cut" },
+    { "id": "2026-12-21-12", "mode": "takes", "heat": 0, "text": "A Sh3 fuel cut will never reach your matatu fare", "trend": "EPRA fuel price cut" },
+    { "id": "2026-12-21-13", "mode": "trivia", "heat": 0, "text": "In EPRA's 14 Dec review, which fuel's price dropped the most? | Kerosene | Super Petrol | Diesel | Jet fuel", "trend": "EPRA fuel price cut" },
+    { "id": "2026-12-21-14", "mode": "nhie", "heat": 1, "text": "pretended to run out of fuel just to stay longer with a date", "trend": "EPRA fuel price cut" },
+    { "id": "2026-12-21-15", "mode": "likely", "heat": 0, "text": "travel to all three AFCON 2027 opening ceremonies in Kenya, Tanzania and Uganda", "trend": "AFCON 2027 triple opening" },
+    { "id": "2026-12-21-16", "mode": "trivia", "heat": 0, "text": "How many official opening ceremonies will AFCON 2027 have? | Three | One | Two | Four", "trend": "AFCON 2027 triple opening" },
+    { "id": "2026-12-21-17", "mode": "mole", "heat": 0, "text": "AFCON 2027 | Opening ceremony", "trend": "AFCON 2027 triple opening" },
+    { "id": "2026-12-21-18", "mode": "takes", "heat": 0, "text": "Man United going down would be the best football story of the season", "trend": "Man United bottom at Christmas" },
+    { "id": "2026-12-21-19", "mode": "meme", "heat": 0, "text": "When your Man U fan friend goes silent in the group chat all Christmas", "trend": "Man United bottom at Christmas" },
+    { "id": "2026-12-21-20", "mode": "wyr", "heat": 1, "text": "Kiss someone wearing a Man U jersey | Kiss someone wearing an Arsenal jersey", "trend": "Man United bottom at Christmas" }
+  ]
 }
