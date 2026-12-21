@@ -58,6 +58,7 @@ Run `npm install` once, then `npm test`. It starts a local game server and plays
 | Mode | How it plays | Awards |
 |---|---|---|
 | **Most Likely To** | Vote which friend fits each line | Titles won by each person, ranked |
+| **Mbogi Awards** | Each round is an award: 20 good ones (*First Millionaire*, *Plot Owner*, *Rescue Squad*) and 20 roasts (*Niko Njiani*, *Fuliza Royalty*, *Ghost Mode*). Everyone votes for the friend who deserves it, and you can't vote for yourself (the server refuses it too). Good awards and roasts take turns, and the host can switch roasts off. The reveal shows the winner and vote counts only, never who voted for whom; a tie shares the award. Needs 4 players, because with 3 the counts give the votes away | *Golden Child wa Mbogi* (most good awards) and *Problem Child wa Mbogi* (most roasts) |
 | **Would You Rather** | Pick one of two Kenyan dilemmas | *Mbogi mind* (always with the crowd) and *Lone wolf* |
 | **Never Have I Ever** | Answer "I have" or "Never". Names are revealed | *Has done it all* and *Certified innocent (allegedly)* |
 | **Hot Takes** | Agree or disagree with Kenyan hot takes | *Mbogi mind* and *Lone wolf* |

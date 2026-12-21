@@ -95,6 +95,27 @@ MODES.mole.hidden=true;   // off the menus for now; set to false to bring Mole b
 MODES.bible={name:'Holier than Thou',kind:'trivia',award:'Holier than thou',roast:'Back to Sunday school',blurb:'Bible trivia. Fastest right answer scores most.',lead:'',qs:[]};
 MODES.bei={name:'Bei Gani?',kind:'price',award:'Bei Master',roast:'Hajawahi enda sokoni',blurb:'Guess what everyday Kenyan things cost. Closest wins.',lead:'Bei gani?',qs:[['A 2 kg packet of unga (maize flour)',173,'KNBS average, November 2026']]};
 if(Array.isArray(BEI)&&BEI.length)MODES.bei.qs=BEI.filter(q=>Array.isArray(q)&&q[0]&&+q[1]>0);
+MODES.awards={name:'Mbogi Awards',kind:'award',min:4,award:'Golden Child wa Mbogi',roast:'Problem Child wa Mbogi',blurb:'Hand out good awards and roasts. No voting for yourself.',lead:'Most likely to…',qs:[
+['First Millionaire','make their first million bob, legally','good'],['Plot Owner','be the first to buy a plot shagz','good'],
+['Harusi ya Kwanza','be the first to get married','good'],['Mheshimiwa','win an election one day','good'],
+['CEO wa Mbogi','run a company with actual staff','good'],['Rescue Squad','come and get you at 2 a.m., no questions asked','good'],
+['Glow-Up of the Year','have the biggest glow-up by 2030','good'],['Chama Chair','grow the chama money instead of eating it','good'],
+['Mkulima Bora','retire to a farm with 50 cows','good'],['Christmas Host','host the whole mbogi every December','good'],
+['Diaspora Ticket','land a job abroad first','good'],['Main Character','end up on TV for something good','good'],
+['First Class Honours','graduate with First Class Honours','good'],['Hustle Mogul','turn a small kibanda into a chain of shops','good'],
+['Life Coach','give advice that actually works','good'],['Marathon Finisher','finish a full marathon','good'],
+['Money Smart','still have money left on the 25th','good'],['Peacemaker','end every mbogi fight before it starts','good'],
+['Birthday Diary','never forget anyone\'s birthday','good'],['Cool Parent','be the coolest parent at sports day','good'],
+['Niko Njiani','say "niko njiani" while still in bed','roast'],['Fuliza Royalty','be on Fuliza by the 10th','roast'],
+['Bank of Mbogi Defaulter','borrow 200 bob and never pay it back','roast'],['Ghost Mode','leave the group chat on "seen" for a week','roast'],
+['Side Hustle Graveyard','start a new hustle every month and finish none','roast'],['Accent ya Airport','come back from two weeks abroad with an accent','roast'],
+['Aux Hijacker','play gengetone until 4 a.m. at someone else\'s party','roast'],['Harusi Plate Warrior','go back for thirds at every wedding','roast'],
+['Group Assignment Passenger','put their name on the group work and do none of it','roast'],['Lost Phone Champion','lose their phone at the next party','roast'],
+['Late to Their Own Wedding','be late to their own wedding','roast'],['Voice Note Podcaster','send a 7-minute voice note that could have been a text','roast'],
+['Matatu Fighter','fight a tout over 20 bob change','roast'],['Business Opportunity','try to sign the mbogi up for a pyramid scheme','roast'],
+['Fake Gym Member','pay for a gym and go twice','roast'],['Deadline Sprinter','start the assignment one hour before the deadline','roast'],
+['Forwarded Many Times','believe and forward every WhatsApp rumour','roast'],['Data Beggar','ask everyone for hotspot','roast'],
+['Sleeper Cell','fall asleep at the party before 10 p.m.','roast'],['Cart Collector','fill a shopping cart online and never check out','roast']]};
 MODES.tod={name:'Truth or Dare',kind:'tod',blurb:'Your turn: spill it or do it. The mbogi judges.',lead:'Truth or dare?',qs:[],spicy:[],wild:[]};
 MODES.tod.forfeits=['Do 15 push-ups','Let the mbogi post one thing on your WhatsApp status','Speak only Sheng until your next turn','Sing the chorus of any song, loudly','Do your best matatu tout call for passengers','No phone until your next turn','Let the mbogi pick your new nickname for the night','Do 20 squats','Answer the next truth the mbogi asks you, no dodging','Compliment everyone here, one by one'];
 const RULES={likely:'Read the line and vote for the friend it fits best. Votes stay secret until the reveal.',
@@ -108,6 +129,7 @@ mole:'Everyone gets the same secret word, except one player: the Mole. 1) Everyo
 trivia:'Answer before the timer runs out. Right answers score more the faster you tap.',
 bible:'Bible trivia, Old and New Testament. Answer before the timer runs out; faster right answers score more.',
 bei:'Everyone guesses the price in shillings. Spot on (within 5%) scores 1,000; the further off, the fewer points, down to 0 at three times too high or too low. The closest guess each round gets a 200-point Bei poa bonus.',
+awards:'Each round is an award, some good and some roasts. Vote for the friend who deserves it. You can\'t vote for yourself, and nobody sees who voted for whom. Needs 4 players.',
 tod:'Players take turns in the hot seat. Pick truth (1 point) or dare (2 points), but no more than 2 truths in a row. Everyone else votes on whether you really did it. Chicken out and you get a forfeit instead.'};
 if(Q)for(const k in MODES){const q=Q[k];if(q)for(const p of ['qs','spicy','wild','hard'])if(Array.isArray(q[p])&&q[p].length)MODES[k][p]=q[p]}
 
