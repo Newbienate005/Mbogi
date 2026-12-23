@@ -95,7 +95,7 @@ How it works: the host's phone runs the game. Messages pass through the free pub
 
 `charades.html`: Heads Up-style charades. Hold the phone on your forehead while friends act out or describe the word. **Tilt down** (screen to the floor) for correct, **tilt up** (screen to the sky) to pass. If tilting doesn't work, tap the right side for correct and the left side to pass.
 
-There are 9 categories with 938 words: Kenyan Food, Sheng & Slang, Places in Kenya, Kenyan Life: Act It, Campus Life, Kenyan Stars, Animals & Safari, Spicy 18+ and Wild 18+. Rounds last 45, 60, 90 or 120 seconds. Words don't repeat until a category runs low. On iPhone, allow "Motion & Orientation" when asked.
+There are 9 categories with 1007 words, each one to three words long: Kenyan Food, Sheng & Slang, Places in Kenya, Kenyan Life: Act It, Campus Life, Kenyan Stars, Animals & Safari, Spicy 18+ and Wild 18+. Rounds last 45, 60, 90 or 120 seconds. Words don't repeat until a category runs low. On iPhone, allow "Motion & Orientation" when asked.
 
 ## 3. Pass the Bomb (one phone)
 
