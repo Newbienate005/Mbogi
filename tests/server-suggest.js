@@ -39,7 +39,7 @@ const post=(p,b)=>fetch(BASE+p,{method:'POST',headers:{'content-type':'applicati
   cmd('again');await wait(400);
   console.log('deck before',pool0,'after',S.pool);if(S.pool!==pool0+1)throw new Error('approved question not in the deck');
   // the spicy deck doesn't get a clean suggestion
-  cmd('heat',1);await wait(300);const sp=S.pool;cmd('heat',0);await wait(300);
+  cmd('adult',true);cmd('heat',1);await wait(300);const sp=S.pool;cmd('heat',0);await wait(300);
   console.log('spicy deck size',sp,'clean',S.pool);if(S.pool!==pool0+1)throw new Error('clean deck changed');
   tv.close();console.log('errors',errs);process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1)});

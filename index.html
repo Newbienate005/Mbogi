@@ -22,8 +22,7 @@
 <meta name="apple-mobile-web-app-title" content="Mbogi">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* VOICE: loud, playful, Nairobi party-night banter
    IDEA: a matatu signboard — the route board is the game board, everyone rides together
@@ -318,6 +317,7 @@ label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var
 /* ===== Home, lobby ticket, avatars, podium ===== */
 .hero .hi{font:400 clamp(28px,8vw,40px)/1.05 Bungee,Impact,sans-serif;margin:0 0 6px}
 .btn.big{width:100%;min-height:56px;font-size:18px;border-radius:16px;box-shadow:0 10px 22px -10px rgba(224,21,107,.85)}
+.hero .after{text-align:center;margin:10px 0 0}.hero .or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--soft);font-weight:700;font-size:14px}.hero .or:before,.hero .or:after{content:"";flex:1;height:1.5px;background:var(--hair)}
 .joinrow{display:flex;gap:10px;align-items:stretch}.joinrow .inp{margin:0;flex:1}.joinrow .btn{min-width:96px}
 .inp.code.boxes{font:400 26px Bungee,sans-serif;letter-spacing:.55em;text-indent:.55em;text-align:center;background:light-dark(#fff9e0,#2a2412)}
 .gamegrid{margin-top:14px;background:var(--surface);border:0;box-shadow:var(--shadow)}
@@ -413,6 +413,7 @@ label.tog{border-color:var(--hair)}label.tog:has(input:checked){border-color:var
 .howto h2{margin:0;font-size:24px}.howto ol{list-style:none;padding:0;margin:16px 0;counter-reset:h}
 .howto li{counter-increment:h;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;margin:0 0 12px;font-size:17px;line-height:1.4}
 .howto li:before{content:counter(h);width:30px;height:30px;border-radius:50%;background:var(--acc,#15120a);color:#fff;display:grid;place-items:center;font:400 15px Bungee,sans-serif}
+.howto.age .btn{width:100%;margin-top:10px}.howto.age p{margin:12px 0 6px;font-size:17px}
 .howto .tip{background:rgba(255,210,31,.22);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:15px}
 .howto>div>.btn{width:100%}.howto select.inp{width:100%}.howto textarea.inp{width:100%;box-sizing:border-box}
 .board .gamechip{cursor:pointer}
@@ -456,11 +457,11 @@ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 let ME=load('mbogi-me');if(!ME||typeof ME.id!=='string')ME={id:rid(12),name:''};
 let client=null,ROOM='',ST=null,lastJoin=0,myVotes={},slowTimer=0,SHARED=null,HS=null,lastPing=0,pingT=0,prevKey='';
-const ui={screen:'home',err:'',slow:false,joinCode:hashCode(),copied:'',sharing:false,picker:false,leaveArm:0,kickArm:'',switchOpen:false,online:false,qr:true};
+const ui={screen:'home',err:'',slow:false,joinCode:hashCode(),copied:'',sharing:false,picker:false,invite:!!hashCode(),leaveArm:0,kickArm:'',switchOpen:false,online:false,qr:true};
 
 /* ---------- networking ---------- */
 const SERVER=String(window.MBOGI_SERVER||'').trim();
-const APP_VER=29;   // keep in step with MIN_CLIENT on the server
+const APP_VER=30;   // keep in step with MIN_CLIENT on the server
 let ws=null,wsRetry=0,wsTimer=0;
 function pub(k,m,opt){
   if(SERVER){if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'pub',k,m}));return}
@@ -479,7 +480,7 @@ function wsConnect(code){
     if(d.t==='msg'){onMsg(d.k,d.m);return}
     if(d.t==='takeover-ok'&&d.H){adoptHost(d.H);return}
     if(d.t==='takeover-no'){ui.err=d.reason||'Could not take over.';render()}
-    if(d.t==='noroom'){ROOM='';ui.screen='home';ui.err='Room '+code+' was not found. Check the code, or ask the host to create a new room.';try{history.replaceState(null,'',location.pathname)}catch(e){}try{sock.onclose=null;sock.close()}catch(e){}ws=null;setNet(false);render()}};
+    if(d.t==='noroom'){ROOM='';ui.screen='home';ui.invite=false;ui.err='Room '+code+' was not found. Check the code, or ask the host to create a new room.';try{history.replaceState(null,'',location.pathname)}catch(e){}try{sock.onclose=null;sock.close()}catch(e){}ws=null;setNet(false);render()}};
   sock.onclose=ev=>{if(ws!==sock||ROOM!==code)return;setNet(false);wsRetry++;if(ev&&ev.code===1012)ui.restarting=true;
     ui.err=ui.restarting&&ST?'The game server is updating. Your game is saved, reconnecting…':wsRetry<=2&&!ST?'Waking up the game server… this can take a few seconds.':'Connection lost. Reconnecting…';render();
     wsTimer=setTimeout(()=>{if(ROOM===code)wsConnect(code)},Math.min(8000,800*wsRetry))};
@@ -539,7 +540,7 @@ async function createRoom(){
 function leave(){
   if(client){try{client.end(true)}catch(e){}}client=null;clearTimeout(wsTimer);if(ws){try{ws.onclose=null;ws.close()}catch(e){}}ws=null;ST=null;dropEngine();ROOM='';SHARED=null;HS=null;lastPing=0;setNet(false);if(window.mbogiAwake)mbogiAwake(false);
   try{history.replaceState(null,'',location.pathname)}catch(e){location.hash=''}
-  ui.screen='home';ui.joinCode='';render();
+  ui.screen='home';ui.joinCode='';ui.invite=false;render();
 }
 function onMsg(k,m){
   if(!m||typeof m!=='object')return;
@@ -809,6 +810,20 @@ function showHowto(k){
   d.addEventListener('click',e=>{if(e.target===d||e.target.id==='howtook')close()});
   document.addEventListener('keydown',esc_);
   document.body.appendChild(d);const b=d.querySelector('#howtook');if(b)b.focus({preventScroll:true});
+}
+/* Spicy and Wild: the host confirms once per room that everyone is an adult. The engine refuses those decks until then. */
+function askAdult(h){
+  document.querySelectorAll('.howto').forEach(x=>x.remove());
+  const d=document.createElement('div');d.className='howto age';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','aget');d.setAttribute('aria-describedby','aged');
+  d.innerHTML=`<div><h2 id="aget">Is everyone here 18+?</h2>
+    <p id="aged">${h===2?'<b>Wild</b> has frank questions about sex.':'<b>Spicy</b> has flirty questions about dating, exes and hookups.'} Only turn it on if every player in the room is 18 or older and up for it.</p>
+    <button type="button" class="btn" id="ageyes">Everyone here is 18+</button><button type="button" class="btn alt" id="ageno">Keep it clean</button></div>`;
+  const close=()=>{d.remove();document.removeEventListener('keydown',onKey);const b=app.querySelector(`[data-heat="${h}"]`);if(b)b.focus({preventScroll:true})};
+  const onKey=e=>{if(e.key==='Escape')close();
+    if(e.key==='Tab'){e.preventDefault();const y=d.querySelector('#ageyes'),n=d.querySelector('#ageno');(document.activeElement===n?y:n).focus()}};
+  d.addEventListener('click',e=>{if(e.target===d||e.target.id==='ageno')close();
+    else if(e.target.id==='ageyes'){close();if(isHost()){sendCmd('adult',true);sendCmd('heat',h)}}});
+  document.addEventListener('keydown',onKey);document.body.appendChild(d);d.querySelector('#ageno').focus({preventScroll:true});
 }
 function howtoAuto(){
   if(!ST||SHARED||ui.screen!=='game'||ST.phase!=='question'||ST.qi!==0)return;
@@ -1228,20 +1243,31 @@ function awardsBlock(a,live){
      :'<div class="status">Waiting for the host to play again or pick a new game…</div>')+(SERVER?'<p class="muted small" style="margin:12px 0 0">Got a better question? <button type="button" class="link small" data-suggest="1">Suggest one</button></p>':'')
    :`<div class="row" style="margin-top:18px"><a class="btn" href="${esc(base())}">Start your own game</a></div>`}`;
 }
+const HOME_GAMES=['likely','awards','wyr','nhie','takes','rate','meme','trivia','bible','wst','tod','bei'];
 function home(){
   const ios=window.mbogiIOS&&mbogiIOS(),canPrompt=window.mbogiCanInstall&&mbogiCanInstall();
   const install=window.mbogiStandalone&&!mbogiStandalone()&&(canPrompt||ios)?`<div class="tile installtile"><b>Get the Mbogi app</b><span>Opens full screen from your home screen. No app store needed.</span><button class="btn" id="${canPrompt?'install':'iosinstall'}">${ios?'Install on iPhone':'Install the app'}</button></div>`:'';
+  const warn=ui.err?`<div class="warn" role="alert" style="margin-bottom:14px">${esc(ui.err)}</div>`:'';
+  const nameBox=`<label class="field" for="nm">Your name</label>
+    <input class="inp" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Wanjiru" value="${esc(ME.name)}">`;
+  /* opened from a friend's link: the only thing left to do is add a name and join */
+  if(ui.invite&&ui.joinCode)return `<div class="tile main hero">
+    <h2 class="hi">You're invited!</h2><p class="muted">Add your name to join room <b>${esc(ui.joinCode)}</b>.</p>
+    ${warn}${nameBox}<input type="hidden" id="jc" value="${esc(ui.joinCode)}">
+    <button class="btn hot big" id="join">Join room ${esc(ui.joinCode)}</button>
+    <p class="after"><button type="button" class="link" id="ownroom">Start your own game instead</button></p>
+  </div>`;
   return `<div class="tile main hero">
-    <h2 class="hi">Sasa mbogi!</h2><p class="muted">Party games where everyone plays on their own phone.</p>
-    <label class="field" for="nm">Your name</label>
-    <input class="inp" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Wanjiru" value="${esc(ME.name)}">
+    <h2 class="hi">Sasa mbogi!</h2><p class="muted">One person starts the game. Everyone else joins on their own phone.</p>
+    ${warn}${nameBox}
     <button class="btn hot big" id="host">Start a game</button>
-    <label class="field" for="jc" style="margin-top:16px">Got a room code?</label>
-    <div class="joinrow"><input class="inp code boxes" id="jc" maxlength="4" autocomplete="off" inputmode="text" value="${esc(ui.joinCode)}" placeholder="ABCD" aria-label="Room code"><button class="btn" id="join">Join</button></div>
-    ${ui.err?`<div class="warn" style="margin-top:14px">${esc(ui.err)}</div>`:''}
+    <p class="muted small after">You get a room code to share. Pick the game once you're in.</p>
+    <div class="or">or join a friend</div>
+    <label class="field" for="jc">Room code from the host's phone</label>
+    <div class="joinrow"><input class="inp code boxes" id="jc" maxlength="4" autocomplete="off" inputmode="text" value="${esc(ui.joinCode)}" placeholder="ABCD"><button class="btn" id="join">Join</button></div>
   </div>
-  <div class="tile gamegrid"><p class="lbl kicker">11 room games · tap one to start it</p>
-    <div class="ggrid">${['likely','awards','wyr','nhie','takes','rate','meme','trivia','bible','wst','tod','bei'].map(k=>`<button type="button" data-start="${k}">${mbogiIcon(k,46)}<span>${esc(MODES[k].name.replace('Kenya ',''))}</span></button>`).join('')}</div></div>
+  <div class="tile gamegrid"><p class="lbl kicker">${HOME_GAMES.length} games · tap one to start with it</p>
+    <div class="ggrid">${HOME_GAMES.map(k=>`<button type="button" data-start="${k}">${mbogiIcon(k,46)}<span>${esc(MODES[k].name.replace('Kenya ',''))}</span></button>`).join('')}</div></div>
   ${install}
   <div class="tiles">
     <a class="tile row1" href="charades.html">${mbogiIcon('charades',40)}<span><b>Charades</b><em>One phone</em></span></a>
@@ -1304,7 +1330,7 @@ app.addEventListener('click',e=>{
   if(b.dataset.molevote!==undefined){myVotes['m'+ST.qi]=b.dataset.molevote;pub('vote',{id:ME.id,qi:ST.qi,target:b.dataset.molevote});render();return}
   if(b.dataset.cr&&isHost()){sendCmd('cr',+b.dataset.cr);return}
   if(b.dataset.mode&&isHost()&&MODES[b.dataset.mode]){ui.picker=false;sendCmd('mode',b.dataset.mode);return}
-  if(b.dataset.heat!==undefined&&isHost()){sendCmd('heat',+b.dataset.heat);return}
+  if(b.dataset.heat!==undefined&&isHost()){const h=+b.dataset.heat;if(h>0&&!ST.adult)askAdult(h);else sendCmd('heat',h);return}
   if(b.dataset.count&&isHost()){sendCmd('count',b.dataset.count==='all'?'all':+b.dataset.count);return}
   if(b.dataset.switch!==undefined&&isHost()){ui.switchOpen=false;sendCmd('switch',b.dataset.switch);try{window.scrollTo(0,0)}catch(e){}return}
   if(b.dataset.handover!==undefined&&isHost()){handOver(b.dataset.handover);return}
@@ -1312,6 +1338,7 @@ app.addEventListener('click',e=>{
   if(b.dataset.kick!==undefined&&isHost()){ui.kickArm='';sendCmd('kick',b.dataset.kick);return}
   switch(b.id){
     case'host':if(!needName())return;ui.startMode='';createRoom();break;
+    case'ownroom':ui.invite=false;ui.joinCode='';{const c=document.getElementById('jc');if(c)c.value=''}ui.err='';try{history.replaceState(null,'',location.pathname)}catch(e){}render();break;
     case'join':{if(!needName())return;const c=((document.getElementById('jc')||{}).value||'').trim().toUpperCase();
       if(!/^[A-Z0-9]{4}$/.test(c)){ui.err='Room codes are 4 letters or numbers.';render();return}
       dropEngine();if(!SERVER){const saved=load('mbogi-host-'+c);if(saved&&saved.hostId===ME.id){ENG=makeLocalEngine();ENG.load(saved);ENG.resume()}}connect(c)}break;
@@ -1353,7 +1380,8 @@ app.addEventListener('submit',e=>{
 app.addEventListener('change',e=>{if(e.target.id==='hint'&&isHost())sendCmd('hint',e.target.checked);if(e.target.id==='roasts'&&isHost())sendCmd('roasts',e.target.checked)});
 app.addEventListener('toggle',e=>{if(e.target.id==='picker')ui.picker=e.target.open;if(e.target.id==='custombox')ui.customOpen=e.target.open},true);
 document.addEventListener('mbogi-installable',()=>{if(ui.screen==='home'&&!ST)render()});
-app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jc'){e.preventDefault();document.getElementById('join').click()}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm'){e.preventDefault();const c=document.getElementById('jc');document.getElementById(c&&c.value.trim()?'join':'host').click();return}
+  if(e.key==='Enter'&&e.target.id==='jc'){e.preventDefault();document.getElementById('join').click()}});
 
 /* start: shared awards link, a saved host game, or a returning player */
 SHARED=parseShared();

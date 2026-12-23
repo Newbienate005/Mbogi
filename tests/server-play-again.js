@@ -7,7 +7,7 @@ function mk(url){return new JSDOM(html,{url,runScripts:'dangerously',pretendToBe
   const A=mk('https://x.io/Mbogi/');await wait(80);$(A,'#nm').value='Nate';$(A,'#host').click();await wait(400);
   const code=$(A,'.roomcode').textContent;const W=[A];
   for(const n of ['Bee','Cee']){const w=mk('https://x.io/Mbogi/#'+code);await wait(80);$(w,'#nm').value=n;$(w,'#join').click();await wait(300);W.push(w)}
-  $(A,'[data-heat="1"]')?.click();await wait(100);$(A,'[data-count="10"]').click();await wait(100);$(A,'#start').click();await wait(400);
+  $(A,'[data-heat="1"]').click();$(A,'#ageyes').click();await wait(100);$(A,'[data-count="10"]').click();await wait(100);$(A,'#start').click();await wait(400);
   const first=[];
   for(let i=0;i<10;i++){first.push($(A,'.q').textContent);for(const w of W)$(w,'[data-vote]').click();await wait(350);$(A,'#next').click();await wait(350)}
   await wait(2000);
@@ -15,7 +15,7 @@ function mk(url){return new JSDOM(html,{url,runScripts:'dangerously',pretendToBe
   console.log('others see:',$(W[1],'.status')?.textContent);
   $(A,'#replay').click();await wait(500);
   const meta=$(A,'.meta span')?.textContent;
-  console.log('after replay:',meta,'| question shows:',!!$(A,'.q'),'| same heat:',/Spicy/.test(meta||''));
+  if(!/Spicy/.test(meta||''))throw new Error('heat level lost on replay');console.log('after replay:',meta,'| question shows:',!!$(A,'.q'),'| same heat:',/Spicy/.test(meta||''));
   if(!$(A,'.q')||!/1 of 10/.test(meta))throw new Error('replay did not restart at question 1 of 10');
   const q2=$(A,'.q').textContent;console.log('fresh question:',!first.includes(q2));
   if(first.includes(q2))throw new Error('replay repeated a question from the last game');
