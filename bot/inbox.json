@@ -1,41 +1,407 @@
 {
   "week": "2026-12-21",
-  "generated": "2026-12-21T03:40:41Z",
+  "generated": "2026-12-23T05:24:01Z",
   "trends": [
-    { "name": "Sol Fest 2026", "why": "Three-night gengetone festival in Nairobi (17-19 Dec) with Mejja, Ssaru, Femi One, Ethic, Sailors and more", "source": "https://k24.digital/entertainment/events/sol-fest-unveils-gengetone-line-up-for-december-17-and-19-shows", "scope": "kenya" },
-    { "name": "Starlink 'UFO' over Kenya", "why": "A bright object crossed the sky over many counties on 18 Dec; Kenyans.co.ke linked it to a re-entering SpaceX Starlink satellite", "source": "https://www.kenyans.co.ke/news/130435-mysterious-bright-object-spotted-across-kenya-linked-starlink-satellite", "scope": "kenya" },
-    { "name": "Christmas exodus", "why": "Travellers stuck overnight in a jam near Salgaa on the Nairobi-Nakuru highway, and ENA Coach set a 15kg luggage limit", "source": "https://www.kenyans.co.ke/news/130416-travellers-stranded-overnight-heavy-congestion-hits-nairobi-nakuru-highway", "scope": "kenya" },
-    { "name": "EPRA fuel price cut", "why": "EPRA cut petrol and diesel by Sh3 and kerosene by Sh24.63 from 15 Dec, ahead of the festive season", "source": "https://www.pulse.co.ke/story/epra-announces-new-fuel-prices-as-petrol-diesel-and-kerosene-drop-across-kenya-2026121414025311698", "scope": "kenya" },
-    { "name": "AFCON 2027 triple opening", "why": "CAF confirmed Kenya, Tanzania and Uganda will each host an opening ceremony; Kenya now wants the closing ceremony too", "source": "https://www.pulse.co.ke/story/kenya-reveals-bold-plan-to-host-afcon-2027-closing-ceremony-after-caf-approves-3-openers-2026121404544212541", "scope": "kenya" },
-    { "name": "Man United bottom at Christmas", "why": "Arsenal beat Man United 3-2 on 20 Dec, leaving United last in the Premier League", "source": "https://www.aljazeera.com/sports/2026/12/20/manchester-united-go-bottom-of-premier-league-table-after-defeat-to-arsenal", "scope": "global" }
+    {
+      "name": "Sol Fest 2026",
+      "why": "Three-night gengetone festival in Nairobi (17-19 Dec) with Mejja, Ssaru, Femi One, Ethic, Sailors and more",
+      "source": "https://k24.digital/entertainment/events/sol-fest-unveils-gengetone-line-up-for-december-17-and-19-shows",
+      "scope": "kenya"
+    },
+    {
+      "name": "Starlink 'UFO' over Kenya",
+      "why": "A bright object crossed the sky over many counties on 18 Dec; Kenyans.co.ke linked it to a re-entering SpaceX Starlink satellite",
+      "source": "https://www.kenyans.co.ke/news/130435-mysterious-bright-object-spotted-across-kenya-linked-starlink-satellite",
+      "scope": "kenya"
+    },
+    {
+      "name": "Christmas exodus",
+      "why": "Travellers stuck overnight in a jam near Salgaa on the Nairobi-Nakuru highway, and ENA Coach set a 15kg luggage limit",
+      "source": "https://www.kenyans.co.ke/news/130416-travellers-stranded-overnight-heavy-congestion-hits-nairobi-nakuru-highway",
+      "scope": "kenya"
+    },
+    {
+      "name": "EPRA fuel price cut",
+      "why": "EPRA cut petrol and diesel by Sh3 and kerosene by Sh24.63 from 15 Dec, ahead of the festive season",
+      "source": "https://www.pulse.co.ke/story/epra-announces-new-fuel-prices-as-petrol-diesel-and-kerosene-drop-across-kenya-2026121414025311698",
+      "scope": "kenya"
+    },
+    {
+      "name": "AFCON 2027 triple opening",
+      "why": "CAF confirmed Kenya, Tanzania and Uganda will each host an opening ceremony; Kenya now wants the closing ceremony too",
+      "source": "https://www.pulse.co.ke/story/kenya-reveals-bold-plan-to-host-afcon-2027-closing-ceremony-after-caf-approves-3-openers-2026121404544212541",
+      "scope": "kenya"
+    },
+    {
+      "name": "Man United bottom at Christmas",
+      "why": "Arsenal beat Man United 3-2 on 20 Dec, leaving United last in the Premier League",
+      "source": "https://www.aljazeera.com/sports/2026/12/20/manchester-united-go-bottom-of-premier-league-table-after-defeat-to-arsenal",
+      "scope": "global"
+    },
+    {
+      "name": "Festive fare hikes",
+      "why": "Domestic airfares up as much as 209% and Nairobi-Bungoma buses at Sh2,500-2,700 as Kenyans travel for Christmas",
+      "source": "https://nation.africa/kenya/news/how-kenya-christmas-migration-is-changing-11255292",
+      "scope": "kenya"
+    },
+    {
+      "name": "Kenya's 2026 viral moments",
+      "why": "Year-end roundups of what kept Kenya talking, from IShowSpeed in Nairobi to the \"Alele mtoto\" TikTok challenge",
+      "source": "https://tnx.africa/features/article/2001564665/the-viral-moments-that-kept-kenya-talking-in-2026",
+      "scope": "kenya"
+    },
+    {
+      "name": "MPs' Christmas handouts",
+      "why": "Thousands queued at an MP's home for festive food parcels on 22 Dec, as 2027 campaign season warms up",
+      "source": "https://www.pulse.co.ke/story/thousands-gather-at-oscar-sudis-home-for-festive-food-handout-video-2026122211395686404",
+      "scope": "kenya"
+    }
   ],
   "skipped": [
-    { "name": "Sol Fest stabbing incident", "reason": "Rule 1: crime and injuries. Only the festival itself was used" },
-    { "name": "Likoni ferry blackout robbery", "reason": "Rule 1: crime" },
-    { "name": "UK extradition over a girlfriend's death", "reason": "Rule 1: death and crime; Rule 2: private individual" },
-    { "name": "Grade 10 placement results", "reason": "Rule 4: about students under 18" },
-    { "name": "Kenya-Somalia tensions and Al-Shabaab claims", "reason": "Rule 1 (violence/security) and Rule 5 (allegations against a named official)" }
+    {
+      "name": "Sol Fest stabbing incident",
+      "reason": "Rule 1: crime and injuries. Only the festival itself was used"
+    },
+    {
+      "name": "Likoni ferry blackout robbery",
+      "reason": "Rule 1: crime"
+    },
+    {
+      "name": "UK extradition over a girlfriend's death",
+      "reason": "Rule 1: death and crime; Rule 2: private individual"
+    },
+    {
+      "name": "Grade 10 placement results",
+      "reason": "Rule 4: about students under 18"
+    },
+    {
+      "name": "Kenya-Somalia tensions and Al-Shabaab claims",
+      "reason": "Rule 1 (violence/security) and Rule 5 (allegations against a named official)"
+    },
+    {
+      "name": "\"Kwa Mbae\" (2026 viral recap)",
+      "reason": "Rule 4: centred on a five-year-old"
+    },
+    {
+      "name": "\"Bunge Heist\" (2026 viral recap)",
+      "reason": "Rule 5: an unproven theft allegation"
+    }
   ],
   "questions": [
-    { "id": "2026-12-21-01", "mode": "likely", "heat": 1, "text": "leave Sol Fest with someone they met in the crowd", "trend": "Sol Fest 2026" },
-    { "id": "2026-12-21-02", "mode": "meme", "heat": 0, "text": "When the DJ drops an old gengetone banger and the whole crowd knows every word", "trend": "Sol Fest 2026" },
-    { "id": "2026-12-21-03", "mode": "tod", "heat": 2, "text": "dare: Show the group the last spicy text you sent after a night out", "trend": "Sol Fest 2026" },
-    { "id": "2026-12-21-04", "mode": "likely", "heat": 0, "text": "see a Starlink satellite and post it on their status as a UFO", "trend": "Starlink 'UFO' over Kenya" },
-    { "id": "2026-12-21-05", "mode": "trivia", "heat": 0, "text": "The bright 'UFO' seen across Kenya on 18 Dec was linked to which company's satellite? | SpaceX (Starlink) | NASA | Safaricom | Blue Origin", "trend": "Starlink 'UFO' over Kenya" },
-    { "id": "2026-12-21-06", "mode": "tod", "heat": 1, "text": "truth: Rate your last kiss from 'normal Tuesday' to 'UFO over Marsabit'", "trend": "Starlink 'UFO' over Kenya" },
-    { "id": "2026-12-21-07", "mode": "wyr", "heat": 0, "text": "Sleep overnight in the Salgaa jam | Take the slow train to Kisumu", "trend": "Christmas exodus" },
-    { "id": "2026-12-21-08", "mode": "nhie", "heat": 0, "text": "paid extra on a bus because my bag of gifts for shags was over 15kg", "trend": "Christmas exodus" },
-    { "id": "2026-12-21-09", "mode": "nhie", "heat": 2, "text": "got steamy with someone on an overnight bus", "trend": "Christmas exodus" },
-    { "id": "2026-12-21-10", "mode": "wyr", "heat": 2, "text": "Spend the highway jam night in the back seat with bae | Spend it in a lodging with paper-thin walls", "trend": "Christmas exodus" },
-    { "id": "2026-12-21-11", "mode": "rate", "heat": 0, "text": "A Sh3 drop in the petrol price just before Christmas", "trend": "EPRA fuel price cut" },
-    { "id": "2026-12-21-12", "mode": "takes", "heat": 0, "text": "A Sh3 fuel cut will never reach your matatu fare", "trend": "EPRA fuel price cut" },
-    { "id": "2026-12-21-13", "mode": "trivia", "heat": 0, "text": "In EPRA's 14 Dec review, which fuel's price dropped the most? | Kerosene | Super Petrol | Diesel | Jet fuel", "trend": "EPRA fuel price cut" },
-    { "id": "2026-12-21-14", "mode": "nhie", "heat": 1, "text": "pretended to run out of fuel just to stay longer with a date", "trend": "EPRA fuel price cut" },
-    { "id": "2026-12-21-15", "mode": "likely", "heat": 0, "text": "travel to all three AFCON 2027 opening ceremonies in Kenya, Tanzania and Uganda", "trend": "AFCON 2027 triple opening" },
-    { "id": "2026-12-21-16", "mode": "trivia", "heat": 0, "text": "How many official opening ceremonies will AFCON 2027 have? | Three | One | Two | Four", "trend": "AFCON 2027 triple opening" },
-    { "id": "2026-12-21-17", "mode": "mole", "heat": 0, "text": "AFCON 2027 | Opening ceremony", "trend": "AFCON 2027 triple opening" },
-    { "id": "2026-12-21-18", "mode": "takes", "heat": 0, "text": "Man United going down would be the best football story of the season", "trend": "Man United bottom at Christmas" },
-    { "id": "2026-12-21-19", "mode": "meme", "heat": 0, "text": "When your Man U fan friend goes silent in the group chat all Christmas", "trend": "Man United bottom at Christmas" },
-    { "id": "2026-12-21-20", "mode": "wyr", "heat": 1, "text": "Kiss someone wearing a Man U jersey | Kiss someone wearing an Arsenal jersey", "trend": "Man United bottom at Christmas" }
+    {
+      "id": "2026-12-21-01",
+      "mode": "likely",
+      "heat": 1,
+      "text": "leave Sol Fest with someone they met in the crowd",
+      "trend": "Sol Fest 2026"
+    },
+    {
+      "id": "2026-12-21-02",
+      "mode": "meme",
+      "heat": 0,
+      "text": "When the DJ drops an old gengetone banger and the whole crowd knows every word",
+      "trend": "Sol Fest 2026"
+    },
+    {
+      "id": "2026-12-21-03",
+      "mode": "tod",
+      "heat": 2,
+      "text": "dare: Show the group the last spicy text you sent after a night out",
+      "trend": "Sol Fest 2026"
+    },
+    {
+      "id": "2026-12-21-04",
+      "mode": "likely",
+      "heat": 0,
+      "text": "see a Starlink satellite and post it on their status as a UFO",
+      "trend": "Starlink 'UFO' over Kenya"
+    },
+    {
+      "id": "2026-12-21-05",
+      "mode": "trivia",
+      "heat": 0,
+      "text": "The bright 'UFO' seen across Kenya on 18 Dec was linked to which company's satellite? | SpaceX (Starlink) | NASA | Safaricom | Blue Origin",
+      "trend": "Starlink 'UFO' over Kenya"
+    },
+    {
+      "id": "2026-12-21-06",
+      "mode": "tod",
+      "heat": 1,
+      "text": "truth: Rate your last kiss from 'normal Tuesday' to 'UFO over Marsabit'",
+      "trend": "Starlink 'UFO' over Kenya"
+    },
+    {
+      "id": "2026-12-21-07",
+      "mode": "wyr",
+      "heat": 0,
+      "text": "Sleep overnight in the Salgaa jam | Take the slow train to Kisumu",
+      "trend": "Christmas exodus"
+    },
+    {
+      "id": "2026-12-21-08",
+      "mode": "nhie",
+      "heat": 0,
+      "text": "paid extra on a bus because my bag of gifts for shags was over 15kg",
+      "trend": "Christmas exodus"
+    },
+    {
+      "id": "2026-12-21-09",
+      "mode": "nhie",
+      "heat": 2,
+      "text": "got steamy with someone on an overnight bus",
+      "trend": "Christmas exodus"
+    },
+    {
+      "id": "2026-12-21-10",
+      "mode": "wyr",
+      "heat": 2,
+      "text": "Spend the highway jam night in the back seat with bae | Spend it in a lodging with paper-thin walls",
+      "trend": "Christmas exodus"
+    },
+    {
+      "id": "2026-12-21-11",
+      "mode": "rate",
+      "heat": 0,
+      "text": "A Sh3 drop in the petrol price just before Christmas",
+      "trend": "EPRA fuel price cut"
+    },
+    {
+      "id": "2026-12-21-12",
+      "mode": "takes",
+      "heat": 0,
+      "text": "A Sh3 fuel cut will never reach your matatu fare",
+      "trend": "EPRA fuel price cut"
+    },
+    {
+      "id": "2026-12-21-13",
+      "mode": "trivia",
+      "heat": 0,
+      "text": "In EPRA's 14 Dec review, which fuel's price dropped the most? | Kerosene | Super Petrol | Diesel | Jet fuel",
+      "trend": "EPRA fuel price cut"
+    },
+    {
+      "id": "2026-12-21-14",
+      "mode": "nhie",
+      "heat": 1,
+      "text": "pretended to run out of fuel just to stay longer with a date",
+      "trend": "EPRA fuel price cut"
+    },
+    {
+      "id": "2026-12-21-15",
+      "mode": "likely",
+      "heat": 0,
+      "text": "travel to all three AFCON 2027 opening ceremonies in Kenya, Tanzania and Uganda",
+      "trend": "AFCON 2027 triple opening"
+    },
+    {
+      "id": "2026-12-21-16",
+      "mode": "trivia",
+      "heat": 0,
+      "text": "How many official opening ceremonies will AFCON 2027 have? | Three | One | Two | Four",
+      "trend": "AFCON 2027 triple opening"
+    },
+    {
+      "id": "2026-12-21-17",
+      "mode": "mole",
+      "heat": 0,
+      "text": "AFCON 2027 | Opening ceremony",
+      "trend": "AFCON 2027 triple opening"
+    },
+    {
+      "id": "2026-12-21-18",
+      "mode": "takes",
+      "heat": 0,
+      "text": "Man United going down would be the best football story of the season",
+      "trend": "Man United bottom at Christmas"
+    },
+    {
+      "id": "2026-12-21-19",
+      "mode": "meme",
+      "heat": 0,
+      "text": "When your Man U fan friend goes silent in the group chat all Christmas",
+      "trend": "Man United bottom at Christmas"
+    },
+    {
+      "id": "2026-12-21-20",
+      "mode": "wyr",
+      "heat": 1,
+      "text": "Kiss someone wearing a Man U jersey | Kiss someone wearing an Arsenal jersey",
+      "trend": "Man United bottom at Christmas"
+    },
+    {
+      "id": "2026-12-21-21",
+      "mode": "likely",
+      "heat": 0,
+      "text": "queue for an MP's Christmas food parcel, then complain about the government all evening",
+      "trend": "MPs' Christmas handouts"
+    },
+    {
+      "id": "2026-12-21-22",
+      "mode": "likely",
+      "heat": 1,
+      "text": "pretend to be a Man U fan just to get someone's number",
+      "trend": "Man United bottom at Christmas"
+    },
+    {
+      "id": "2026-12-21-23",
+      "mode": "meme",
+      "heat": 1,
+      "text": "When the Christmas bus is so packed you end up basically cuddling a stranger",
+      "trend": "Festive fare hikes"
+    },
+    {
+      "id": "2026-12-21-24",
+      "mode": "meme",
+      "heat": 0,
+      "text": "When the queue for an MP's Christmas handout is longer than the one at Huduma Centre",
+      "trend": "MPs' Christmas handouts"
+    },
+    {
+      "id": "2026-12-21-25",
+      "mode": "meme",
+      "heat": 0,
+      "text": "When your mum finally learns \"Alele mtoto\" just as everyone moves on to 2027",
+      "trend": "Kenya's 2026 viral moments"
+    },
+    {
+      "id": "2026-12-21-26",
+      "mode": "tod",
+      "heat": 0,
+      "text": "dare: Do your best IShowSpeed impression for 20 seconds",
+      "trend": "Kenya's 2026 viral moments"
+    },
+    {
+      "id": "2026-12-21-27",
+      "mode": "tod",
+      "heat": 1,
+      "text": "dare: Text your crush \"I saw something bright in the sky and thought of you\"",
+      "trend": "Starlink 'UFO' over Kenya"
+    },
+    {
+      "id": "2026-12-21-28",
+      "mode": "tod",
+      "heat": 2,
+      "text": "truth: Have you ever faked it in bed as badly as Man U fans fake being calm?",
+      "trend": "Man United bottom at Christmas"
+    },
+    {
+      "id": "2026-12-21-29",
+      "mode": "trivia",
+      "heat": 0,
+      "text": "Nation reported festive domestic airfares rose by up to how much? | 209% | 20% | 50% | 500%",
+      "trend": "Festive fare hikes"
+    },
+    {
+      "id": "2026-12-21-30",
+      "mode": "trivia",
+      "heat": 0,
+      "text": "Which YouTuber's Nairobi livestreams were one of Kenya's biggest viral moments of 2026? | IShowSpeed | MrBeast | Kai Cenat | KSI",
+      "trend": "Kenya's 2026 viral moments"
+    },
+    {
+      "id": "2026-12-21-31",
+      "mode": "wyr",
+      "heat": 0,
+      "text": "Fly to Mombasa for Sh20,000 on Christmas Eve | Take a 10-hour bus to Bungoma for Sh2,500",
+      "trend": "Festive fare hikes"
+    },
+    {
+      "id": "2026-12-21-32",
+      "mode": "wyr",
+      "heat": 2,
+      "text": "Get caught on the AFCON kiss cam with someone else's partner | Get caught by your partner's mum",
+      "trend": "AFCON 2027 triple opening"
+    },
+    {
+      "id": "2026-12-21-33",
+      "mode": "nhie",
+      "heat": 0,
+      "text": "taken free food from a politician and voted for the other candidate",
+      "trend": "MPs' Christmas handouts"
+    },
+    {
+      "id": "2026-12-21-34",
+      "mode": "nhie",
+      "heat": 2,
+      "text": "sent a spicy voice note and blamed it on a TikTok trend",
+      "trend": "Kenya's 2026 viral moments"
+    },
+    {
+      "id": "2026-12-21-35",
+      "mode": "rate",
+      "heat": 0,
+      "text": "Paying Sh20,000 to fly to Mombasa on Christmas Eve",
+      "trend": "Festive fare hikes"
+    },
+    {
+      "id": "2026-12-21-36",
+      "mode": "rate",
+      "heat": 0,
+      "text": "A politician's Christmas food parcel",
+      "trend": "MPs' Christmas handouts"
+    },
+    {
+      "id": "2026-12-21-37",
+      "mode": "rate",
+      "heat": 0,
+      "text": "The \"Alele mtoto\" TikTok challenge",
+      "trend": "Kenya's 2026 viral moments"
+    },
+    {
+      "id": "2026-12-21-38",
+      "mode": "rate",
+      "heat": 1,
+      "text": "Your dance moves when you're trying to pull someone at a concert",
+      "trend": "Sol Fest 2026"
+    },
+    {
+      "id": "2026-12-21-39",
+      "mode": "takes",
+      "heat": 0,
+      "text": "An MP's Christmas handout is just early campaigning",
+      "trend": "MPs' Christmas handouts"
+    },
+    {
+      "id": "2026-12-21-40",
+      "mode": "takes",
+      "heat": 1,
+      "text": "A concert date tells you everything about how you two will click in bed",
+      "trend": "Sol Fest 2026"
+    },
+    {
+      "id": "2026-12-21-41",
+      "mode": "takes",
+      "heat": 1,
+      "text": "If bae won't pay half the bus fare to shags, they're not coming for Christmas",
+      "trend": "Christmas exodus"
+    },
+    {
+      "id": "2026-12-21-42",
+      "mode": "mole",
+      "heat": 0,
+      "text": "Stadiums | Talanta",
+      "trend": "AFCON 2027 triple opening"
+    },
+    {
+      "id": "2026-12-21-43",
+      "mode": "mole",
+      "heat": 0,
+      "text": "Things in the night sky | Satellite",
+      "trend": "Starlink 'UFO' over Kenya"
+    },
+    {
+      "id": "2026-12-21-44",
+      "mode": "mole",
+      "heat": 0,
+      "text": "At the petrol station | Kerosene",
+      "trend": "EPRA fuel price cut"
+    },
+    {
+      "id": "2026-12-21-45",
+      "mode": "mole",
+      "heat": 0,
+      "text": "Christmas travel | Jambojet",
+      "trend": "Festive fare hikes"
+    }
   ]
 }
