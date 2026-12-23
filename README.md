@@ -71,7 +71,7 @@ Run `npm install` once, then `npm test`. It starts a local game server and plays
 | **Bei Gani?** | Guess what everyday Kenyan things cost: unga, fare, a goat, a bundle, a passport. Everyone types a price in shillings. Spot on (within 5%) scores 1,000, and points drop the further off you are, down to 0 at three times too high or too low. The closest guess each round gets a 200-point *Bei poa* bonus. Each answer shows where the price came from and when. 32 prices in `prices.js` | *Bei Master* (last place: *Hajawahi enda sokoni*) |
 | **Cap It!** | Kenyan *What Do You Meme*. A random player becomes the judge, and can hand judging to someone else (or a random player) at any point. The host can change the judge too. Every round, the judge reveals a situation, everyone else gets a fresh random hand of 7 captions and plays their funniest, and the judge picks the winner. The next round starts automatically 3 seconds later. 3+ players | *Cap Lord* and *Needs more data bundles* |
 
-**Heat level**: the host picks **Clean**, **Spicy 18+** (flirty questions about dating, exes and hookups) or **Wild 18+** (frank questions about sex). Spicy and Wild are only for groups where everyone is 18 or older. Sharing the awards is switched off for Wild games.
+**Heat level**: the host picks **Clean**, **Spicy 18+** (flirty questions about dating, exes and hookups) or **Wild 18+** (frank questions about sex). Spicy and Wild are only for groups where everyone is 18 or older: the first time a host picks one in a room, they have to confirm "Everyone here is 18+", and the game server refuses both decks until they do. A new host has to confirm again. Sharing the awards is switched off for Wild games.
 
 1. The host taps **Create room** and shares the 4-letter code or the WhatsApp link.
 2. The host picks a mode and a number of questions, then starts.
@@ -95,7 +95,7 @@ How it works: the host's phone runs the game. Messages pass through the free pub
 
 `charades.html`: Heads Up-style charades. Hold the phone on your forehead while friends act out or describe the word. **Tilt down** (screen to the floor) for correct, **tilt up** (screen to the sky) to pass. If tilting doesn't work, tap the right side for correct and the left side to pass.
 
-There are 9 categories with 938 words: Kenyan Food, Sheng & Slang, Places in Kenya, Kenyan Life: Act It, Campus Life, Kenyan Stars, Animals & Safari, Spicy 18+ and Wild 18+. Rounds last 45, 60, 90 or 120 seconds. Words don't repeat until a category runs low. On iPhone, allow "Motion & Orientation" when asked.
+There are 9 categories with 1007 words, each one to three words long: Kenyan Food, Sheng & Slang, Places in Kenya, Kenyan Life: Act It, Campus Life, Kenyan Stars, Animals & Safari, Spicy 18+ and Wild 18+. Rounds last 45, 60, 90 or 120 seconds. Words don't repeat until a category runs low. On iPhone, allow "Motion & Orientation" when asked.
 
 ## 3. Pass the Bomb (one phone)
 

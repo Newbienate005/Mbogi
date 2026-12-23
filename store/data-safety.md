@@ -1,6 +1,6 @@
 # Google Play data safety answers for Mbogi
 
-These answers match the code as of 16 December 2026 (`server/index.js`, `index.html`, `config.js`) and `privacy.html`. If the app starts collecting something new, update both this file and the privacy policy.
+These answers match the code as of 23 December 2026 (`server/index.js`, `index.html`, `config.js`) and `privacy.html`. If the app starts collecting something new, update both this file and the privacy policy.
 
 ## Data collection and security
 
@@ -41,10 +41,10 @@ Likes and flops on questions, which questions a group has played, and a daily co
 - **IP addresses:** held in memory for 60 seconds to limit spam, never written to disk, and not one of the form's data types.
 - **Everything else on the phone:** your own questions, your name and your settings sit in the phone's local storage, and so do Charades and Pass the Bomb. Data that never leaves the device doesn't count as collected.
 - **Public relay (`broker.emqx.io`):** only used when `MBOGI_SERVER` is empty. `config.js` sets it, so the store build never uses the relay.
-- **Google Fonts:** `index.html` loads fonts from `fonts.googleapis.com`, so Google sees the phone's IP address. No SDK is involved and you collect nothing from it. Hosting the two fonts locally would remove even that.
+- **Fonts:** Bungee and Rubik are served from the site itself (`fonts/`), so the app makes no requests to Google Fonts.
 
 ## Other Play Console forms
 
-- **Target audience:** 13 and over. Spicy and Wild heat levels are marked 18+, so to be safe pick 18+ if those are on by default. Picking under-13 brings in the Families policy.
+- **Target audience:** pick **18 and over** only. Every room starts on Clean, and the host has to confirm "Everyone here is 18+" before Spicy or Wild can be picked (the server refuses them otherwise; Charades and Pass the Bomb have the same tick box). That is one person's word, not an age check, and Google says to tick an age group only if the app is appropriate for it. To list Mbogi for 13+, take the Spicy and Wild decks out of the store build. Picking under-13 brings in the Families policy.
 - **Ads:** no ads.
-- **Content rating (IARC):** answer yes to user interaction (players in the same room see each other's names and answers) and yes to crude humour or sexual references if the Spicy and Wild decks contain them.
+- **Content rating (IARC):** answer yes to user interaction (players in the same room see each other's names and answers) and yes to crude humour or sexual references: the Spicy and Wild decks contain them.

@@ -11,11 +11,14 @@ let H = null;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const HEAT=['','Spicy 18+','Wild 18+'];
-function heat(){return H?(H.heat!=null?H.heat:(H.spicy?1:0)):0}
+const NOHEAT=['trivia','price','award'];   // these have one deck, so a heat level picked for another game doesn't count here
+function heat(){return !H||NOHEAT.includes((MODES[H.mode]||{}).kind)?0:H.heat!=null?H.heat:(H.spicy?1:0)}
+/* 18+: the host confirms once per room that everyone is an adult. It belongs to that host, so a new host has to confirm too. */
+const isAdult=()=>!!H.adult&&H.adult===H.hostId;
 function saveH(){if(env.save)env.save(H)}
 function hostPublish(){if(!H)return;if(H.phase==='awards'&&!H.seasonDone){H.seasonDone=true;seasonAward()}saveH();env.emit(publicState(),H)}
 function publicState(){
-  const s={hostId:H.hostId,code:H.code,mode:H.mode,heat:heat(),spicy:heat()>0,phase:H.phase,players:H.players,qi:H.qi,total:H.qs.length,count:H.count,dur:H.dur||15,diff:H.diff||0,hasHard:!!(MODES[H.mode]&&MODES[H.mode].hard),clueRounds:H.clueRounds||2,hint:H.hint!==false,crew:H.crew||'',roasts:H.roasts!==false,pool:poolNow().length,fresh:freshLeft(),custom:customSummary(),qkey:H.phase==='lobby'?'':qkey(H.qs[H.qi]||'')};
+  const s={hostId:H.hostId,code:H.code,mode:H.mode,heat:heat(),spicy:heat()>0,adult:isAdult(),phase:H.phase,players:H.players,qi:H.qi,total:H.qs.length,count:H.count,dur:H.dur||15,diff:H.diff||0,hasHard:!!(MODES[H.mode]&&MODES[H.mode].hard),clueRounds:H.clueRounds||2,hint:H.hint!==false,crew:H.crew||'',roasts:H.roasts!==false,pool:poolNow().length,fresh:freshLeft(),custom:customSummary(),qkey:H.phase==='lobby'?'':qkey(H.qs[H.qi]||'')};
   if(H.phase==='question'||H.phase==='results'||H.phase==='judging'){s.q=H.qs[H.qi];s.voted=Object.keys(H.votes[H.qi]||{})}
   if(isMeme()&&H.phase!=='lobby'){s.judge=H.judges&&H.judges[H.qi];s.hands=H.hands||{};
     if(H.phase==='judging')s.subs=(H.order[H.qi]||[]).map(id=>H.votes[H.qi][id]);}
@@ -538,7 +541,8 @@ function cmd(from,c,a){
   if(from!==H.hostId)return false;
   switch(c){
     case 'mode': if(MODES[a]){H.mode=a;if((isMole()||isWst())&&!COUNTS_MOLE.includes(H.count))H.count=isWst()?3:5;if(!isMole()&&!isWst()&&[3,5,8].includes(H.count))H.count=15}break;
-    case 'heat': if([0,1,2].includes(+a)){H.heat=+a;delete H.spicy}break;
+    case 'adult': if(a!==true)return false;H.adult=H.hostId;break;
+    case 'heat': if(+a>0&&!isAdult())return false;if([0,1,2].includes(+a)){H.heat=+a;delete H.spicy}break;
     case 'count': H.count=a==='all'?'all':Math.max(1,Math.min(200,+a||15));break;
     case 'dur': if([10,15,20,30].includes(+a))H.dur=+a;break;
     case 'diff': if([0,1,2].includes(+a)&&MODES[H.mode]&&MODES[H.mode].hard)H.diff=+a;else return false;break;

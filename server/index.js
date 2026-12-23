@@ -38,7 +38,7 @@ const { MODES, CAPS } = buildModes(sandbox.window.MBOGI_Q, sandbox.window.MBOGI_
 
 /* ---------- saved data ---------- */
 /* Phones older than this are asked to refresh. Raise it (with APP_VER in index.html) when the server changes in a way old phones can't follow. */
-const MIN_CLIENT = +process.env.MIN_CLIENT || 28;
+const MIN_CLIENT = +process.env.MIN_CLIENT || 30;
 const DATA_FILE = path.join(DATA_DIR, 'mbogi-data.json');
 let data = { feedback: {}, season: {}, used: {}, starts: {}, suggestions: [], approved: {} };
 try { fs.mkdirSync(DATA_DIR, { recursive: true }); data = Object.assign(data, JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'))); } catch (e) { /* first run */ }
